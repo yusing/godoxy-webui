@@ -46,18 +46,32 @@ if (typeof window !== 'undefined') {
 }
 
 import { dereference } from '@apidevtools/json-schema-ref-parser'
+import { annotateSchemaI18n } from '@/i18n/schema-annotate'
 
-const ACLSchema = (await dereference(_ACLSchema)) as typeof ACLSchemaDeref
-const AutocertSchema = (await dereference(_AutocertSchema)) as typeof AutocertSchemaDeref
-const ConfigSchema = (await dereference(_ConfigSchema)) as typeof ConfigSchemaDeref
-const DockerRoutesSchema = (await dereference(
-  _DockerRoutesSchema
-)) as typeof DockerRoutesSchemaDeref
-const MaxmindSchema = (await dereference(_MaxmindSchema)) as typeof MaxmindSchemaDeref
-const MiddlewareComposeSchema = (await dereference(
-  _MiddlewareComposeSchema
-)) as typeof MiddlewareComposeSchemaDeref
-const RoutesSchema = (await dereference(_RoutesSchema)) as typeof RoutesSchemaDeref
+async function dereferenceWithI18n<T>(raw: unknown, schemaName: string): Promise<T> {
+  annotateSchemaI18n(raw, schemaName)
+  return (await dereference(raw as Parameters<typeof dereference>[0])) as T
+}
+
+const ACLSchema = await dereferenceWithI18n<typeof ACLSchemaDeref>(_ACLSchema, 'acl')
+const AutocertSchema = await dereferenceWithI18n<typeof AutocertSchemaDeref>(
+  _AutocertSchema,
+  'autocert'
+)
+const ConfigSchema = await dereferenceWithI18n<typeof ConfigSchemaDeref>(_ConfigSchema, 'config')
+const DockerRoutesSchema = await dereferenceWithI18n<typeof DockerRoutesSchemaDeref>(
+  _DockerRoutesSchema,
+  'docker_routes'
+)
+const MaxmindSchema = await dereferenceWithI18n<typeof MaxmindSchemaDeref>(
+  _MaxmindSchema,
+  'maxmind'
+)
+const MiddlewareComposeSchema = await dereferenceWithI18n<typeof MiddlewareComposeSchemaDeref>(
+  _MiddlewareComposeSchema,
+  'middleware_compose'
+)
+const RoutesSchema = await dereferenceWithI18n<typeof RoutesSchemaDeref>(_RoutesSchema, 'routes')
 
 export {
   ACLSchema,
