@@ -13,7 +13,7 @@ src/components/i18n/
 │   ├── zh-CN.ini
 │   └── zh-TW.ini
 ├── i18n-engine/                     # parser, validation, catalog, runtime, build plugin
-├── LanguageSelect.tsx               # language switcher used by the title bar
+├── LanguageSelect.tsx               # language switcher used by the settings page
 └── index.ts                         # public API
 ```
 
@@ -165,6 +165,7 @@ export function SaveButton() {
 - `t(key, params)` 会插值 `{name}` 占位符: `t('i18n_home.app_count', { count: 3 })`。
 - 非组件代码可以导入模块级 `t`;它始终读取当前语言,但不会触发重新渲染,因此渲染出的文本必须来自 hook。
 - `I18nProvider` 挂载在 `src/routes/__root.tsx`。所选语言保存在 `localStorage` 的 `godoxy.locale` 下,缺失时兜底到浏览器语言,并保持 `<html lang>` 同步。
+- 语言切换器只出现在设置页的外观分区,切换立即生效;登录页不提供切换器,直接沿用已保存的偏好。
 - 未知的键会返回键本身,因此缺失的翻译是可见的,而不是空白。
 
 ## 工作流程

@@ -13,7 +13,7 @@ src/components/i18n/
 │   ├── zh-CN.ini
 │   └── zh-TW.ini
 ├── i18n-engine/                     # parser, validation, catalog, runtime, build plugin
-├── LanguageSelect.tsx               # language switcher used by the title bar
+├── LanguageSelect.tsx               # language switcher used by the settings page
 └── index.ts                         # public API
 ```
 
@@ -165,6 +165,7 @@ export function SaveButton() {
 - `t(key, params)` interpolates `{name}` placeholders: `t('i18n_home.app_count', { count: 3 })`.
 - Non-component code may import the module level `t`; it always reads the current locale, but it does not trigger a re-render, so rendered text must come from the hook.
 - `I18nProvider` is mounted in `src/routes/__root.tsx`. The chosen locale is stored in `localStorage` under `godoxy.locale`, falls back to the browser languages, and keeps `<html lang>` in sync.
+- The switcher lives only in Settings, in the appearance section. It applies immediately; the login page has no switcher and simply follows the stored preference.
 - Unknown keys return the key itself, so a missing translation is visible instead of blank.
 
 ## Workflows

@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { BookOpenText, Code, FlaskConical, Grid3X3, Route, Server, Settings } from 'lucide-react'
 import { useI18n } from '@/components/i18n'
-import LanguageSelect from '@/components/i18n/LanguageSelect'
 import { ModeToggle } from '@/components/ui/theme-toggle'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/site-config'
@@ -63,7 +62,6 @@ export default function Titlebar() {
         ))}
       </div>
       <div className="flex items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
-        <LanguageSelect />
         <ModeToggle />
         <LogoutButton className="inline-flex items-center gap-2 hover:text-foreground" />
       </div>

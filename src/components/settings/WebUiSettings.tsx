@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Globe, LayoutGrid, ListFilter, Moon, Palette, Sun } from 'lucide-react'
 import { Suspense, useMemo } from 'react'
 import { type I18nContextValue, useI18n } from '@/components/i18n'
+import LanguageSelect from '@/components/i18n/LanguageSelect'
 import { type UserTheme, useTheme } from '@/components/ThemeProvider'
 import ConfigReloadButton from '@/components/config_editor/ConfigReloadButton'
 import ConfigSaveButton from '@/components/config_editor/ConfigSaveButton'
@@ -104,7 +105,7 @@ export default function WebUiSettings() {
 }
 
 function AppearanceSection() {
-  const { t } = useI18n()
+  const { languages, t } = useI18n()
   const { userTheme, setTheme } = useTheme()
 
   return (
@@ -126,6 +127,15 @@ function AppearanceSection() {
             <RadioGroupField id="theme-system" value="system" label={t('i18n_nav.theme_system')} />
           </RadioGroup>
         </Field>
+
+        {languages.length > 1 && (
+          <Field>
+            <FieldTitle>{t('i18n_nav.language')}</FieldTitle>
+            <div className="pt-1">
+              <LanguageSelect />
+            </div>
+          </Field>
+        )}
 
         <StoreSwitchField
           state={store.ui.iconThemeAware}

@@ -16,7 +16,11 @@ export default function LanguageSelect() {
   }
 
   return (
-    <Select value={locale} onValueChange={value => value && setLocale(value)}>
+    <Select
+      items={languages.map(language => ({ label: language.name, value: language.id }))}
+      value={locale}
+      onValueChange={value => value && setLocale(value)}
+    >
       <SelectTrigger
         size="sm"
         className="w-fit"
