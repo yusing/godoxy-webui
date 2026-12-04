@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { CreateFormOptions } from 'juststore'
 import { useForm } from 'juststore'
 import { useCallback } from 'react'
+import { useI18n } from '@/components/i18n'
 import { StoreFormInputField, StoreFormPasswordField } from '@/components/store/Input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -29,6 +30,7 @@ const formConfig: CreateFormOptions<FormValues> = {
 }
 
 function LoginPage() {
+  const { t } = useI18n()
   const navigate = useNavigate()
 
   const form = useForm<FormValues>(
@@ -64,7 +66,7 @@ function LoginPage() {
               <StoreFormPasswordField state={form.password} />
               <Field>
                 <Button type="submit" className="w-full">
-                  Login
+                  {t('i18n_login.submit')}
                 </Button>
               </Field>
             </FieldGroup>

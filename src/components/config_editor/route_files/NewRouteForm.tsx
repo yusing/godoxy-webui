@@ -1,5 +1,6 @@
 import { Plus, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import { Dialog } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import type { Routes } from '@/types/godoxy'
@@ -20,20 +21,21 @@ function removeAliasRecursively(routes: Routes.Routes | undefined): Routes.Route
 }
 
 export default function NewRouteForm({ isActive }: { isActive: boolean }) {
+  const { t } = useI18n()
   const [config, setConfig] = routesConfigStore.configObject.useState()
 
   const routes = useMemo(() => (typeof config === 'object' ? config : {}), [config])
   useEffect(() => {
     if (!routes) {
-      routesConfigStore.validateError.set('Expecting routes objects')
+      routesConfigStore.validateError.set(t('i18n_config.route_error_expecting_routes_object'))
     }
-  }, [routes])
+  }, [routes, t])
 
   const onSave = (route: Routes.Route) => {
     if (!route.alias) {
       // it should not happen because of form validation
       // but just in case
-      routesConfigStore.validateError.set('Alias is required')
+      routesConfigStore.validateError.set(t('i18n_config.route_error_alias_required'))
       return
     }
     setConfig({
@@ -49,18 +51,18 @@ export default function NewRouteForm({ isActive }: { isActive: boolean }) {
         alias=""
         formatTitle={alias => (
           <div className="flex items-center gap-2">
-            <Label className="text-muted-foreground">New Route: </Label>
+            <Label className="text-muted-foreground">{t('i18n_config.route_new_title')}</Label>
             <span className="font-semibold">{alias}</span>
           </div>
         )}
         saveButtonIcon={Plus}
-        saveButtonText="Create"
+        saveButtonText={t('i18n_common.create')}
         onSave={route => {
           configStore.activeSection.reset()
           onSave(route)
         }}
         secondActionButtonIcon={RefreshCw}
-        secondActionButtonText="Reset"
+        secondActionButtonText={t('i18n_common.reset')}
         secondActionButtonVariant="outline"
         onSecondAction={() => {}}
       />

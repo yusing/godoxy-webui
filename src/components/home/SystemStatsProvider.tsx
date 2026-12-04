@@ -1,3 +1,4 @@
+import { t } from '@/components/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { DiskUsageStat, MemVirtualMemoryStat, StatsResponse, SystemInfo } from '@/lib/api'
 import { formatBytes } from '@/lib/format'
@@ -55,7 +56,7 @@ function getDiskUsage(disks: Record<string, DiskUsageStat>, path: string) {
 function getDiskUsageDesc(disks: Record<string, DiskUsageStat>, path: string) {
   const disk = getDisk(disks, path)
   if (!disk) {
-    return 'Unknown'
+    return t('i18n_common.unknown')
   }
   return `${formatBytes(disk.used, { precision: 1 })} / ${formatBytes(disk.total, { precision: 1 })}`
 }

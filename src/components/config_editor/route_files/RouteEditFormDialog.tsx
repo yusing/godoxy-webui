@@ -4,6 +4,7 @@ import { createAtom, Render } from 'juststore'
 import { useEffect, useId, useRef } from 'react'
 import { stringify as stringifyYAML } from 'yaml'
 import { type GoDoxyError, GoDoxyErrorAlert } from '@/components/GoDoxyError'
+import { useI18n } from '@/components/i18n'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { DialogContent } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
@@ -22,6 +23,7 @@ export default function RouteEditFormDialogContent({
 }: Omit<RouteEditFormProps, 'dialog'>) {
   'use memo'
 
+  const { t } = useI18n()
   const sendRouteRef = useRef<((yaml: Routes.Route) => void) | null>(null)
   const routeAtom = createAtom<Routes.Route>(
     `route-edit-form-dialog-content-${useId()}`,
@@ -56,7 +58,7 @@ export default function RouteEditFormDialogContent({
       />
       <Separator orientation="vertical" className="hidden lg:block" />
       <div className="hidden lg:flex lg:flex-col lg:h-[calc(100vh-4rem)] lg:gap-2">
-        <Label className="pl-2 text-sm">Read-only Preview</Label>
+        <Label className="pl-2 text-sm">{t('i18n_config.route_readonly_preview')}</Label>
         <Render state={routeAtom}>
           {value => (
             <YAMLEditor
@@ -74,16 +76,17 @@ export default function RouteEditFormDialogContent({
 }
 
 function RouteErrorAlert({ errAtom }: { errAtom: Atom<GoDoxyError | undefined> }) {
+  const { t } = useI18n()
   const err = errAtom.use()
   if (!err)
     return (
       <Alert variant="success">
         <CircleCheck />
-        <AlertTitle>Valid</AlertTitle>
-        <AlertDescription>The configuration is valid.</AlertDescription>
+        <AlertTitle>{t('i18n_config.route_config_valid')}</AlertTitle>
+        <AlertDescription>{t('i18n_config.route_config_valid_description')}</AlertDescription>
       </Alert>
     )
-  return <GoDoxyErrorAlert title="Error" err={err} />
+  return <GoDoxyErrorAlert title={t('i18n_common.error')} err={err} />
 }
 
 function RouteValidationProvider({

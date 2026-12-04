@@ -1,6 +1,7 @@
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/components/i18n"
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 
@@ -43,6 +44,8 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const { t } = useI18n()
+
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -68,7 +71,7 @@ function SheetContent({
             }
           >
             <X />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("i18n_common.close")}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

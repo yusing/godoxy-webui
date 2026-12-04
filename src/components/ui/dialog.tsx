@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/components/i18n"
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 
@@ -44,6 +45,8 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
+  const { t } = useI18n()
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -68,7 +71,7 @@ function DialogContent({
             }
           >
             <X />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("i18n_common.close")}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -94,6 +97,8 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
+  const { t } = useI18n()
+
   return (
     <div
       data-slot="dialog-footer"
@@ -106,7 +111,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          {t("i18n_common.close")}
         </DialogPrimitive.Close>
       )}
     </div>

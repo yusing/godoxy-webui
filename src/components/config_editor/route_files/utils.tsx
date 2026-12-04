@@ -1,106 +1,121 @@
 import { Folder, Globe, Wifi } from 'lucide-react'
+import type { TranslateParams } from '@/components/i18n'
 import type { Route as RouteResponse } from '@/lib/api'
 import type { Routes } from '@/types/godoxy'
 import type { Port, StreamPort } from '@/types/godoxy/types'
 import { Code } from './Code'
 
-const routeSchemes = [
-  {
-    label: 'Reverse Proxy (http)',
-    value: 'http',
-    icon: Globe,
-    description: 'Proxy to a web app',
-    cardDescription: (route: Routes.ReverseProxyRoute) => {
-      return (
-        <span>
-          Proxy to{' '}
-          <code>
-            http://{route.host}:{route.port ?? '80'}
-          </code>
-        </span>
-      )
+type Translate = (key: string, params?: TranslateParams) => string
+
+/*
+ * Selectable route schemes for the general section. Display strings are resolved through the
+ * translator of the calling component so the list follows the active locale.
+ */
+function getRouteSchemes(translate: Translate) {
+  return [
+    {
+      label: translate('i18n_config.route_scheme_http'),
+      value: 'http',
+      icon: Globe,
+      description: translate('i18n_config.route_scheme_http_description'),
+      cardDescription: (route: Routes.ReverseProxyRoute) => {
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_proxy_to')}{' '}
+            <code>
+              http://{route.host}:{route.port ?? '80'}
+            </code>
+          </span>
+        )
+      },
     },
-  },
-  {
-    label: 'Reverse Proxy (h2c)',
-    value: 'h2c',
-    icon: Globe,
-    description: 'Proxy to a web app with HTTP/2 Clear-Text',
-    cardDescription: (route: Routes.ReverseProxyRoute) => {
-      return (
-        <span>
-          Proxy to{' '}
-          <code>
-            http://{route.host}:{route.port ?? '80'}
-          </code>
-        </span>
-      )
+    {
+      label: translate('i18n_config.route_scheme_h2c'),
+      value: 'h2c',
+      icon: Globe,
+      description: translate('i18n_config.route_scheme_h2c_description'),
+      cardDescription: (route: Routes.ReverseProxyRoute) => {
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_proxy_to')}{' '}
+            <code>
+              http://{route.host}:{route.port ?? '80'}
+            </code>
+          </span>
+        )
+      },
     },
-  },
-  {
-    label: 'Reverse Proxy (https)',
-    value: 'https',
-    icon: Globe,
-    description: 'Proxy to a secure web app over https',
-    cardDescription: (route: Routes.ReverseProxyRoute) => {
-      return (
-        <span>
-          Proxy to{' '}
-          <code>
-            https://{route.host}:{route.port ?? '443'}
-          </code>
-        </span>
-      )
+    {
+      label: translate('i18n_config.route_scheme_https'),
+      value: 'https',
+      icon: Globe,
+      description: translate('i18n_config.route_scheme_https_description'),
+      cardDescription: (route: Routes.ReverseProxyRoute) => {
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_proxy_to')}{' '}
+            <code>
+              https://{route.host}:{route.port ?? '443'}
+            </code>
+          </span>
+        )
+      },
     },
-  },
-  {
-    label: 'File Server',
-    value: 'fileserver',
-    icon: Folder,
-    description: 'Serve static files',
-    cardDescription: (route: Routes.FileServerRoute) => {
-      return (
-        <span>
-          Serve files from <code>{route.root}</code>
-        </span>
-      )
+    {
+      label: translate('i18n_config.route_type_file_server'),
+      value: 'fileserver',
+      icon: Folder,
+      description: translate('i18n_config.route_scheme_fileserver_description'),
+      cardDescription: (route: Routes.FileServerRoute) => {
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_serve_files_from')} <code>{route.root}</code>
+          </span>
+        )
+      },
     },
-  },
-  {
-    label: 'Stream (tcp)',
-    value: 'tcp',
-    icon: Wifi,
-    description: 'Port forward a tcp app',
-    cardDescription: (route: Routes.StreamRoute) => {
-      return (
-        <span>
-          Port forward from <Code>tcp://:{getListeningPort(route.port) || 'random port'}</Code>
-          {' to '}
-          <Code>
-            tcp://{route.host}:{getProxyPort(route.port)}
-          </Code>
-        </span>
-      )
+    {
+      label: translate('i18n_config.route_scheme_tcp'),
+      value: 'tcp',
+      icon: Wifi,
+      description: translate('i18n_config.route_scheme_tcp_description'),
+      cardDescription: (route: Routes.StreamRoute) => {
+        const port =
+          getListeningPort(route.port) || translate('i18n_config.route_scheme_random_port')
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_port_forward_from')}{' '}
+            <Code>tcp://:{port}</Code>{' '}
+            {translate('i18n_config.route_scheme_port_forward_to')}{' '}
+            <Code>
+              tcp://{route.host}:{getProxyPort(route.port)}
+            </Code>
+          </span>
+        )
+      },
     },
-  },
-  {
-    label: 'Stream (udp)',
-    value: 'udp',
-    icon: Wifi,
-    description: 'Port forward a udp app',
-    cardDescription: (route: Routes.StreamRoute) => {
-      return (
-        <span>
-          Port forward from <Code>udp://:{getListeningPort(route.port) || 'random port'}</Code>
-          {' to '}
-          <Code>
-            udp://{route.host}:{getProxyPort(route.port)}
-          </Code>
-        </span>
-      )
+    {
+      label: translate('i18n_config.route_scheme_udp'),
+      value: 'udp',
+      icon: Wifi,
+      description: translate('i18n_config.route_scheme_udp_description'),
+      cardDescription: (route: Routes.StreamRoute) => {
+        const port =
+          getListeningPort(route.port) || translate('i18n_config.route_scheme_random_port')
+        return (
+          <span>
+            {translate('i18n_config.route_scheme_port_forward_from')}{' '}
+            <Code>udp://:{port}</Code>{' '}
+            {translate('i18n_config.route_scheme_port_forward_to')}{' '}
+            <Code>
+              udp://{route.host}:{getProxyPort(route.port)}
+            </Code>
+          </span>
+        )
+      },
     },
-  },
-] as const
+  ] as const
+}
 
 function isStream(scheme: string | undefined) {
   if (scheme === undefined) return false // defaults to http
@@ -164,6 +179,17 @@ function getRouteType(scheme: Routes.Route['scheme']) {
   return 'Reverse Proxy'
 }
 
+/*
+ * Catalog key of the route type label. The route type value itself stays untranslated because
+ * it is also used in comparisons.
+ */
+function getRouteTypeKey(scheme: Routes.Route['scheme']) {
+  const type = getRouteType(scheme)
+  if (type === 'File Server') return 'i18n_config.route_type_file_server'
+  if (type === 'Stream') return 'i18n_config.route_type_stream'
+  return 'i18n_config.route_type_reverse_proxy'
+}
+
 function getIconColorsByScheme(scheme: Routes.Route['scheme']): [string, string] {
   switch (getRouteType(scheme)) {
     case 'File Server':
@@ -193,9 +219,10 @@ export {
   getListeningPort,
   getProxyAddressOrRoot,
   getProxyPort,
+  getRouteSchemes,
   getRouteType,
+  getRouteTypeKey,
   formatPort,
   isHTTP,
   isStream,
-  routeSchemes,
 }

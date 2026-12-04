@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { type FormStore, useForm } from 'juststore'
 import { useState } from 'react'
+import { translate, useI18n } from '@/components/i18n'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormRadioField } from '@/components/store/Radio'
 import type { FileType } from '@/lib/api'
@@ -19,7 +20,7 @@ type FormValues = {
 // Validation functions
 function validateFilename(value: string | undefined, state: FormStore<FormValues>) {
   if (!value || value.trim().length === 0) {
-    return 'Cannot be empty'
+    return translate('i18n_config.files_filename_empty')
   }
 
   const trimmedValue = value.trim()
@@ -27,13 +28,13 @@ function validateFilename(value: string | undefined, state: FormStore<FormValues
 
   // Check for invalid characters
   if (!/^[a-zA-Z0-9\-_]+$/.test(trimmedValue)) {
-    return 'Can only contain letters, numbers, hyphens, and underscores'
+    return translate('i18n_config.files_filename_invalid')
   }
 
   // Check if filename already exists for this type
   const existingFiles = configStore.files[state.type.value].value || []
   if (existingFiles.some(file => file.filename === fullFilename)) {
-    return 'File already exists'
+    return translate('i18n_config.files_filename_exists')
   }
 
   return undefined
@@ -41,6 +42,7 @@ function validateFilename(value: string | undefined, state: FormStore<FormValues
 
 export default function AddFilePopoverButton(props: React.ComponentProps<typeof Button>) {
   const [isOpen, setIsOpen] = useState(false)
+  const { t } = useI18n()
 
   const form = useForm<FormValues>(
     {
@@ -65,7 +67,7 @@ export default function AddFilePopoverButton(props: React.ComponentProps<typeof 
           onSubmit={form.handleSubmit(value => {
             if (
               addConfigFile(value, () =>
-                window.confirm('Discard your unsaved configuration changes and create a new file?')
+                window.confirm(t('i18n_config.files_discard_create'))
               )
             ) {
               setIsOpen(false)
@@ -74,15 +76,17 @@ export default function AddFilePopoverButton(props: React.ComponentProps<typeof 
         >
           <StoreFormRadioField
             state={form.type}
-            title="File Type"
-            options={Object.values(fileTypeLabels).slice(1)} // exclude GoDoxy config type, config.yml is always created
+            title={t('i18n_config.files_file_type')}
+            options={Object.values(fileTypeLabels)
+              .slice(1)
+              .map(option => ({ ...option, label: t(option.label) }))} // exclude GoDoxy config type, config.yml is always created
             labelProps={{ className: 'text-xs' }}
           />
           <Separator />
           <StoreFormInputField
             autoFocus
             state={form.filename}
-            title="File name"
+            title={t('i18n_config.files_file_name')}
             placeholder="my-provider"
             labelProps={{ className: 'text-xs' }}
             addons={[

@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { AppIcon } from '@/components/AppIcon'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import type { Route as RouteResponse } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -41,6 +42,7 @@ export default function RouteDisplay({
   onDuplicate: () => void
   onDelete: () => void
 }) {
+  const { t } = useI18n()
   const listeningAddress = utils.getListeningAddress(route, details)
   const proxyAddress = utils.getProxyAddressOrRoot(route, details)
 
@@ -73,18 +75,29 @@ export default function RouteDisplay({
               {alias}
             </h3>
             <p className="text-muted-foreground mt-0.5 text-[0.6875rem] leading-snug">
-              {utils.getRouteType(route.scheme) + (alias.startsWith('x-') ? ' Template' : '')}
+              {t(utils.getRouteTypeKey(route.scheme))}
+              {alias.startsWith('x-') ? ` ${t('i18n_config.route_type_template')}` : ''}
             </p>
           </div>
         </div>
         <div className={cn(routeCardActionVisibility, 'gap-0.5')}>
-          <Button title="Edit" variant="outline" size="icon-sm" onClick={onEdit}>
+          <Button title={t('i18n_common.edit')} variant="outline" size="icon-sm" onClick={onEdit}>
             <SquarePen className="size-3.5" />
           </Button>
-          <Button title="Duplicate" variant="outline" size="icon-sm" onClick={onDuplicate}>
+          <Button
+            title={t('i18n_common.duplicate')}
+            variant="outline"
+            size="icon-sm"
+            onClick={onDuplicate}
+          >
             <Copy className="size-3.5" />
           </Button>
-          <Button title="Delete" size="icon-sm" variant="destructive" onClick={onDelete}>
+          <Button
+            title={t('i18n_common.delete')}
+            size="icon-sm"
+            variant="destructive"
+            onClick={onDelete}
+          >
             <Trash2 className="size-3.5" />
           </Button>
         </div>
@@ -184,6 +197,7 @@ function QuickSettings({ alias }: { alias: string }) {
 }
 
 function LANOnlyToggle({ alias }: { alias: string }) {
+  const { t } = useI18n()
   const isReverseProxy = store.useCompute(
     `configObject.${alias}.scheme`,
     s => utils.getRouteType(s) === 'Reverse Proxy'
@@ -213,14 +227,14 @@ function LANOnlyToggle({ alias }: { alias: string }) {
   }
 
   const tip = hasCustom
-    ? 'Custom CIDR whitelist — adjust in route settings'
+    ? t('i18n_config.route_tip_custom_cidr')
     : matchesDefault
-      ? 'Remove default CIDR whitelist'
-      : 'Add default CIDR whitelist'
+      ? t('i18n_config.route_tip_remove_default_cidr')
+      : t('i18n_config.route_tip_add_default_cidr')
 
   return (
     <QuickSettingChip
-      label="Private"
+      label={t('i18n_config.route_chip_private')}
       title={tip}
       icon={Network}
       mode="checkbox"
@@ -233,14 +247,15 @@ function LANOnlyToggle({ alias }: { alias: string }) {
 }
 
 function HealthCheckToggle({ alias }: { alias: string }) {
+  const { t } = useI18n()
   const state = store.state(`configObject.${alias}.healthcheck.disable`).withDefault(false)
 
   return (
     <RenderWithUpdate state={state}>
       {(value, update) => (
         <QuickSettingChip
-          label="Healthcheck"
-          title="No health check"
+          label={t('i18n_config.route_healthcheck_label')}
+          title={t('i18n_config.route_chip_healthcheck_off')}
           icon={Activity}
           active={!value}
           onClick={() => update(!value)}
@@ -251,6 +266,7 @@ function HealthCheckToggle({ alias }: { alias: string }) {
 }
 
 function ShowOnDashboardToggle({ alias }: { alias: string }) {
+  const { t } = useI18n()
   const isReverseProxy = store.useCompute(
     `configObject.${alias}.scheme`,
     s => utils.getRouteType(s) === 'Reverse Proxy'
@@ -268,8 +284,8 @@ function ShowOnDashboardToggle({ alias }: { alias: string }) {
     <RenderWithUpdate state={showState}>
       {(value, update) => (
         <QuickSettingChip
-          label="Dashboard"
-          title="Show on dashboard"
+          label={t('i18n_config.route_chip_dashboard')}
+          title={t('i18n_config.route_chip_dashboard_on')}
           icon={LayoutDashboard}
           active={Boolean(value)}
           onClick={() => update(!value)}

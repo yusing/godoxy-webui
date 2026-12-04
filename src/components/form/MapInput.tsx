@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { FieldInput } from '@/components/form/FieldInput'
 import { ListInput } from '@/components/form/ListInput'
 import { FieldRemoveIconButton } from '@/components/form/delete-button'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
@@ -65,6 +66,7 @@ function RecordInput<T extends Record<string, unknown>>({
   readonly = false,
 }: Readonly<RecordInputProps<T>>) {
   'use memo'
+  const { t } = useI18n()
   // Maintain stable order: keep existing order, append newly added keys at the end
   const pureKeysRef = useRef<string[]>([])
   const keys = useMemo(() => {
@@ -170,7 +172,9 @@ function RecordInput<T extends Record<string, unknown>>({
               >
                 {complexSeparator}
                 {displayKey === '' && (
-                  <div className="mb-2 text-xs text-muted-foreground">New item</div>
+                  <div className="mb-2 text-xs text-muted-foreground">
+                    {t('i18n_form.new_item')}
+                  </div>
                 )}
                 <ComplexEntryHeader
                   displayKey={displayKey}
@@ -200,7 +204,9 @@ function RecordInput<T extends Record<string, unknown>>({
             >
               {complexSeparator}
               {displayKey === '' && (
-                <div className="mb-2 text-xs text-muted-foreground">New item</div>
+                <div className="mb-2 text-xs text-muted-foreground">
+                  {t('i18n_form.new_item')}
+                </div>
               )}
               <ComplexEntryHeader
                 displayKey={displayKey}
@@ -272,6 +278,7 @@ function ComplexEntryHeader({
   readonly?: boolean
 }) {
   'use memo'
+  const { t } = useI18n()
   const isEmpty = displayKey === ''
   const [editing, setEditing] = useState(isEmpty)
   const [draft, setDraft] = useState(displayKey)
@@ -293,7 +300,7 @@ function ComplexEntryHeader({
               value={draft}
               autoFocus
               aria-invalid={taken}
-              placeholder={placeholderKey ?? 'Key'}
+              placeholder={placeholderKey ?? t('i18n_common.key')}
               onChange={({ target: { value } }) => setDraft(value)}
               onKeyDown={e => {
                 if (e.key === 'Enter') commit()
@@ -308,7 +315,7 @@ function ComplexEntryHeader({
               size="icon-xs"
               onClick={commit}
               disabled={draft === '' || taken}
-              aria-label="Confirm"
+              aria-label={t('i18n_common.confirm')}
             >
               <Check className="size-4" />
             </InputGroupButton>
@@ -335,7 +342,9 @@ function ComplexEntryHeader({
           </div>
         )}
       </div>
-      {!readonly && <FieldRemoveIconButton onClick={onDelete} title="Remove entry" />}
+      {!readonly && (
+        <FieldRemoveIconButton onClick={onDelete} title={t('i18n_form.remove_entry')} />
+      )}
     </div>
   )
 }
@@ -357,6 +366,7 @@ function ObjectInput<T extends Record<string, unknown>>({
   level = 0,
 }: Readonly<MapInputProps<T> & { schema: JSONSchema }>) {
   'use memo'
+  const { t } = useI18n()
   const workingValue = useMemo(() => {
     const result: Record<string, unknown> = value ? { ...value } : {}
 
@@ -404,7 +414,7 @@ function ObjectInput<T extends Record<string, unknown>>({
       }
       badge={
         (!value || Object.keys(workingValue).length === 0) && (
-          <Badge variant="secondary">Not set</Badge>
+          <Badge variant="secondary">{t('i18n_form.not_set')}</Badge>
         )
       }
     >

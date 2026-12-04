@@ -5,6 +5,7 @@ import { FormContainer } from '@/components/form/FormContainer'
 import { IndentedListBlock } from '@/components/form/IndentedListBlock'
 import { StoreFieldInput } from '@/components/form/StoreFieldInput'
 import { StoreMapInput, StoreObjectInput } from '@/components/form/StoreMapInput'
+import { useI18n } from '@/components/i18n'
 import { Card, CardContent } from '@/components/ui/card'
 import { type Autocert, AutocertSchema, ConfigSchema } from '@/types/godoxy'
 import { configStore } from '../store'
@@ -13,6 +14,7 @@ import AutocertInfo from './AutocertInfo'
 const autocertConfig = configStore.configObject.autocert.ensureObject()
 
 export default function AutocertConfigContent() {
+  const { t } = useI18n()
   return (
     <div className="flex flex-col gap-4">
       <AutocertInfo />
@@ -26,8 +28,8 @@ export default function AutocertConfigContent() {
       </Card>
       <StoreMapInput
         card
-        label="Inbound mTLS Profiles"
-        description="Named client-certificate trust profiles that can use the system CA store and additional PEM CA files."
+        label={t('i18n_config.general_inbound_mtls_profiles')}
+        description={t('i18n_config.general_inbound_mtls_profiles_description')}
         schema={ConfigSchema.definitions.InboundMTLSProfiles}
         state={configStore.configObject.inbound_mtls_profiles.ensureObject()}
       />
@@ -42,6 +44,7 @@ function AutocertConfigForm({
   state: ObjectState<Autocert.AutocertConfig>
   onAddExtra?: (() => void) | undefined
 }) {
+  const { t } = useI18n()
   const base = state as unknown as ObjectState<Autocert.AutocertConfigBase>
   // remove email, domains, cert_path, key_path, resolvers when provider is local
   useEffect(() => {
@@ -82,8 +85,8 @@ function AutocertConfigForm({
       <DnsProviderOptionsEditor state={state} />
       {onAddExtra && (
         <FormContainer
-          label="Extra certificates"
-          description={'extra'}
+          label={t('i18n_config.general_extra_certificates')}
+          description={t('i18n_config.general_extra_certificates_description')}
           card={false}
           canAdd
           onAdd={onAddExtra}
@@ -96,17 +99,18 @@ function AutocertConfigForm({
 }
 
 function AutocertConfigContentExtra({ state }: { state: ArrayState<Autocert.AutocertExtra> }) {
+  const { t } = useI18n()
   const numItems = state.useCompute(value => value?.length ?? 0)
 
   return Array.from({ length: numItems }).map((_, index) => (
     <IndentedListBlock
       key={index}
-      title={`Extra certificate ${index + 1}`}
+      title={t('i18n_config.general_extra_certificate', { index: index + 1 })}
       titleMono={false}
       headerEnd={
         <FieldRemoveIconButton
           className="shrink-0"
-          title={`Remove extra certificate ${index + 1}`}
+          title={t('i18n_config.general_remove_extra_certificate', { index: index + 1 })}
           onClick={() => state.splice(index, 1)}
         />
       }

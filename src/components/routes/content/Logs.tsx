@@ -6,6 +6,7 @@ import { Terminal } from '@xterm/xterm'
 import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTheme } from '@/components/ThemeProvider'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 
 import '@xterm/xterm/css/xterm.css'
@@ -221,6 +222,7 @@ function LogsInner({
 }) {
   'use memo'
 
+  const { t } = useI18n()
   const inlineHostRef = useRef<HTMLDivElement>(null)
   const portalNodeRef = useRef<HTMLDivElement | null>(
     typeof document === 'undefined' ? null : document.createElement('div')
@@ -291,7 +293,7 @@ function LogsInner({
             size="icon"
             variant="ghost"
             className="routes-logs-action"
-            aria-label={maximized ? 'Minimize logs' : 'Maximize logs'}
+            aria-label={maximized ? t('i18n_logs.minimize_logs') : t('i18n_logs.maximize_logs')}
             onClick={() => maximizedAtom.set(!maximized)}
           >
             {maximized ? <Minimize2 /> : <Maximize2 />}
@@ -301,7 +303,11 @@ function LogsInner({
           <Button
             size="icon"
             className="routes-logs-scroll-button"
-            aria-label={scrollDirection === 'up' ? 'Scroll to top' : 'Scroll to bottom'}
+            aria-label={
+              scrollDirection === 'up'
+                ? t('i18n_logs.scroll_to_top')
+                : t('i18n_logs.scroll_to_bottom')
+            }
             onClick={() => {
               const term = termRef.current
               if (!term) return

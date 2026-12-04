@@ -2,6 +2,7 @@ import { Render, RenderWithUpdate } from 'juststore'
 import { Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useMount } from 'react-use'
+import { useI18n } from '@/components/i18n'
 import { cn } from '@/lib/utils'
 import DuckDuckGo from '../svg/duckduckgo'
 import Google from '../svg/google'
@@ -26,6 +27,7 @@ function isAlphabetKey(key: string) {
 }
 
 export default function Searchbox() {
+  const { t } = useI18n()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [useSearchEngine, setUseSearchEngine] = useState(false)
 
@@ -52,7 +54,7 @@ export default function Searchbox() {
           <InputGroup>
             <InputGroupInput
               ref={searchInputRef}
-              placeholder="Search apps or terms..."
+              placeholder={t('i18n_home.search_apps_placeholder')}
               type="text"
               value={searchQuery}
               onChange={e => {
@@ -95,7 +97,7 @@ export default function Searchbox() {
             {searchQuery.length > 0 && (
               <InputGroupAddon align="inline-end">
                 <InputGroupButton
-                  aria-label="Clear search"
+                  aria-label={t('i18n_home.clear_search')}
                   onClick={() => {
                     setSearchQuery('')
                     setUseSearchEngine(false)
@@ -126,6 +128,8 @@ function SearchIcon({
   className: string
   enabled: boolean
 }) {
+  const { t } = useI18n()
+
   if (!enabled) return <Search className={cn('size-4', className)} />
 
   const CurrentIcon = searchEngine === 'duckduckgo' ? DuckDuckGo : Google
@@ -137,7 +141,7 @@ function SearchIcon({
           <button
             type="button"
             className={cn('cursor-pointer', className)}
-            aria-label="Select search engine"
+            aria-label={t('i18n_home.select_search_engine')}
           />
         }
       >

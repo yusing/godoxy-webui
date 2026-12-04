@@ -1,6 +1,7 @@
 import { json } from '@codemirror/lang-json'
 import { RenderWithUpdate } from 'juststore'
 import { MapInput } from '@/components/form/MapInput'
+import { useI18n } from '@/components/i18n'
 import { StoreInputField } from '@/components/store/Input'
 import { FieldGroup, FieldLegend, FieldSet } from '../ui/field'
 import { StoreCodeMirrorField } from '../ui/store/CodeMirror'
@@ -19,18 +20,22 @@ const toArrayRecord = (record: Record<string, string>): Record<string, string[]>
 }
 
 export default function MockResponseForm() {
+  const { t } = useI18n()
   return (
     <FieldSet>
-      <FieldLegend>Mock Response</FieldLegend>
+      <FieldLegend>{t('i18n_playground.mock_response')}</FieldLegend>
       <FieldGroup>
         <StoreInputField state={store.mockResponse.statusCode} type="number" placeholder="200" />
 
         <RenderWithUpdate state={store.mockResponse.headers}>
           {(value, update) => (
             <MapInput
-              label="Headers"
+              label={t('i18n_playground.headers')}
               card={false}
-              placeholder={{ key: 'Header name', value: 'Header value' }}
+              placeholder={{
+                key: t('i18n_playground.header_name'),
+                value: t('i18n_playground.header_value'),
+              }}
               value={toSimpleRecord(value)}
               onChange={v => update(toArrayRecord(v))}
             />

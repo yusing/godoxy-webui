@@ -1,6 +1,7 @@
 import { RefreshCw, Trash2 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -28,12 +29,15 @@ type WithOptionalLabel = FormDeleteButtonProps & { label?: string }
  */
 function FieldRemoveTextButton({
   className,
-  children = 'Remove',
+  children,
   title,
   label,
   ...props
 }: WithOptionalLabel) {
-  const a11y = title ?? label ?? (typeof children === 'string' && children ? children : 'Remove')
+  const { t } = useI18n()
+  const fallbackLabel = t('i18n_common.remove')
+  const text = children ?? fallbackLabel
+  const a11y = title ?? label ?? (typeof text === 'string' && text ? text : fallbackLabel)
   return (
     <Button
       type="button"
@@ -44,17 +48,18 @@ function FieldRemoveTextButton({
       aria-label={a11y}
       {...props}
     >
-      {children}
+      {text}
     </Button>
   )
 }
 
 /**
  * Grid / header chrome: trash icon only, destructive color on hover.
- * `aria-label` is set from `title ?? label ?? 'Remove'`.
+ * `aria-label` is set from `title ?? label ?? the remove label`.
  */
 function FieldRemoveIconButton({ className, title, label, ...props }: WithOptionalLabel) {
-  const a11y = title ?? label ?? 'Remove'
+  const { t } = useI18n()
+  const a11y = title ?? label ?? t('i18n_common.remove')
   return (
     <Button
       type="button"
@@ -72,22 +77,19 @@ function FieldRemoveIconButton({ className, title, label, ...props }: WithOption
 
 /**
  * Reset to store/schema default: refresh icon, no hover styling change.
- * `aria-label` is set from `title ?? label ?? 'Reset to default'`.
+ * `aria-label` is set from `title ?? label ?? the reset default label`.
  */
-function FieldResetButton({
-  className,
-  title = 'Reset to default',
-  label,
-  ...props
-}: WithOptionalLabel) {
-  const a11y = title ?? label ?? 'Reset to default'
+function FieldResetButton({ className, title, label, ...props }: WithOptionalLabel) {
+  const { t } = useI18n()
+  const resetTitle = title ?? t('i18n_form.reset_to_default')
+  const a11y = title ?? label ?? resetTitle
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
       className={cn(iconResetClass, className)}
-      title={title}
+      title={resetTitle}
       aria-label={a11y}
       {...props}
     >
@@ -112,6 +114,8 @@ function FieldValueSlot({
   onReset: () => void
   children: ReactNode
 }) {
+  const { t } = useI18n()
+  const removeFieldTitle = t('i18n_form.remove_field')
   const useIcon = grid && (showDelete || showReset)
   if (useIcon) {
     return (
@@ -120,7 +124,7 @@ function FieldValueSlot({
         {showDelete && (
           <FieldRemoveIconButton
             className={fieldRowIconActionOverlayClassName}
-            title="Remove field"
+            title={removeFieldTitle}
             onClick={onRemove}
           />
         )}
@@ -133,7 +137,7 @@ function FieldValueSlot({
   return (
     <>
       <div className="min-w-0 flex-1">{children}</div>
-      {showDelete && <FieldRemoveTextButton title="Remove field" onClick={onRemove} />}
+      {showDelete && <FieldRemoveTextButton title={removeFieldTitle} onClick={onRemove} />}
       {showReset && <FieldResetButton onClick={onReset} />}
     </>
   )

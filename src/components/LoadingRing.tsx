@@ -1,9 +1,11 @@
 import type React from 'react'
+import { useI18n } from '@/components/i18n'
 
 export default function LoadingRing({
   size = 24,
   ...props
 }: React.ComponentProps<'svg'> & { size?: number }) {
+  const { t } = useI18n()
   return (
     <svg
       height={size}
@@ -13,7 +15,7 @@ export default function LoadingRing({
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
-      <title>Loading...</title>
+      <title>{t('i18n_app.loading')}</title>
       <g fill="none" fillRule="evenodd" strokeWidth="2">
         <circle cx="22" cy="22" r="1">
           <animate

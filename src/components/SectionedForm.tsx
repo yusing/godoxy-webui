@@ -1,6 +1,7 @@
 import { createAtom, type Atom } from 'juststore'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 import { useCallback, useEffect, useId, useRef } from 'react'
+import { useI18n } from '@/components/i18n'
 import { cn } from '@/lib/utils'
 
 export type SectionId = string
@@ -299,6 +300,7 @@ export function SectionedForm<T extends SectionId>({
   children,
   className,
 }: SectionedFormProps<T>) {
+  const { t } = useI18n()
   const { activeSection, contentRef, getEffectiveActiveSection, scrollToSection } =
     useSectionTracker(sections, defaultSection)
 
@@ -319,7 +321,7 @@ export function SectionedForm<T extends SectionId>({
     >
       {hiddenStyle ? <style>{hiddenStyle}</style> : null}
       <nav
-        aria-label="Form sections"
+        aria-label={t('i18n_form.form_sections')}
         className={cn('flex flex-col gap-1 self-start', dialog ? 'sticky top-14' : 'sticky top-2')}
       >
         {visibleSections.map(section => (

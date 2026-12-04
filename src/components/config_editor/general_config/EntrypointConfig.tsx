@@ -5,6 +5,7 @@ import { StoreMapInput } from '@/components/form/StoreMapInput'
 import { StoreSelectField } from '@/components/store/Select'
 import { StoreSwitchField } from '@/components/store/Switch'
 import { StoreCodeMirrorField } from '@/components/ui/store/CodeMirror'
+import { useI18n } from '@/components/i18n'
 import { Card, CardContent } from '@/components/ui/card'
 import { ConfigSchema, MiddlewareComposeSchema } from '@/types/godoxy'
 import { blockRules } from '@/lib/codemirror/rules-block'
@@ -37,6 +38,7 @@ export default function EntrypointConfigContent() {
 }
 
 function EntrypointNetworkConfig() {
+  const { t } = useI18n()
   const profileNames = configStore.configObject.inbound_mtls_profiles.keys.use()
 
   useEffect(() => {
@@ -58,15 +60,15 @@ function EntrypointNetworkConfig() {
         >
           <StoreSwitchField
             state={legacySupportProxyProtocol}
-            title="Support proxy protocol (deprecated)"
-            description="Legacy compatibility mode trusts optional Proxy Protocol headers from any peer. Configure Proxy Protocol Mode and Trusted Proxies instead."
+            title={t('i18n_config.general_support_proxy_protocol_deprecated')}
+            description={t('i18n_config.general_support_proxy_protocol_description')}
           />
         </Conditional>
         <StoreSelectField
           state={proxyProtocolConfig.mode}
-          title="Proxy Protocol Mode"
-          placeholder="Select a mode"
-          description="Required accepts only trusted proxies; mixed also permits direct clients; disabled does not parse Proxy Protocol."
+          title={t('i18n_config.general_proxy_protocol_mode')}
+          placeholder={t('i18n_config.general_select_mode')}
+          description={t('i18n_config.general_proxy_protocol_mode_description')}
           options={['disabled', 'mixed', 'required']}
           capitalizeSelectItems={false}
           defaultValue="disabled"
@@ -78,20 +80,22 @@ function EntrypointNetworkConfig() {
           <StoreListInput
             card={false}
             grid={false}
-            label="Trusted Proxies"
-            placeholder="IP address or CIDR range"
-            description="At least one IP address or CIDR range is required when Proxy Protocol is enabled."
+            label={t('i18n_config.general_trusted_proxies')}
+            placeholder={t('i18n_config.general_ip_or_cidr')}
+            description={t('i18n_config.general_trusted_proxies_description')}
             state={proxyProtocolConfig.trusted_proxies.ensureArray()}
           />
         </Conditional>
         <div className="flex items-end gap-2">
           <StoreSelectField
             state={config.entrypoint.inbound_mtls_profile}
-            title="Global Inbound mTLS Profile"
+            title={t('i18n_config.general_global_inbound_mtls_profile')}
             placeholder={
-              profileNames.length > 0 ? 'Select a trust profile' : 'No mTLS profiles defined'
+              profileNames.length > 0
+                ? t('i18n_config.general_select_trust_profile')
+                : t('i18n_config.general_no_mtls_profiles')
             }
-            description="Require client certificates for all HTTPS traffic on this entrypoint using a named profile."
+            description={t('i18n_config.general_global_inbound_mtls_profile_description')}
             options={[undefined, ...profileNames]}
             className="w-full"
             capitalizeSelectItems={false}
@@ -103,9 +107,10 @@ function EntrypointNetworkConfig() {
 }
 
 function EntrypointAccessLogConfig() {
+  const { t } = useI18n()
   return (
     <StoreMapInput
-      label="Access log"
+      label={t('i18n_config.general_access_log')}
       schema={ConfigSchema.definitions.RequestLogConfig}
       state={config.entrypoint.access_log.ensureObject()}
     />
@@ -113,13 +118,14 @@ function EntrypointAccessLogConfig() {
 }
 
 function EntrypointNotFoundRulesConfig() {
+  const { t } = useI18n()
   return (
     <Card>
       <CardContent>
         <StoreCodeMirrorField
           state={notFoundRules}
-          title="Not Found Rules"
-          description="Block-syntax rules evaluated only when no host route or short link matches. If no rule handles the request, GoDoxy serves its normal 404 response."
+          title={t('i18n_config.general_not_found_rules')}
+          description={t('i18n_config.general_not_found_rules_description')}
           extensions={[blockRules()]}
           basicSetup
           readOnly={false}
@@ -132,6 +138,7 @@ function EntrypointNotFoundRulesConfig() {
 }
 
 function EntrypointMiddlewaresConfig() {
+  const { t } = useI18n()
   const middlewares = config.entrypoint.middlewares.ensureObject().use()
   const workingValue = useMemo(() => {
     return Object.values(middlewares).map(item => ({
@@ -142,7 +149,7 @@ function EntrypointMiddlewaresConfig() {
 
   return (
     <NamedListInput
-      label="Middlewares"
+      label={t('i18n_config.general_middlewares')}
       nameField="use"
       keyField="use"
       schema={MiddlewareComposeSchema.definitions.MiddlewareComposeItem}

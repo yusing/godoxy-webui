@@ -1,7 +1,9 @@
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { ErrorComponent, Link, rootRouteId, useMatch, useRouter } from '@tanstack/react-router'
+import { useI18n } from '@/components/i18n'
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
+  const { t } = useI18n()
   const router = useRouter()
   const isRoot = useMatch({
     strict: false,
@@ -21,14 +23,14 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
           }}
           className={`px-2 py-1 bg-gray-600 dark:bg-gray-700 rounded-sm text-white uppercase font-extrabold`}
         >
-          Try Again
+          {t('i18n_errors.try_again')}
         </button>
         {isRoot ? (
           <Link
             to="/"
             className={`px-2 py-1 bg-gray-600 dark:bg-gray-700 rounded-sm text-white uppercase font-extrabold`}
           >
-            Home
+            {t('i18n_errors.home')}
           </Link>
         ) : (
           <Link
@@ -39,7 +41,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
               window.history.back()
             }}
           >
-            Go Back
+            {t('i18n_errors.go_back')}
           </Link>
         )}
       </div>

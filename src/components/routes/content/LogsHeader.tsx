@@ -1,3 +1,4 @@
+import { type TranslateParams, useI18n } from '@/components/i18n'
 import { getOwnValue } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -5,8 +6,9 @@ import type { Container, ContainerImage, ProxmoxNodeConfig } from '@/lib/api'
 import { store } from '../store'
 
 function formatContainerName(
-  container?: Container | null,
-  proxmox?: ProxmoxNodeConfig | null
+  container: Container | null | undefined,
+  proxmox: ProxmoxNodeConfig | null | undefined,
+  t: (key: string, params?: TranslateParams) => string
 ): React.ReactNode {
   if (container) {
     return container.container_name
@@ -18,19 +20,22 @@ function formatContainerName(
           <span className="md:whitespace-nowrap">
             {proxmox.vmname} ({proxmox.vmid})
           </span>
-          <span className="md:whitespace-nowrap">from {proxmox.node}</span>
+          <span className="md:whitespace-nowrap">
+            {t('i18n_routes.from_node', { node: proxmox.node })}
+          </span>
         </>
       )
     } else {
-      return `Node ${proxmox.node}`
+      return t('i18n_routes.node_name', { node: proxmox.node })
     }
   }
-  return 'Unknown'
+  return t('i18n_common.unknown')
 }
 
 export function getLogSourceBadgeText(
-  container?: Container | null,
-  proxmox?: ProxmoxNodeConfig | null
+  container: Container | null | undefined,
+  proxmox: ProxmoxNodeConfig | null | undefined,
+  t: (key: string, params?: TranslateParams) => string
 ): string {
   if (container) {
     return formatContainerImage(container.image)
@@ -41,10 +46,11 @@ export function getLogSourceBadgeText(
   if (proxmox?.services?.length) {
     return proxmox.services.join(',')
   }
-  return 'Services or files not set'
+  return t('i18n_routes.services_or_files_not_set')
 }
 
 export default function LogsHeader({ routeKey }: { routeKey: string }) {
+  const { t } = useI18n()
   const container = store.useCompute(
     'routeDetails',
     data => getOwnValue(data, routeKey)?.container,
@@ -71,14 +77,14 @@ export default function LogsHeader({ routeKey }: { routeKey: string }) {
   return (
     <div className="flex items-center justify-between gap-2 md:items-center md:gap-3">
       <Label className="flex flex-wrap md:flex-row md:items-center md:gap-1 md:whitespace-nowrap md:justify-start">
-        {formatContainerName(container, proxmox)}
+        {formatContainerName(container, proxmox, t)}
       </Label>
       <div className="flex shrink-0 items-center gap-2">
         <div
           className={`w-2 h-2 rounded-full bg-${containerStatusColors[container?.state ?? proxmoxStatus ?? 'stopped']}-400`}
         />
         <AutoScrollSwitch />
-        <Label>Auto scroll</Label>
+        <Label>{t('i18n_logs.auto_scroll')}</Label>
       </div>
     </div>
   )

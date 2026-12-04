@@ -15,6 +15,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { FormState } from 'juststore'
 import { type FormStore, Render, useForm } from 'juststore'
 import { useEffect, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import { FormSection, SectionedForm, type SectionItem } from '@/components/SectionedForm'
 import { Button, type buttonVariants } from '@/components/ui/button'
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -79,14 +80,21 @@ export default function RouteEditForm({
   onSave,
   titlePortal: TitlePortal,
   actionButtonsPortal: ActionButtonsPortal,
-  formatTitle = (_alias: string) => `Edit Route: ${_alias}`,
+  formatTitle: formatTitleProp,
   saveButtonIcon = Check,
-  saveButtonText = 'Done',
+  saveButtonText: saveButtonTextProp,
   secondActionButtonIcon = X,
-  secondActionButtonText = 'Cancel',
+  secondActionButtonText: secondActionButtonTextProp,
   secondActionButtonVariant = 'ghost',
   secondActionButtonClassName,
 }: RouteEditFormProps) {
+  const { t } = useI18n()
+  const formatTitle =
+    formatTitleProp ??
+    ((_alias: string) => t('i18n_config.route_edit_title', { alias: _alias }))
+  const saveButtonText = saveButtonTextProp ?? t('i18n_common.done')
+  const secondActionButtonText = secondActionButtonTextProp ?? t('i18n_common.cancel')
+
   const details = configStore.routeDetails[alias]?.use()
   const scheme = route.scheme ?? details?.scheme
   const host = 'host' in route ? route.host : undefined
@@ -121,17 +129,42 @@ export default function RouteEditForm({
   const sections: SectionItem<FormSectionId>[] = useMemo(
     () =>
       [
-        { id: 'general', label: 'General', Icon: Route, show: true },
+        {
+          id: 'general',
+          label: t('i18n_config.route_section_general'),
+          Icon: Route,
+          show: true,
+        },
         {
           id: 'fileserver',
-          label: 'File Server',
+          label: t('i18n_config.route_section_file_server'),
           Icon: Folders,
           show: showFileServer,
         },
-        { id: 'http', label: 'HTTP Config', Icon: Settings, show: showHTTPConfig },
-        { id: 'ssl', label: 'SSL Config', Icon: Lock, show: showSSLConfig },
-        { id: 'mtls', label: 'Inbound mTLS', Icon: Lock, show: showInboundMTLS },
-        { id: 'healthcheck', label: 'Health Check', Icon: Heart, show: true },
+        {
+          id: 'http',
+          label: t('i18n_config.route_section_http_config'),
+          Icon: Settings,
+          show: showHTTPConfig,
+        },
+        {
+          id: 'ssl',
+          label: t('i18n_config.route_section_ssl_config'),
+          Icon: Lock,
+          show: showSSLConfig,
+        },
+        {
+          id: 'mtls',
+          label: t('i18n_config.route_section_inbound_mtls'),
+          Icon: Lock,
+          show: showInboundMTLS,
+        },
+        {
+          id: 'healthcheck',
+          label: t('i18n_config.route_section_health_check'),
+          Icon: Heart,
+          show: true,
+        },
         { id: 'proxmox', label: 'Proxmox', Icon: Server, show: showProxmox },
         {
           id: 'idlewatcher',
@@ -141,18 +174,19 @@ export default function RouteEditForm({
         },
         {
           id: 'middlewares',
-          label: 'Middlewares',
+          label: t('i18n_config.route_section_middlewares'),
           Icon: Layers2,
           show: showMiddlewares,
         },
         {
           id: 'rules',
-          label: 'Rules',
+          label: t('i18n_config.route_section_rules'),
           Icon: Code,
           show: showRules,
         },
       ] as const,
     [
+      t,
       showFileServer,
       showHTTPConfig,
       showSSLConfig,
@@ -228,8 +262,8 @@ export default function RouteEditForm({
           >
             <FormSection
               id="general"
-              title="General"
-              description="Basic route settings"
+              title={t('i18n_config.route_section_general')}
+              description={t('i18n_config.route_section_general_description')}
               className={formSectionCN}
             >
               <RouteGeneralSection form={form} details={details} />
@@ -238,8 +272,8 @@ export default function RouteEditForm({
             {showFileServer && (
               <FormSection
                 id="fileserver"
-                title="File Server"
-                description="Serve static files from a directory"
+                title={t('i18n_config.route_section_file_server')}
+                description={t('i18n_config.route_section_file_server_description')}
                 className={formSectionCN}
               >
                 <RouteFileServerSection form={form as FormStore<Routes.FileServerRoute>} />
@@ -248,8 +282,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="http"
-              title="HTTP Config"
-              description="Configure HTTP-specific settings"
+              title={t('i18n_config.route_section_http_config')}
+              description={t('i18n_config.route_section_http_config_description')}
               className={formSectionCN}
             >
               <RouteHTTPConfigSection form={form as FormStore<Routes.ReverseProxyRoute>} />
@@ -257,8 +291,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="ssl"
-              title="SSL Config"
-              description="Configure SSL-specific settings"
+              title={t('i18n_config.route_section_ssl_config')}
+              description={t('i18n_config.route_section_ssl_config_description')}
               className={formSectionCN}
             >
               <RouteSSLConfigSection form={form as FormStore<Routes.ReverseProxyRoute>} />
@@ -266,8 +300,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="mtls"
-              title="Inbound mTLS"
-              description="Configure client-certificate validation for incoming HTTPS traffic on this route"
+              title={t('i18n_config.route_section_inbound_mtls')}
+              description={t('i18n_config.route_section_inbound_mtls_description')}
               className={formSectionCN}
             >
               <RouteInboundMTLSSection
@@ -277,8 +311,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="healthcheck"
-              title="Healthcheck"
-              description="Monitor the health of the route"
+              title={t('i18n_config.route_healthcheck_label')}
+              description={t('i18n_config.route_section_healthcheck_description')}
               className={formSectionCN}
             >
               <RouteHealthcheckSection form={form} />
@@ -287,7 +321,7 @@ export default function RouteEditForm({
             <FormSection
               id="proxmox"
               title="Proxmox"
-              description="Stream logs from Proxmox nodes, idlewatcher integration"
+              description={t('i18n_config.route_section_proxmox_description')}
               className={formSectionCN}
             >
               <RouteProxmoxSection
@@ -299,7 +333,7 @@ export default function RouteEditForm({
             <FormSection
               id="idlewatcher"
               title="Idlewatcher"
-              description="Automatically stop and start resources when idle"
+              description={t('i18n_config.route_section_idlewatcher_description')}
               className={formSectionCN}
             >
               <RouteIdlewatcherSection
@@ -307,13 +341,21 @@ export default function RouteEditForm({
               />
             </FormSection>
 
-            <FormSection id="middlewares" title="Middlewares" className={formSectionCN}>
+            <FormSection
+              id="middlewares"
+              title={t('i18n_config.route_section_middlewares')}
+              className={formSectionCN}
+            >
               <RouteMiddlewaresSection
                 state={(form as FormStore<Routes.ReverseProxyRoute>).middlewares}
               />
             </FormSection>
 
-            <FormSection id="rules" title="Rules" className={formSectionCN}>
+            <FormSection
+              id="rules"
+              title={t('i18n_config.route_section_rules')}
+              className={formSectionCN}
+            >
               <RouteRulesSection rules={form.rules} />
             </FormSection>
           </div>

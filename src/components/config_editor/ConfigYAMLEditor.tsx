@@ -1,4 +1,5 @@
 import type { ReactCodeMirrorProps } from '@uiw/react-codemirror'
+import { useI18n } from '@/components/i18n'
 import { ConfigSchema, MiddlewareComposeSchema, RoutesSchema } from '@/types/godoxy'
 import type { JSONSchema } from '@/types/schema'
 import { CodeMirror } from '../CodeMirror'
@@ -16,13 +17,14 @@ export default function ConfigYAMLEditor({ ...props }: Omit<ReactCodeMirrorProps
   const content = configStore.content.use()
   const error = configStore.error.use()
   const isLoading = configStore.isLoading.use()
+  const { t } = useI18n()
 
   if (error) {
     return <CodeMirror readOnly value={error} />
   }
 
   if (isLoading) {
-    return <CodeMirror readOnly value="Loading..." />
+    return <CodeMirror readOnly value={t('i18n_app.loading')} />
   }
 
   return (

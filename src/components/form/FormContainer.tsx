@@ -1,5 +1,6 @@
 import { ChevronDown, Plus } from 'lucide-react'
 import React, { Children, type ReactNode } from 'react'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -222,8 +223,12 @@ function FooterAddButton({
   label?: string
   addButtonLabel?: string
 }) {
-  const text = addButtonLabel ?? (label?.trim() ? label : null) ?? 'Add item'
-  const title = label?.trim() ? `Add item (${label.trim()})` : 'Add item'
+  const { t } = useI18n()
+  const addItemLabel = t('i18n_form.add_item')
+  const text = addButtonLabel ?? (label?.trim() ? label : null) ?? addItemLabel
+  const title = label?.trim()
+    ? t('i18n_form.add_item_named', { label: label.trim() })
+    : addItemLabel
   return (
     <Button
       type="button"

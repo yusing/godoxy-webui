@@ -1,4 +1,5 @@
 import { memo, type ReactNode } from 'react'
+import { useI18n } from '@/components/i18n'
 import { CodeBlock } from './CodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { DataListRow } from './ui/data-list'
@@ -20,13 +21,14 @@ const ObjectDataList = memo(function ObjectDataList({
   v: unknown
   depth?: number
 }) {
+  const { t } = useI18n()
   // Prevent infinite recursion for deeply nested objects
   if (depth > 5) {
     return (
       <DataListRow
         className="text-sm w-full"
         label={k ?? ''}
-        value="[Too deeply nested to display]"
+        value={t('i18n_form.too_deeply_nested')}
       />
     )
   }
@@ -65,7 +67,9 @@ const ObjectDataList = memo(function ObjectDataList({
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">{k}</CardTitle>
             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-xs">
-              {Array.isArray(v) ? 'Array' : 'Object'}
+              {Array.isArray(v)
+                ? t('i18n_form.data_type_array')
+                : t('i18n_form.data_type_object')}
             </span>
           </div>
           <div className="h-px bg-border mt-1" />

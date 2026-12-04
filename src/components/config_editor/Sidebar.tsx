@@ -1,6 +1,7 @@
 import { ChevronRight, File } from 'lucide-react'
 import { Command } from 'cmdk'
 import { useEffect, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import type { FileType } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../ui/command'
@@ -24,6 +25,7 @@ import { fileTypeLabels } from './types'
 
 export default function ConfigSidebar() {
   const sidebar = useSidebar()
+  const { t } = useI18n()
   return (
     <Sidebar collapsible="icon">
       <SidebarContent className="flex flex-col gap-2 justify-between">
@@ -31,25 +33,25 @@ export default function ConfigSidebar() {
         {sidebar.state === 'expanded' && (
           <SidebarGroup className="flex-1 min-h-0">
             <div className="flex items-center gap-2 justify-between">
-              <SidebarGroupLabel>Config Files</SidebarGroupLabel>
+              <SidebarGroupLabel>{t('i18n_config.files_config_files')}</SidebarGroupLabel>
               <div className="flex items-center gap-2">
                 <AddFilePopoverButton
-                  aria-label="Add File"
-                  title="Add File"
+                  aria-label={t('i18n_config.files_add_file')}
+                  title={t('i18n_config.files_add_file')}
                   className="size-6"
                   variant="ghost"
                   size="icon"
                 />
                 <ConfigReloadButton
-                  aria-label="Reload File"
-                  title="Reload File"
+                  aria-label={t('i18n_config.files_reload_file')}
+                  title={t('i18n_config.files_reload_file')}
                   className="size-6"
                   variant="ghost"
                   size="icon"
                 />
                 <ConfigSaveButton
-                  aria-label="Save File"
-                  title="Save File"
+                  aria-label={t('i18n_config.files_save_file')}
+                  title={t('i18n_config.files_save_file')}
                   className="size-6 text-primary"
                   variant="ghost"
                   size="icon"
@@ -60,7 +62,7 @@ export default function ConfigSidebar() {
               <Command className="px-1.5">
                 <CommandInput inputGroupClassName="rounded-sm rounded-b-sm! border-0 border-b-foreground/30 border-b" />
                 <CommandList className="max-h-none -mx-2.5">
-                  <CommandEmpty>No files found.</CommandEmpty>
+                  <CommandEmpty>{t('i18n_config.files_no_files_found')}</CommandEmpty>
                   <FileList />
                 </CommandList>
               </Command>
@@ -75,11 +77,12 @@ export default function ConfigSidebar() {
 function FileList() {
   const files = configStore.files.useCompute(files => Object.entries(files))
   const activeFile = configStore.activeFile.use()
+  const { t } = useI18n()
 
   return (
     <>
       {files.map(([type, list]) => (
-        <CommandGroup key={type} heading={fileTypeLabels[type as FileType].label}>
+        <CommandGroup key={type} heading={t(fileTypeLabels[type as FileType].label)}>
           {list.map(file => {
             const selected = activeFile?.filename === file.filename && activeFile?.type === type
             return (
@@ -88,7 +91,7 @@ function FileList() {
                 value={`${type}:${file.filename}`}
                 onSelect={() =>
                   selectConfigFile(file, () =>
-                    window.confirm('Discard your unsaved configuration changes and switch files?')
+                    window.confirm(t('i18n_config.files_discard_switch'))
                   )
                 }
                 className={cn('data-selected:bg-inherit', selected && 'text-info-foreground')}
@@ -108,6 +111,7 @@ function FileList() {
 function Sections() {
   const activeFile = configStore.activeFile.use()
   const activeSection = configStore.activeSection.use()
+  const { t } = useI18n()
 
   const { label, sections } = sectionsByFileType[activeFile.type]
 
@@ -120,7 +124,7 @@ function Sections() {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>
       <SidebarGroupContent className="flex-1">
         <SidebarMenu>
           {sections.map(section => {
@@ -138,7 +142,7 @@ function Sections() {
                 >
                   <div className="flex items-center gap-2">
                     <Icon className="w-4 h-4 mt-0.5 shrink-0" />
-                    <span>{section.label}</span>
+                    <span>{t(section.label)}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <UnsavedChangesIndicator

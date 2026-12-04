@@ -1,15 +1,10 @@
-import { getOwnValue } from '@/lib/utils'
+import { useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { useI18n } from '@/components/i18n'
 import { store, useSelectedRoute } from '@/components/routes/store'
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import type { MetricsPeriod } from '@/lib/api'
-
-const chartConfig = {
-  latency: {
-    label: 'Latency',
-    color: 'var(--chart-1)',
-  },
-} satisfies ChartConfig
+import { getOwnValue } from '@/lib/utils'
 
 function formatChartTimestamp(d: number, period: MetricsPeriod) {
   if (period === '1h') {
@@ -40,6 +35,16 @@ function formatChartTimestamp(d: number, period: MetricsPeriod) {
 }
 
 function RouteResponseTimeChart() {
+  const { t } = useI18n()
+  const chartConfig: ChartConfig = useMemo(
+    () => ({
+      latency: {
+        label: t('i18n_routes.latency'),
+        color: 'var(--chart-1)',
+      },
+    }),
+    [t]
+  )
   const selected = useSelectedRoute()
   const statuses =
     store.useCompute('uptime', data => getOwnValue(data, selected)?.statuses, [selected]) ?? []

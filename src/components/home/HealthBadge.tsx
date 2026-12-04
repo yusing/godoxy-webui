@@ -1,3 +1,4 @@
+import { useI18n } from '@/components/i18n'
 import type { HealthInfoWithoutDetail } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -8,34 +9,40 @@ export default function HealthBadge({
   status: HealthInfoWithoutDetail['status'] | undefined
   compact?: boolean
 }) {
+  const { t } = useI18n()
+
   // Extract status string, default to 'unknown'
   const s = status ?? 'unknown'
 
-  let label = 'Unknown'
+  let label = t('i18n_health.unknown')
   let className = 'bg-muted text-muted-foreground'
 
   // Map status to label and color
   switch (s) {
     case 'healthy':
-      label = compact ? 'OK' : 'Healthy'
+      label = compact ? t('i18n_health.ok') : t('i18n_health.healthy')
       className = 'bg-success/50 text-success-foreground'
       break
     case 'unhealthy':
     case 'error':
-      label = compact ? 'ERR' : s === 'error' ? 'Error' : 'Unhealthy'
+      label = compact
+        ? t('i18n_health.err')
+        : s === 'error'
+          ? t('i18n_health.error')
+          : t('i18n_health.unhealthy')
       className = 'bg-error/50 text-error-foreground'
       break
     case 'napping':
-      label = compact ? 'NAP' : 'Napping'
+      label = compact ? t('i18n_health.nap') : t('i18n_health.napping')
       className = 'bg-warning/50 text-warning-foreground'
       break
     case 'starting':
-      label = compact ? 'INIT' : 'Starting'
+      label = compact ? t('i18n_health.init') : t('i18n_health.starting')
       className = 'bg-info/50 text-info-foreground'
       break
     case 'unknown':
     default:
-      label = compact ? '???' : 'Unknown'
+      label = compact ? '???' : t('i18n_health.unknown')
       className = 'bg-foreground/10 text-muted-foreground'
   }
 

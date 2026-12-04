@@ -1,6 +1,7 @@
 import { type FormState, type FormStore } from 'juststore'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useAsync } from 'react-use'
+import { useI18n } from '@/components/i18n'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormSelectField } from '@/components/store/Select'
 import { StoreFormSwitchField } from '@/components/store/Switch'
@@ -17,6 +18,8 @@ type RouteGeneralSectionProps = {
 }
 
 export function RouteGeneralSection({ form, details }: RouteGeneralSectionProps) {
+  const { t } = useI18n()
+  const schemeOptions = useMemo(() => utils.getRouteSchemes(t), [t])
   const isHTTPOrStream = form.scheme.useCompute(
     scheme => utils.isHTTP(scheme) || utils.isStream(scheme)
   )
@@ -27,14 +30,14 @@ export function RouteGeneralSection({ form, details }: RouteGeneralSectionProps)
       <div className="grid grid-cols-2 gap-4">
         <StoreFormSelectField
           state={form.scheme as FormState<string | undefined>}
-          title="Scheme"
-          options={utils.routeSchemes}
+          title={t('i18n_config.route_field_scheme')}
+          options={schemeOptions}
         />
         <StoreFormInputField
           state={form.alias}
-          title="Alias"
+          title={t('i18n_config.route_field_alias')}
           required
-          placeholder="app or app.example.com"
+          placeholder={t('i18n_config.route_field_alias_placeholder')}
         />
       </div>
 
@@ -54,12 +57,12 @@ export function RouteGeneralSection({ form, details }: RouteGeneralSectionProps)
         <div className="flex flex-col gap-4">
           <StoreFormSwitchField
             state={(form as FormStore<Routes.StreamRoute>).relay_proxy_protocol_header}
-            title="Relay PROXY Protocol Header"
+            title={t('i18n_config.route_field_relay_proxy_protocol')}
           />
           <StoreFormSwitchField
             state={(form as FormStore<Routes.StreamRoute>).tls_termination}
-            title="TLS termination (HTTPS listener)"
-            description="Terminate TLS with autocert on HTTPS, proxy plaintext upstream. Off = SNI passthrough."
+            title={t('i18n_config.route_field_tls_termination')}
+            description={t('i18n_config.route_field_tls_termination_description')}
           />
         </div>
       )}
@@ -78,13 +81,14 @@ function HostPortFields({
   form: FormStore<Routes.ReverseProxyRoute | Routes.StreamRoute>
   details?: RouteResponse
 }) {
+  const { t } = useI18n()
   const stream = form.scheme.useCompute(isStream)
 
   return (
     <FieldSet className="grid grid-cols-2 gap-4">
       <StoreFormInputField
         state={form.bind}
-        title="Bind Host"
+        title={t('i18n_config.route_field_bind_host')}
         placeholder={details?.bind ?? '0.0.0.0'}
         type="ip"
       />
@@ -93,7 +97,7 @@ function HostPortFields({
           from: v => utils.getListeningPort(v),
           to: v => utils.formatPort(v, utils.getProxyPort(form.port.value)),
         })}
-        title="Listen Port"
+        title={t('i18n_config.route_field_listen_port')}
         placeholder={String(details?.port.listening || (stream ? '53' : '443'))}
         type="number"
         min={0}
@@ -101,7 +105,7 @@ function HostPortFields({
       />
       <StoreFormInputField
         state={(form as FormStore<Routes.ReverseProxyRoute>).host}
-        title="Proxy Host"
+        title={t('i18n_config.route_field_proxy_host')}
         placeholder={details?.host ?? 'localhost'}
       />
       <StoreFormInputField
@@ -109,7 +113,7 @@ function HostPortFields({
           from: v => utils.getProxyPort(v),
           to: v => utils.formatPort(utils.getListeningPort(form.port.value), v),
         })}
-        title="Proxy Port"
+        title={t('i18n_config.route_field_proxy_port')}
         placeholder={String(details?.port.proxy || (stream ? '53' : '3000'))}
         type="number"
         min={0}
@@ -126,11 +130,12 @@ function FileServerBindAddrFields({
   form: FormStore<Routes.FileServerRoute>
   details?: RouteResponse
 }) {
+  const { t } = useI18n()
   return (
     <FieldSet className="grid grid-cols-2 gap-4">
       <StoreFormInputField
         state={form.bind}
-        title="Bind Host"
+        title={t('i18n_config.route_field_bind_host')}
         placeholder={details?.bind ?? '0.0.0.0'}
         type="ip"
       />
@@ -139,7 +144,7 @@ function FileServerBindAddrFields({
           from: v => utils.getListeningPort(v),
           to: v => utils.formatPort(v, undefined) as FileServerBindPort,
         })}
-        title="Listen Port"
+        title={t('i18n_config.route_field_listen_port')}
         placeholder={String(details?.port.listening || '443')}
         type="number"
         min={0}
@@ -155,6 +160,7 @@ function isStream(scheme: string | undefined) {
 }
 
 function AgentSelect({ state }: { state: FormState<string | undefined> }) {
+  const { t } = useI18n()
   const {
     value: agentList,
     error,
@@ -174,7 +180,13 @@ function AgentSelect({ state }: { state: FormState<string | undefined> }) {
     <div className="flex items-end gap-2">
       <StoreFormSelectField
         state={state}
-        placeholder={loading ? 'Loading...' : hasOptions ? 'Select Agent' : 'No agents found'}
+        placeholder={
+          loading
+            ? t('i18n_app.loading')
+            : hasOptions
+              ? t('i18n_config.route_field_select_agent')
+              : t('i18n_config.route_field_no_agents')
+        }
         options={options.map(agent => ({
           value: agent?.addr,
           label: <AgentSelectItem agent={agent} />,
@@ -185,8 +197,9 @@ function AgentSelect({ state }: { state: FormState<string | undefined> }) {
 }
 
 function AgentSelectItem({ agent }: { agent: Agent | undefined }) {
+  const { t } = useI18n()
   if (!agent) {
-    return <span className="font-medium">None</span>
+    return <span className="font-medium">{t('i18n_common.none')}</span>
   }
   return (
     <div className="flex flex-col">
@@ -195,10 +208,12 @@ function AgentSelectItem({ agent }: { agent: Agent | undefined }) {
       </span>
       <div className="flex gap-1">
         <span className="text-xs text-muted-foreground">
-          <span className="font-semibold">Version:</span> {agent.version}
+          <span className="font-semibold">{t('i18n_config.route_agent_version')}</span>{' '}
+          {agent.version}
         </span>
         <span className="text-xs text-muted-foreground">
-          <span className="font-semibold">Runtime:</span> {agent.runtime}
+          <span className="font-semibold">{t('i18n_config.route_agent_runtime')}</span>{' '}
+          {agent.runtime}
         </span>
       </div>
     </div>

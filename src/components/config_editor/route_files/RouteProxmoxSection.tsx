@@ -1,4 +1,5 @@
 import type { FormStore } from 'juststore'
+import { useI18n } from '@/components/i18n'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormTextAreaField } from '@/components/store/TextArea'
 import { FieldGroup } from '@/components/ui/field'
@@ -12,12 +13,14 @@ type RouteProxmoxSectionProps = {
 }
 
 export function RouteProxmoxSection({ form, details }: RouteProxmoxSectionProps) {
+  const { t } = useI18n()
+
   return (
     <FieldGroup className="gap-4">
       <div className="flex gap-2">
         <StoreFormInputField
           state={form.proxmox.node}
-          title="Node"
+          title={t('i18n_config.route_field_node')}
           placeholder={details?.proxmox?.node ?? 'pve'}
         />
         <StoreFormInputField
@@ -32,18 +35,18 @@ export function RouteProxmoxSection({ form, details }: RouteProxmoxSectionProps)
           from: v => v?.join(',') ?? '',
           to: commaSeparatedToArray,
         })}
-        title="Services"
+        title={t('i18n_config.route_field_services')}
         placeholder="nginx"
-        description="Service names (comma-separated)"
+        description={t('i18n_config.route_field_services_description')}
       />
       <StoreFormTextAreaField
         state={form.proxmox.files.derived({
           from: v => v?.join('\n') ?? '',
           to: v => (v ? v.split('\n') : []),
         })}
-        title="Log Files"
+        title={t('i18n_config.route_field_log_files')}
         placeholder="/var/log/nginx/access.log"
-        description="Log file paths (newline-separated)"
+        description={t('i18n_config.route_field_log_files_description')}
       />
     </FieldGroup>
   )

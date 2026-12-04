@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import React, { useMemo } from 'react'
 import { NamedListInput } from '@/components/form/NamedListInput'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,6 +19,7 @@ export function MiddlewareEditor({
   data: MiddlewareCompose.EntrypointMiddlewares
   onChange: (v: MiddlewareCompose.EntrypointMiddlewares) => void
 }) {
+  const { t } = useI18n()
   const workingValue = useMemo(
     () =>
       data.map(item => ({
@@ -30,7 +32,7 @@ export function MiddlewareEditor({
     <NamedListInput
       label={label}
       card={false}
-      addButtonLabel="Add middleware step"
+      addButtonLabel={t('i18n_config.middleware_add_step')}
       nameField="use"
       keyField="use"
       schema={MiddlewareComposeSchema.definitions.MiddlewareComposeItem}
@@ -47,6 +49,7 @@ export function MiddlewareComposeEditor({
   data: MiddlewareCompose.MiddlewareCompose
   onChange: (v: MiddlewareCompose.MiddlewareCompose) => void
 }) {
+  const { t } = useI18n()
   const [selectedTab, setSelectedTab] = React.useState<number | undefined>(
     Object.keys(data).length > 0 ? 0 : undefined
   )
@@ -64,7 +67,7 @@ export function MiddlewareComposeEditor({
             <span className="truncate max-w-[120px]">{k}</span>
             <button
               type="button"
-              aria-label={`Delete ${k}`}
+              aria-label={t('i18n_config.middleware_delete_entry', { name: k })}
               className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-destructive hover:text-destructive-foreground opacity-60 hover:opacity-100 transition-all cursor-pointer z-10 pointer-events-auto"
               onClick={e => {
                 e.preventDefault()
@@ -110,10 +113,11 @@ export function MiddlewareComposeEditor({
         <TabsContent key={k} value={String(index)} className="mt-4 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <div className="space-y-1">
-              <Label className="text-foreground">Compose entry name</Label>
+              <Label className="text-foreground">
+                {t('i18n_config.middleware_compose_entry_name')}
+              </Label>
               <p className="text-xs text-muted-foreground">
-                Key for this middleware chain in the compose file; the tab and list header use this
-                name.
+                {t('i18n_config.middleware_compose_entry_name_description')}
               </p>
             </div>
             <Input
@@ -153,6 +157,3 @@ export function MiddlewareComposeEditor({
   )
 }
 
-export default function TabView() {
-  return <div>TabView</div>
-}

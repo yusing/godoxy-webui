@@ -1,7 +1,10 @@
 import type { MockRequest, MockResponse } from '@/lib/api'
 
 export interface PlaygroundExample {
+  /** stable identifier, not shown to the user */
   name: string
+  /** i18n key of the display name */
+  nameKey: string
   description: string
   rules: string
   mockRequest: MockRequest
@@ -11,6 +14,7 @@ export interface PlaygroundExample {
 export const examples: PlaygroundExample[] = [
   {
     name: 'Simple Path Rewrite',
+    nameKey: 'i18n_playground.example_simple_path_rewrite',
     description: 'Rewrites /api/* paths to /v1/*',
     rules: `path glob("/api/*") {
   rewrite /api/ /v1/
@@ -28,6 +32,7 @@ export const examples: PlaygroundExample[] = [
   },
   {
     name: 'Block Specific Method',
+    nameKey: 'i18n_playground.example_block_specific_method',
     description: 'Blocks POST requests with 405 error',
     rules: `method POST {
   error 405 "Method Not Allowed"
@@ -45,6 +50,7 @@ export const examples: PlaygroundExample[] = [
   },
   {
     name: 'Header-Based Routing',
+    nameKey: 'i18n_playground.example_header_based_routing',
     description: 'Checks only that Authorization is present; it does not validate credentials.',
     rules: `header Authorization {
   pass
@@ -68,6 +74,7 @@ default {
   },
   {
     name: 'Testing Invalid Rules',
+    nameKey: 'i18n_playground.example_testing_invalid_rules',
     description: 'Example of invalid rule syntax',
     rules: `invalid_checker something {
   pass
@@ -85,6 +92,7 @@ default {
   },
   {
     name: 'CORS Preflight',
+    nameKey: 'i18n_playground.example_cors_preflight',
     description:
       'Allows credentialed CORS from https://example.com. Replace it with your trusted origin.',
     rules: `method OPTIONS &
@@ -125,6 +133,7 @@ header Origin https://example.com {
   },
   {
     name: 'A/B Routing via Cookie',
+    nameKey: 'i18n_playground.example_ab_routing_via_cookie',
     description:
       'Makes a real request to backend-b for exp_group=B, otherwise backend-a. Replace both targets with reachable backends.',
     rules: `cookie exp_group B {
@@ -147,6 +156,7 @@ default {
   },
   {
     name: 'Maintenance Mode',
+    nameKey: 'i18n_playground.example_maintenance_mode',
     description: 'Returns 503 for /api/** paths',
     rules: `path glob("/api/**") {
   error 503 "Service under maintenance"
@@ -168,6 +178,7 @@ default {
   },
   {
     name: 'Request Mutations',
+    nameKey: 'i18n_playground.example_request_mutations',
     description:
       'Mutates headers, query and cookies, then contacts api-server:8080. Replace the target with a reachable backend.',
     rules: `path glob("/api/**") {
@@ -194,6 +205,7 @@ default {
   },
   {
     name: 'Log then Proxy',
+    nameKey: 'i18n_playground.example_log_then_proxy',
     description:
       'Logs the real backend response to the GoDoxy server console. Replace api-server:8080 with a reachable backend.',
     rules: `path glob("/api/**") {
@@ -216,6 +228,7 @@ path glob("/api/**") {
   },
   {
     name: 'Env-based Upstream',
+    nameKey: 'i18n_playground.example_env_based_upstream',
     description:
       'Requires SERVICE_HOST and SERVICE_PORT in the GoDoxy server environment and makes a real HTTPS request to that target.',
     rules: `path glob("/service/**") {
@@ -234,6 +247,7 @@ path glob("/api/**") {
   },
   {
     name: 'WebSocket Upgrade',
+    nameKey: 'i18n_playground.example_websocket_upgrade',
     description:
       'Matches WebSocket upgrade headers and calls the mock upstream; it does not simulate a WebSocket handshake.',
     rules: `header Connection Upgrade &

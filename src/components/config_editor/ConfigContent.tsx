@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { SidebarTrigger } from '../ui/sidebar'
+import { useI18n } from '@/components/i18n'
 import { ConfigHeaderProvider } from './ConfigHeaderActions'
 import { sectionsByFileType } from './sections'
 import { configStore } from './store'
@@ -9,6 +10,7 @@ import { configStore } from './store'
 export default function ConfigContent({ className }: { className?: string }) {
   const activeFile = configStore.activeFile.use()
   const activeSection = configStore.activeSection.use()
+  const { t } = useI18n()
 
   const [headerActionsEl, setHeaderActionsEl] = useState<HTMLDivElement | null>(null)
   const [headerTitleEl, setHeaderTitleEl] = useState<HTMLSpanElement | null>(null)
@@ -21,7 +23,7 @@ export default function ConfigContent({ className }: { className?: string }) {
     s => 'preload' in s && s.preload
   )
 
-  const label = section.label
+  const label = t(section.label)
 
   const Content = section.Content
   const shouldPreload = 'preload' in section && section.preload

@@ -1,4 +1,5 @@
 import { yaml } from '@codemirror/lang-yaml'
+import { useI18n } from '@/components/i18n'
 import { blockRules } from '@/lib/codemirror/rules-block'
 import { CodeMirror } from '../CodeMirror'
 import { Button } from '../ui/button'
@@ -6,6 +7,7 @@ import { ButtonGroup } from '../ui/button-group'
 import { store } from './store'
 
 export default function RulesEditor() {
+  const { t } = useI18n()
   const [rules, setRules] = store.rules.useState()
   const [lang, setLang] = store.lang.useState()
 
@@ -13,7 +15,7 @@ export default function RulesEditor() {
     <div className="flex flex-col h-full space-y-2">
       <div className="flex items-center gap-2">
         <span className="font-medium text-sm text-muted-foreground">
-          Rules ({lang === 'yaml' ? 'YAML' : 'Block'})
+          {t('i18n_playground.rules_label', { format: lang === 'yaml' ? 'YAML' : 'Block' })}
         </span>
         <ButtonGroup>
           <Button
