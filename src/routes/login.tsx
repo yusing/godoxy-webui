@@ -62,8 +62,8 @@ function LoginPage() {
         <CardContent>
           <form onSubmit={e => form.handleSubmit(submit)(e)}>
             <FieldGroup className="gap-4">
-              <StoreFormInputField state={form.username} />
-              <StoreFormPasswordField state={form.password} />
+              <StoreFormInputField state={form.username} title={t('i18n_login.username')} />
+              <StoreFormPasswordField state={form.password} title={t('i18n_login.password')} />
               <Field>
                 <Button type="submit" className="w-full">
                   {t('i18n_login.submit')}

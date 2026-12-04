@@ -29,7 +29,7 @@
     },
     {
         "group": "login",
-        "keys": ["submit"]
+        "keys": ["password", "submit", "username"]
     },
     {
         "group": "logs",
