@@ -9,6 +9,7 @@ import { getSlugs } from 'fumadocs-core/source'
 import mdx from 'fumadocs-mdx/vite'
 import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
+import { i18nPlugin } from './src/components/i18n/i18n-engine/vite-plugin'
 
 const isDemoSite = process.env.DEMO_SITE === 'true'
 const sourceConfig = await import('./source.config.ts')
@@ -31,6 +32,7 @@ export default defineConfig({
     noExternal: ['juststore', 'codemirror-json-schema-refined', '@xterm/xterm'],
   },
   plugins: [
+    i18nPlugin(),
     mdx(sourceConfig),
     tailwindcss(),
     tanstackStart({

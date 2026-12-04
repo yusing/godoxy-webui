@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { I18nProvider } from '@/components/i18n'
 import Titlebar from '@/components/layout/Titlebar'
 import TitlebarController from '@/components/layout/TitlebarController'
 import { ThemeProvider } from '@/components/ThemeProvider'
@@ -61,13 +62,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ThemeProvider>
-          <BfcacheRestoreGuard />
-          <main>
-            <Titlebar />
-            <TitlebarController />
-            <div id="main-content"> {children} </div>
-            <Toaster position="top-right" richColors closeButton theme="system" />
-          </main>
+          <I18nProvider>
+            <BfcacheRestoreGuard />
+            <main>
+              <Titlebar />
+              <TitlebarController />
+              <div id="main-content"> {children} </div>
+              <Toaster position="top-right" richColors closeButton theme="system" />
+            </main>
+          </I18nProvider>
         </ThemeProvider>
         {/* <TanStackDevtools
           config={{

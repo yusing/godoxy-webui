@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BookOpenText, Code, FlaskConical, Grid3X3, Route, Server, Settings } from 'lucide-react'
+import { useI18n } from '@/components/i18n'
+import LanguageSelect from '@/components/i18n/LanguageSelect'
 import { ModeToggle } from '@/components/ui/theme-toggle'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/site-config'
@@ -9,19 +11,19 @@ import VersionText from '../VersionText'
 type Page = {
   href: string
   Icon: React.ElementType
-  label: string
+  labelKey: string
   desktopOnly?: boolean
   pureLink?: boolean
 }
 
 const pages: Page[] = [
-  { href: '/', Icon: Grid3X3, label: 'Apps' },
-  { href: '/config', Icon: Code, label: 'Config' },
-  { href: '/routes', Icon: Route, label: 'Routes' },
-  { href: '/playground', Icon: FlaskConical, label: 'Playground' },
-  { href: '/servers', Icon: Server, label: 'Servers' },
-  { href: '/settings', Icon: Settings, label: 'Settings' },
-  { href: '/docs', Icon: BookOpenText, label: 'Docs', pureLink: true },
+  { href: '/', Icon: Grid3X3, labelKey: 'i18n_nav.apps' },
+  { href: '/config', Icon: Code, labelKey: 'i18n_nav.config' },
+  { href: '/routes', Icon: Route, labelKey: 'i18n_nav.routes' },
+  { href: '/playground', Icon: FlaskConical, labelKey: 'i18n_nav.playground' },
+  { href: '/servers', Icon: Server, labelKey: 'i18n_nav.servers' },
+  { href: '/settings', Icon: Settings, labelKey: 'i18n_nav.settings' },
+  { href: '/docs', Icon: BookOpenText, labelKey: 'i18n_nav.docs', pureLink: true },
 ] as const
 
 export default function Titlebar() {
@@ -61,6 +63,7 @@ export default function Titlebar() {
         ))}
       </div>
       <div className="flex items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
+        <LanguageSelect />
         <ModeToggle />
         <LogoutButton className="inline-flex items-center gap-2 hover:text-foreground" />
       </div>
@@ -68,7 +71,9 @@ export default function Titlebar() {
   )
 }
 
-function Item({ href, Icon, label, desktopOnly, pureLink }: Page) {
+function Item({ href, Icon, labelKey, desktopOnly, pureLink }: Page) {
+  const { t } = useI18n()
+  const label = t(labelKey)
   const content = (
     <div className="flex items-center gap-2 hover:text-foreground">
       <Icon className="size-4" />
