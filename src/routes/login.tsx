@@ -57,7 +57,7 @@ function LoginPage() {
       <Card className="max-w-md w-full">
         <CardHeader>
           <CardTitle>{siteConfig.metadata.title}</CardTitle>
-          <CardDescription>{siteConfig.metadata.description}</CardDescription>
+          <CardDescription>{t('i18n_app.description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={e => form.handleSubmit(submit)(e)}>

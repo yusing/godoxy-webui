@@ -1,7 +1,7 @@
 [
     {
         "group": "app",
-        "keys": ["loading"]
+        "keys": ["description", "loading"]
     },
     {
         "group": "common",
@@ -13,7 +13,7 @@
     },
     {
         "group": "errors",
-        "keys": ["go_back", "home", "not_found_description", "start_over", "try_again", "unable_to_logout"]
+        "keys": ["connection_closed", "connection_lost", "go_back", "home", "not_found_description", "start_over", "try_again", "unable_to_logout", "unknown_reason", "websocket_error"]
     },
     {
         "group": "form",
@@ -37,7 +37,7 @@
     },
     {
         "group": "nav",
-        "keys": ["apps", "config", "docs", "language", "logout", "playground", "routes", "servers", "settings", "theme_dark", "theme_light", "theme_system"]
+        "keys": ["apps", "config", "docs", "language", "language_system", "logout", "playground", "routes", "servers", "settings", "theme_dark", "theme_light", "theme_system"]
     },
     {
         "group": "playground",
@@ -57,6 +57,6 @@
     },
     {
         "group": "ui",
-        "keys": ["breadcrumb", "command_palette_description", "command_palette_title", "no_option_available", "search_option", "select_option", "sidebar_mobile_description", "sidebar_title", "toggle_sidebar", "toggle_theme"]
+        "keys": ["breadcrumb", "command_palette_description", "command_palette_title", "no_option_available", "notifications", "search_option", "select_option", "sidebar_mobile_description", "sidebar_title", "toggle_sidebar", "toggle_theme"]
     }
 ]

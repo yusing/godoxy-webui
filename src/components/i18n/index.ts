@@ -5,8 +5,13 @@
 export { catalog } from './i18n-engine/load'
 export {
   I18nProvider,
+  SYSTEM_PREFERENCE,
   applyLocale,
+  browserLocale,
   getLocale,
+  getLocalePreference,
+  normalizePreference,
+  resolvePreference,
   languages,
   setLocale,
   subscribeLocale,

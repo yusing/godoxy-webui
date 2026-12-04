@@ -71,7 +71,9 @@ export default function AutocertInfo() {
     ? error
       ? {
           title: t('i18n_config.general_certificates_load_failed'),
-          description: t('i18n_config.general_certificates_load_error', { message: error.message }),
+          description: t('i18n_config.general_certificates_load_error', {
+            message: error.message ?? '',
+          }),
         }
       : {
           title: t('i18n_config.general_no_certificate_info'),

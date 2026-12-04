@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from '@tanstack/react-router'
-import { ErrorComponent, Link, rootRouteId, useMatch, useRouter } from '@tanstack/react-router'
+import { Link, rootRouteId, useMatch, useRouter } from '@tanstack/react-router'
 import { useI18n } from '@/components/i18n'
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
@@ -14,7 +14,12 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
 
   return (
     <div className="min-w-0 flex-1 p-4 flex flex-col items-center justify-center gap-6">
-      <ErrorComponent error={error} />
+      <div className="text-center">
+        <strong className="text-destructive">{t('i18n_errors.something_went_wrong')}</strong>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : String(error)}
+        </p>
+      </div>
       <div className="flex gap-2 items-center flex-wrap">
         <button
           type="button"

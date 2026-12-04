@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { I18nProvider, setLocale } from '@/components/i18n'
+import { I18nProvider, SYSTEM_PREFERENCE, setLocale } from '@/components/i18n'
 import LanguageSelect from './LanguageSelect'
 
-test('language switcher shows and follows the active locale', async () => {
+test('language switcher shows the preference and follows changes', async () => {
   const container = document.createElement('div')
   document.body.appendChild(container)
   const root = createRoot(container)
@@ -16,7 +16,7 @@ test('language switcher shows and follows the active locale', async () => {
       </I18nProvider>
     )
   })
-  expect(container.textContent).toContain('English (US)')
+  expect(container.textContent).toContain('Follow system')
 
   await act(async () => {
     setLocale('zh-CN')
@@ -29,8 +29,13 @@ test('language switcher shows and follows the active locale', async () => {
   expect(container.textContent).toContain('繁體中文')
 
   await act(async () => {
-    setLocale('en-US')
+    setLocale(SYSTEM_PREFERENCE)
+  })
+  expect(container.textContent).toContain('Follow system')
+
+  await act(async () => {
     root.unmount()
   })
   container.remove()
+  localStorage.clear()
 })

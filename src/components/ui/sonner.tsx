@@ -1,10 +1,12 @@
 
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheck, Info, AlertTriangle, OctagonAlert, Loader } from "lucide-react"
+import { useI18n } from "@/components/i18n"
 import { useTheme } from "../ThemeProvider"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolvedTheme = "system" } = useTheme()
+  const { t } = useI18n()
 
   return (
     <Sonner
@@ -35,7 +37,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      containerAriaLabel={t("i18n_ui.notifications")}
       toastOptions={{
+        closeButtonAriaLabel: t("i18n_common.close"),
         classNames: {
           toast: "cn-toast",
         },

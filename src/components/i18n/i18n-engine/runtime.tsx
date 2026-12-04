@@ -18,11 +18,17 @@ export type LanguageInfo = {
 }
 
 export type I18nContextValue = {
+  /** Resolved locale, always one of the catalog languages. */
   locale: string
+  /** Stored preference: the system sentinel or a locale id. */
+  preference: string
   languages: readonly LanguageInfo[]
-  setLocale: (id: string) => void
+  setLocale: (preference: string) => void
   t: (key: string, params?: TranslateParams) => string
 }
+
+/** Preference value meaning "follow the browser language". */
+export const SYSTEM_PREFERENCE = 'system'
 
 const STORAGE_KEY = 'godoxy.locale'
 
@@ -36,6 +42,7 @@ export const languages: readonly LanguageInfo[] = catalog.languages.map(language
   name: language.name,
 }))
 
+let activePreference = SYSTEM_PREFERENCE
 let activeLocale = catalog.fallback.id
 let activeEntries = catalog.fallback.entries
 const listeners = new Set<() => void>()
@@ -62,6 +69,10 @@ export function getLocale(): string {
   return activeLocale
 }
 
+export function getLocalePreference(): string {
+  return activePreference
+}
+
 export function applyLocale(locale: string): string {
   const next = languageById.has(locale) ? locale : catalog.fallback.id
   activeLocale = next
@@ -75,7 +86,7 @@ export function applyLocale(locale: string): string {
   return next
 }
 
-function storedLocale(): string | null {
+function storedPreference(): string | null {
   if (typeof window === 'undefined') {
     return null
   }
@@ -86,26 +97,14 @@ function storedLocale(): string | null {
   }
 }
 
-function persistLocale(locale: string): void {
+function persistPreference(preference: string): void {
   if (typeof window === 'undefined') {
     return
   }
   try {
-    window.localStorage.setItem(STORAGE_KEY, locale)
+    window.localStorage.setItem(STORAGE_KEY, preference)
   } catch {
     return
-  }
-}
-
-export function setLocale(locale: string): string {
-  persistLocale(locale)
-  return applyLocale(locale)
-}
-
-export function subscribeLocale(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
   }
 }
 
@@ -121,14 +120,8 @@ function matchLanguage(candidate: string): string | null {
   return match ? match.id : null
 }
 
-export function preferredLocale(): string {
-  const stored = storedLocale()
-  if (stored) {
-    const match = matchLanguage(stored)
-    if (match) {
-      return match
-    }
-  }
+/** Locale requested by the browser, or the catalog fallback. */
+export function browserLocale(): string {
   if (typeof navigator !== 'undefined') {
     const candidates = [navigator.language, ...(navigator.languages ?? [])]
     for (const candidate of candidates) {
@@ -144,23 +137,82 @@ export function preferredLocale(): string {
   return catalog.fallback.id
 }
 
+export function normalizePreference(value: string | null | undefined): string {
+  if (!value) {
+    return SYSTEM_PREFERENCE
+  }
+  if (value === SYSTEM_PREFERENCE) {
+    return SYSTEM_PREFERENCE
+  }
+  return matchLanguage(value) ?? SYSTEM_PREFERENCE
+}
+
+export function resolvePreference(preference: string): string {
+  if (preference === SYSTEM_PREFERENCE) {
+    return browserLocale()
+  }
+  return matchLanguage(preference) ?? browserLocale()
+}
+
+/** Reads the stored preference and returns the locale it resolves to. */
+export function preferredLocale(): string {
+  const preference = normalizePreference(storedPreference())
+  activePreference = preference
+  return resolvePreference(preference)
+}
+
+export function setLocale(preference: string): string {
+  const next = normalizePreference(preference)
+  activePreference = next
+  persistPreference(next)
+  return applyLocale(resolvePreference(next))
+}
+
+export function subscribeLocale(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 const I18nContext = createContext<I18nContextValue | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const locale = useSyncExternalStore(subscribeLocale, getLocale, () => catalog.fallback.id)
+  const preference = useSyncExternalStore(
+    subscribeLocale,
+    getLocalePreference,
+    () => SYSTEM_PREFERENCE
+  )
 
   useEffect(() => {
     applyLocale(preferredLocale())
   }, [])
 
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+    const onLanguageChange = () => {
+      if (getLocalePreference() === SYSTEM_PREFERENCE) {
+        applyLocale(browserLocale())
+      }
+    }
+    window.addEventListener('languagechange', onLanguageChange)
+    return () => {
+      window.removeEventListener('languagechange', onLanguageChange)
+    }
+  }, [])
+
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
+      preference,
       languages,
       setLocale,
       t: (key: string, params?: TranslateParams) => translate(key, params),
     }),
-    [locale]
+    [locale, preference]
   )
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
@@ -168,6 +220,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 const detachedContext: I18nContextValue = {
   locale: catalog.fallback.id,
+  preference: SYSTEM_PREFERENCE,
   languages,
   setLocale,
   t: (key: string, params?: TranslateParams) => translate(key, params),
