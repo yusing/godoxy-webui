@@ -13,7 +13,7 @@
     },
     {
         "group": "errors",
-        "keys": ["connection_closed", "connection_lost", "go_back", "home", "not_found_description", "start_over", "try_again", "unable_to_logout", "unknown_reason", "websocket_error"]
+        "keys": ["connection_closed", "connection_lost", "go_back", "home", "not_found_description", "something_went_wrong", "start_over", "try_again", "unable_to_logout", "unknown_reason", "websocket_error"]
     },
     {
         "group": "form",
