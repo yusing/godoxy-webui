@@ -64,7 +64,8 @@ export function StoreFieldInput<T extends FieldValues>({
   onKeyChange,
 }: Readonly<StoreFieldInputProps<T>>) {
   'use memo'
-  useTranslation('schema')
+  const { i18n: activeI18n } = useTranslation('schema')
+  const activeLanguage = activeI18n.language
   const vSchema = schema?.properties?.[fieldKey]
   const child = childWithDefault(state[fieldKey], vSchema)
 
@@ -74,7 +75,7 @@ export function StoreFieldInput<T extends FieldValues>({
   )
   const required = useMemo(() => getRequired(schema).includes(fieldKey), [schema, fieldKey])
 
-  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey])
+  const title = getTitle(schema, fieldKey, activeLanguage)
   const checkboxId = useId()
 
   useEffect(() => {

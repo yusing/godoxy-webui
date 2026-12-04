@@ -63,7 +63,7 @@ function FieldInput<T>({
   const required = useMemo(() => getRequired(schema).includes(fieldKey), [schema, fieldKey])
 
   const vSchema = schema?.properties?.[fieldKey]
-  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey, activeLanguage])
+  const title = getTitle(schema, fieldKey, activeLanguage)
   const checkboxId = useId()
 
   const canAct = allowDelete && !required && !readonly

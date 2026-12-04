@@ -201,7 +201,11 @@ function getAllowedValues(
   return undefined
 }
 
-function getTitle(schema: JSONSchema | undefined, field: string): string | undefined {
+function getTitle(
+  schema: JSONSchema | undefined,
+  field: string,
+  _language?: string
+): string | undefined {
   const vSchema = schema?.properties?.[field]
   if (!vSchema) return undefined
   if (vSchema.title) return translateSchemaText(vSchema['x-i18n-title'], vSchema.title)

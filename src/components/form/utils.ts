@@ -186,7 +186,7 @@ function getEffectiveValueSchema(
 }
 
 /** Primary label: matches schema getTitle / StoreFieldInput. */
-function getLabel(schema: JSONSchema | undefined, field: string): string {
+function getLabel(schema: JSONSchema | undefined, field: string, _language?: string): string {
   if (!schema) return field
   if (schema.title) return translateSchemaText(schema['x-i18n-title'], schema.title)
   if (schema.description) return translateSchemaText(schema['x-i18n-desc'], schema.description)

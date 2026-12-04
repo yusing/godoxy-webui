@@ -1,6 +1,9 @@
 import '../../test/browser-env'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { act, cleanup, render } from '@testing-library/react'
+import { createElement } from 'react'
 import { dereference } from '@apidevtools/json-schema-ref-parser'
+import { FieldInput } from '@/components/form/FieldInput'
 import { getLabel } from '@/components/form/utils'
 import { getTitle, type JSONSchema } from '@/types/schema'
 import {
@@ -14,6 +17,7 @@ import {
 import { DEFAULT_LOCALE, i18n, translateCheatsheetText, translateSchemaText } from './index'
 
 afterEach(() => {
+  cleanup()
   void i18n.changeLanguage(DEFAULT_LOCALE)
 })
 
@@ -139,5 +143,39 @@ describe('generated i18n IDs and manifest', () => {
     await i18n.changeLanguage('zh-TW')
     expect(getLabel(fieldSchema, 'allow_local')).toBe('允許本機位址')
     expect(translateCheatsheetText('sections.control-flow.title', 'Control Flow')).toBe('控制流程')
+  })
+
+  test('FieldInput re-renders schema label live when language switches', async () => {
+    const schema: JSONSchema = {
+      properties: {
+        log_allowed: {
+          type: 'boolean',
+          description: 'Log allowed IPs?',
+          'x-i18n-desc': 'acl.ACLLogConfig.log_allowed.description',
+        },
+      },
+    }
+
+    const view = render(
+      createElement(FieldInput, {
+        fieldKey: 'log_allowed',
+        fieldValue: false,
+        schema,
+        placeholder: undefined,
+        onChange: () => {},
+        allowDelete: false,
+      })
+    )
+    expect(view.getByText('Log allowed IPs?')).toBeDefined()
+
+    await act(async () => {
+      await i18n.changeLanguage('zh-TW')
+    })
+    expect(view.getByText('是否記錄已允許的 IP？')).toBeDefined()
+
+    await act(async () => {
+      await i18n.changeLanguage('zh-CN')
+    })
+    expect(view.getByText('是否记录已允许的 IP？')).toBeDefined()
   })
 })
