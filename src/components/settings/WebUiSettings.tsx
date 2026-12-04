@@ -16,7 +16,7 @@ import { StoreSwitchField } from '@/components/store/Switch'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldTitle } from '@/components/ui/field'
 import { RadioGroup, RadioGroupField } from '@/components/ui/radio-group'
-import { Trans, useTranslation } from '@/i18n'
+import { type LanguagePreference, Trans, useLanguage, useTranslation } from '@/i18n'
 import { store as routesStore } from '@/components/routes/store'
 
 type SettingsSectionId =
@@ -96,6 +96,7 @@ export default function WebUiSettings() {
 function AppearanceSection() {
   const { t } = useTranslation()
   const { userTheme, setTheme } = useTheme()
+  const { languagePreference, setLanguage, supportedLocales } = useLanguage()
 
   return (
     <FormSection
@@ -122,6 +123,29 @@ function AppearanceSection() {
               value="system"
               label={t('settings.appearance.system')}
             />
+          </RadioGroup>
+        </Field>
+
+        <Field>
+          <FieldTitle>{t('settings.appearance.language')}</FieldTitle>
+          <RadioGroup
+            className="flex flex-wrap gap-x-6 gap-y-2 pt-1"
+            value={languagePreference}
+            onValueChange={value => setLanguage(value as LanguagePreference)}
+          >
+            <RadioGroupField
+              id="language-system"
+              value="system"
+              label={t('settings.appearance.languageSystem')}
+            />
+            {supportedLocales.map(locale => (
+              <RadioGroupField
+                key={locale.code}
+                id={`language-${locale.code}`}
+                value={locale.code}
+                label={locale.nativeLabel}
+              />
+            ))}
           </RadioGroup>
         </Field>
 

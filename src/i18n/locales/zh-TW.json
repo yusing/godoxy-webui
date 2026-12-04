@@ -1,0 +1,621 @@
+{
+  "common": {
+    "save": "儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "remove": "移除",
+    "removeField": "移除欄位",
+    "removeFromList": "從清單中移除",
+    "removeItem": "移除 {{item}}",
+    "resetToDefault": "重設為預設值",
+    "add": "新增",
+    "addItem": "新增項目",
+    "addItemWithLabel": "新增項目（{{label}}）",
+    "edit": "編輯",
+    "reset": "重設",
+    "close": "關閉",
+    "clear": "清除",
+    "create": "建立",
+    "search": "搜尋",
+    "filters": "篩選",
+    "yes": "是",
+    "no": "否",
+    "default": "預設",
+    "unknown": "未知",
+    "error": "錯誤",
+    "valid": "有效",
+    "validation": "驗證",
+    "start": "啟動",
+    "stop": "停止",
+    "restart": "重新啟動",
+    "notSet": "未設定",
+    "enabled": "已啟用",
+    "disabled": "已停用",
+    "step": "步驟 {{index}}"
+  },
+  "nav": {
+    "apps": "應用程式",
+    "config": "設定",
+    "routes": "路由",
+    "playground": "測試場",
+    "servers": "伺服器",
+    "settings": "偏好設定",
+    "docs": "文件",
+    "toggleTheme": "切換主題",
+    "logout": "登出",
+    "logoutError": "無法準備登出，請重新整理頁面後再試。",
+    "language": "語言"
+  },
+  "auth": {
+    "login": "登入",
+    "description": "輕量、易用、高效能的 Docker 反向代理與 Web 管理介面",
+    "username": "使用者名稱",
+    "password": "密碼"
+  },
+  "errors": {
+    "pageNotFound": "您要找的頁面不存在。",
+    "goBack": "返回",
+    "startOver": "回到首頁",
+    "tryAgain": "重試",
+    "home": "首頁"
+  },
+  "home": {
+    "stats": {
+      "uptime": "運作時間",
+      "uptimeShort": "運作",
+      "sinceLastRestart": "自上次重啟以來",
+      "cpuUsage": "CPU 使用率",
+      "cpuShort": "CPU",
+      "memory": "記憶體",
+      "memoryShort": "記憶體",
+      "diskUsage": "磁碟使用率",
+      "diskShort": "磁碟",
+      "network": "網路",
+      "networkShort": "網路"
+    },
+    "tabs": {
+      "all": "全部",
+      "favorites": "我的最愛",
+      "hidden": "已隱藏",
+      "others": "其他",
+      "more": "更多",
+      "noMoreCategories": "沒有更多分類"
+    },
+    "search": {
+      "placeholder": "搜尋應用程式或關鍵字...",
+      "clear": "清除搜尋",
+      "selectEngine": "選擇搜尋引擎"
+    },
+    "keyboardHints": {
+      "move": "移動",
+      "open": "開啟",
+      "reset": "重設",
+      "switchCategory": "切換分類",
+      "search": "搜尋",
+      "dismiss": "隱藏快捷鍵提示"
+    },
+    "empty": {
+      "noAppsFound": "找不到應用程式"
+    },
+    "health": {
+      "healthy": "健康",
+      "healthyCompact": "正常",
+      "unhealthy": "異常",
+      "error": "錯誤",
+      "errorCompact": "錯誤",
+      "napping": "休眠中",
+      "nappingCompact": "休眠",
+      "starting": "啟動中",
+      "startingCompact": "啟動",
+      "unknown": "未知",
+      "unknownCompact": "???"
+    },
+    "appItem": {
+      "sleepsIn": "將於 {{duration}} 後休眠"
+    },
+    "editDialog": {
+      "title": "編輯應用程式",
+      "description": "在此修改應用程式資訊，點擊儲存以套用變更。",
+      "appName": "應用程式名稱",
+      "category": "分類",
+      "descriptionField": "說明",
+      "icon": "圖示",
+      "savedSuccess": "已儲存應用程式"
+    },
+    "detailsDialog": {
+      "title": "路由詳細資訊",
+      "searchPlaceholder": "搜尋路由資料...",
+      "filtered": "已篩選"
+    },
+    "contextMenu": {
+      "edit": "編輯",
+      "moveTo": "移動至",
+      "newCategory": "新增分類",
+      "hide": "隱藏",
+      "unhide": "取消隱藏",
+      "favorite": "加入最愛",
+      "removeFavorite": "移除最愛",
+      "details": "詳細資訊",
+      "movedTo": "已移動至「{{category}}」",
+      "newCategoryDialog": {
+        "title": "新增分類",
+        "description": "輸入新分類的名稱，此項目將會移動至該分類。",
+        "placeholder": "分類名稱"
+      }
+    },
+    "events": {
+      "title": "即時動態",
+      "description": "近期事件與健康狀態訊號",
+      "empty": "尚無近期事件",
+      "provider": "提供者：{{provider}}",
+      "ipBlocked": "已封鎖 IP",
+      "blockedBy": "{{source}} 已封鎖",
+      "toUrl": "存取 {{url}}",
+      "wentDown": "已離線",
+      "isUp": "已恢復（{{latency}}ms）",
+      "removed": "已移除",
+      "actions": {
+        "added": "已新增",
+        "removed": "已移除",
+        "reloaded": "已重新載入"
+      },
+      "routeTypes": {
+        "http": "HTTP 路由",
+        "stream": "串流路由",
+        "excluded": "已排除路由"
+      },
+      "idle": {
+        "waking": "正在啟動",
+        "ready": "已就緒",
+        "paused": "已暫停",
+        "sleep": "已進入休眠",
+        "awaken": "已喚醒",
+        "wakingDep": "正在喚醒相依服務 {{dep}}",
+        "wakingDepGeneric": "正在喚醒相依服務",
+        "depReady": "相依服務已就緒：{{dep}}",
+        "depReadyGeneric": "相依服務已就緒",
+        "containerWoke": "已啟動",
+        "waitingReady": "正在等待就緒",
+        "failed": "失敗"
+      }
+    }
+  },
+  "routes": {
+    "sidebar": {
+      "title": "路由",
+      "searchPlaceholder": "搜尋路由",
+      "filters": "篩選",
+      "dockerOnly": "僅限 Docker",
+      "proxmoxOnly": "僅限 Proxmox",
+      "hideUnknown": "隱藏未知狀態",
+      "hideExcluded": "隱藏已排除（非代理）",
+      "hideUptimebar": "隱藏上線狀態列",
+      "move": "移動",
+      "select": "選取",
+      "clear": "清除",
+      "search": "搜尋"
+    },
+    "header": {
+      "uptimePeriod": "{{percentage}} 上線率（1 小時）"
+    },
+    "details": {
+      "noRouteSelected": "未選取路由",
+      "noRouteSelectedDesc": "從側邊欄選取一個路由以檢視詳細資訊、日誌與指標。",
+      "noRouteDetails": "尚無路由詳細資訊",
+      "noRouteDetailsDesc": "即時路由中繼資料尚未到達，面板將會自動更新。",
+      "logsTitle": "{{type}} 日誌",
+      "container": "容器",
+      "proxmoxVm": "Proxmox 虛擬機",
+      "proxmoxNode": "Proxmox 節點",
+      "maximizeHint": "最大化 / 還原",
+      "basicInfo": "基本資訊",
+      "provider": "提供者",
+      "alias": "別名",
+      "agent": "代理節點",
+      "host": "主機",
+      "scheme": "通訊協定",
+      "originUrl": "來源 URL",
+      "listeningUrl": "監聽 URL",
+      "responseTime": "回應時間",
+      "routeExcluded": "路由已排除",
+      "excludedReason": "排除原因",
+      "lastSeen": "最後活躍",
+      "details": "詳細資訊",
+      "configuration": "組態設定",
+      "responseHeaderTimeout": "回應標頭逾時",
+      "compression": "壓縮",
+      "tlsVerify": "TLS 驗證",
+      "health": "健康狀態",
+      "healthcheck": "健康檢查",
+      "homepageConfig": "首頁設定",
+      "containerInfo": "容器資訊",
+      "name": "名稱",
+      "dockerHost": "Docker 主機",
+      "image": "映像檔",
+      "containerId": "容器 ID",
+      "network": "網路",
+      "publicHostname": "公開主機名稱",
+      "privateHostname": "內部主機名稱",
+      "containerExclusion": "容器排除",
+      "publicPorts": "公開連接埠",
+      "noPublicPorts": "無公開連接埠",
+      "noPublicPortsDesc": "此容器未公開任何連接埠。",
+      "labels": "標籤",
+      "noLabels": "無標籤",
+      "noLabelsDesc": "此容器未提供任何標籤。",
+      "mounts": "掛載",
+      "noMounts": "無掛載",
+      "noMountsDesc": "此容器未回報任何檔案系統掛載綁定。",
+      "errors": "錯誤",
+      "proxmox": "Proxmox",
+      "node": "節點",
+      "vmId": "虛擬機 ID",
+      "vmName": "虛擬機名稱",
+      "serviceN": "服務 {{index}}",
+      "fileN": "檔案 {{index}}",
+      "loadBalancerConfig": "負載平衡設定",
+      "link": "連結",
+      "mode": "模式",
+      "sticky": "工作階段保持",
+      "stickyMaxAge": "工作階段保持時間",
+      "options": "選項",
+      "poolServers": "後端伺服器集區",
+      "poolServersDesc": "負載平衡集區中各後端伺服器的健康狀態",
+      "status": "狀態",
+      "latency": "延遲",
+      "uptime": "運作時間",
+      "detail": "詳細資訊",
+      "url": "URL",
+      "middlewares": "中介軟體",
+      "additionalConfig": "其他設定",
+      "accessLog": "存取日誌",
+      "idleWatcher": "閒置休眠"
+    },
+    "logs": {
+      "autoScroll": "自動捲動",
+      "fromNode": "來自 {{node}}",
+      "nodeLabel": "節點 {{node}}",
+      "servicesOrFilesNotSet": "未設定服務或檔案"
+    },
+    "stats": {
+      "running": "執行中",
+      "cpuPercent": "CPU %",
+      "memUsageLimit": "記憶體用量 / 上限",
+      "memUsageTotal": "記憶體用量 / 總計",
+      "memPercent": "記憶體 %",
+      "netIo": "網路 I/O",
+      "blockIo": "磁碟 I/O",
+      "status": "狀態",
+      "uptime": "運作時間",
+      "pve": "PVE",
+      "kernel": "核心",
+      "cpuModel": "CPU 型號",
+      "cpu": "CPU",
+      "rootfs": "根目錄分割區",
+      "rootfsPercent": "根目錄 %",
+      "loadAvg": "平均負載"
+    }
+  },
+  "config": {
+    "yamlEditor": {
+      "title": "YAML 編輯器"
+    },
+    "sidebar": {
+      "configFiles": "設定檔",
+      "addFile": "新增檔案",
+      "reloadFile": "重新載入檔案",
+      "saveFile": "儲存檔案",
+      "noFilesFound": "找不到檔案。",
+      "discardSwitchConfirm": "要捨棄未儲存的設定變更並切換檔案嗎？"
+    },
+    "fileTypes": {
+      "config": "GoDoxy 設定",
+      "provider": "路由檔案",
+      "middleware": "中介軟體編排"
+    },
+    "sectionGroups": {
+      "config": "一般設定",
+      "middleware": "中介軟體編排",
+      "provider": "包含檔案"
+    },
+    "sections": {
+      "autocert": "憑證與信任",
+      "access-control": "存取控制",
+      "entrypoint": "入口點",
+      "route-providers": "路由提供者",
+      "proxmox": "Proxmox",
+      "maxmind": "MaxMind",
+      "notifications": "通知",
+      "match-domains": "網域比對",
+      "default-values": "預設值",
+      "middleware-list": "中介軟體清單",
+      "route-list": "路由清單",
+      "new-route": "新增路由"
+    },
+    "addFile": {
+      "fileType": "檔案類型",
+      "fileName": "檔案名稱",
+      "placeholder": "my-provider",
+      "discardCreateConfirm": "要捨棄未儲存的設定變更並建立新檔案嗎？",
+      "validation": {
+        "empty": "不可為空",
+        "invalidChars": "僅可包含英文字母、數字、連字號與底線",
+        "alreadyExists": "檔案已存在"
+      }
+    },
+    "validation": {
+      "validTitle": "有效",
+      "validDesc": "設定驗證通過。",
+      "errorTitle": "錯誤"
+    },
+    "accessControl": {
+      "behavior": "預設行為",
+      "allowLocal": "允許本機存取",
+      "logConfig": "日誌設定",
+      "notifyConfig": "通知設定",
+      "noNotificationProviders": "尚未設定通知提供者",
+      "allowList": "允許清單",
+      "denyList": "拒絕清單"
+    },
+    "defaultValues": {
+      "healthCheck": "健康檢查"
+    },
+    "domainMatching": {
+      "matchDomains": "比對網域",
+      "description": "要比對的網域清單"
+    },
+    "entrypoint": {
+      "supportProxyProtocolDeprecated": "支援 Proxy Protocol（已棄用）",
+      "supportProxyProtocolDesc": "舊版相容模式會信任來自任何對端的可選 Proxy Protocol 標頭，請改用 Proxy Protocol 模式與受信任代理。",
+      "proxyProtocolMode": "Proxy Protocol 模式",
+      "selectMode": "選擇模式",
+      "proxyProtocolDesc": "required 僅接受受信任代理；mixed 同時允許直連用戶端；disabled 不解析 Proxy Protocol。",
+      "trustedProxies": "受信任代理",
+      "trustedProxiesPlaceholder": "IP 位址或 CIDR 網段",
+      "trustedProxiesDesc": "啟用 Proxy Protocol 時至少需填寫一個 IP 位址或 CIDR 網段。",
+      "globalInboundMtls": "全域入站 mTLS 設定檔",
+      "selectTrustProfile": "選擇信任設定檔",
+      "noMtlsProfiles": "尚未定義 mTLS 設定檔",
+      "globalInboundMtlsDesc": "使用具名設定檔要求此入口點的所有 HTTPS 流量提供用戶端憑證。",
+      "accessLog": "存取日誌",
+      "notFoundRules": "未符合路由規則",
+      "notFoundRulesDesc": "僅在沒有符合的主機路由或短連結時執行的區塊語法規則。若無規則處理請求，GoDoxy 將回傳一般 404 回應。",
+      "middlewares": "中介軟體"
+    },
+    "routeProviders": {
+      "includeFiles": "包含檔案",
+      "agents": "代理節點",
+      "docker": "Docker"
+    },
+    "autocert": {
+      "renew": "續期",
+      "renewLog": "續期日誌",
+      "waitingForLogs": "等待日誌輸出..."
+    },
+    "routeFiles": {
+      "routeList": "路由清單",
+      "editingRoute": "編輯路由：",
+      "newRoute": "新增路由：",
+      "readonlyPreview": "唯讀預覽",
+      "aliasRequired": "別名為必填項目",
+      "expectingRoutesObjects": "預期為路由物件"
+    }
+  },
+  "playground": {
+    "title": "規則測試場",
+    "tabs": {
+      "rules": "規則",
+      "request": "模擬請求",
+      "response": "模擬回應"
+    },
+    "editor": {
+      "rulesFormat": "規則（{{format}}）",
+      "yaml": "YAML",
+      "block": "區塊語法"
+    },
+    "request": {
+      "title": "模擬請求",
+      "headers": "標頭",
+      "headerName": "標頭名稱",
+      "headerValue": "標頭值",
+      "queryParams": "查詢參數",
+      "paramName": "參數名稱",
+      "paramValue": "參數值",
+      "cookies": "Cookies",
+      "cookieName": "Cookie 名稱",
+      "cookieValue": "Cookie 值"
+    },
+    "response": {
+      "title": "模擬回應",
+      "headers": "標頭",
+      "headerName": "標頭名稱",
+      "headerValue": "標頭值"
+    },
+    "presets": {
+      "placeholder": "載入範例...",
+      "clear": "清除"
+    },
+    "run": {
+      "run": "執行",
+      "running": "執行中...",
+      "enterRulesError": "請輸入要測試的規則"
+    },
+    "results": {
+      "title": "執行結果",
+      "empty": "執行測試場以檢視結果",
+      "upstreamCalled": "已呼叫上游",
+      "upstreamNotCalled": "未呼叫上游",
+      "executionError": "執行錯誤",
+      "parsedRules": "解析後的規則",
+      "valid": "有效",
+      "name": "名稱",
+      "on": "條件 (On)",
+      "do": "動作 (Do)",
+      "noRulesParsed": "未解析到規則",
+      "validationErrors": "驗證錯誤",
+      "matchedRules": "已符合規則",
+      "ruleN": "規則 {{index}}",
+      "finalRequest": "最終請求",
+      "finalResponse": "最終回應",
+      "method": "方法",
+      "path": "路徑",
+      "host": "主機",
+      "headers": "標頭",
+      "query": "查詢參數",
+      "body": "內容",
+      "statusCode": "狀態碼"
+    },
+    "quickRef": {
+      "title": "快速參考",
+      "itemsCount": "{{count}} 個項目",
+      "searchPlaceholder": "搜尋規則名稱、範例、變數...",
+      "alias": "別名",
+      "action": "動作"
+    }
+  },
+  "servers": {
+    "sidebar": {
+      "title": "伺服器",
+      "controls": "控制項"
+    },
+    "addAgent": {
+      "button": "新增代理",
+      "title": "新增代理節點",
+      "docker": "Docker",
+      "system": "系統",
+      "descriptionLine1": "代理程式必須在目標系統上執行才能連線。",
+      "descriptionDocker": "複製下方的 <0>compose.yml</0> 以將代理節點新增至系統。",
+      "descriptionShell": "複製下方的 Shell 指令以將代理節點新增至系統。",
+      "hostIp": "主機 / IP",
+      "runtime": "執行環境",
+      "addToConfig": "加入設定檔",
+      "addToConfigDesc1": "將代理節點加入 <0>config.yml</0> 的 <1>providers.agents</1>。",
+      "addToConfigDesc2": "此操作將會移除設定檔中的所有註解",
+      "explicitOnly": "僅限明確宣告",
+      "explicitOnlyDesc": "僅代理帶有 GoDoxy 標籤 <0>proxy.*</0> 的容器",
+      "nightly": "每夜建置版",
+      "nightlyDesc": "每夜建置版穩定性較低，可能包含錯誤",
+      "creatingCerts": "正在產生憑證…",
+      "copyDockerCompose": "複製 docker compose",
+      "copyShellCommand": "複製 Shell 指令",
+      "adding": "正在新增…",
+      "addAgent": "新增代理",
+      "copiedToClipboard": "已複製到剪貼簿",
+      "agentAdded": "已新增代理節點"
+    },
+    "content": {
+      "tcpStream": "TCP 串流",
+      "udpStream": "UDP 串流",
+      "cpu": "CPU",
+      "memory": "記憶體",
+      "disk": "磁碟",
+      "network": "網路",
+      "temperature": "溫度",
+      "stable": "穩定",
+      "critical": "嚴重",
+      "warning": "警告",
+      "rootfs": "根目錄",
+      "notEnoughData": "此時間區間內資料不足。"
+    },
+    "charts": {
+      "cpuUsage": "CPU 使用率",
+      "cpuUsageDesc": "系統平均 CPU 使用率",
+      "memoryUsage": "記憶體使用量",
+      "memoryUsageDesc": "系統記憶體使用狀況",
+      "diskReadSpeed": "磁碟讀取速度",
+      "diskReadSpeedDesc": "各裝置磁碟讀取速度",
+      "diskWriteSpeed": "磁碟寫入速度",
+      "diskWriteSpeedDesc": "各裝置磁碟寫入速度",
+      "diskIops": "磁碟 IOPS",
+      "diskIopsDesc": "各裝置磁碟 IOPS",
+      "diskUsage": "磁碟使用量",
+      "diskUsageDesc": "各分割區磁碟使用狀況",
+      "networkSpeed": "網路速度",
+      "networkSpeedDesc": "系統整體網路速度",
+      "networkTransfer": "網路傳輸量",
+      "networkTransferDesc": "系統整體網路傳輸量",
+      "temperature": "溫度",
+      "temperatureDesc": "各裝置感測器溫度",
+      "gpuUsage": "GPU 使用率",
+      "gpuUsageDesc": "各引擎 GPU 使用百分比"
+    }
+  },
+  "settings": {
+    "title": "偏好設定",
+    "subtitle": "瀏覽器偏好設定與 GoDoxy Web UI 路由（<1>設定</1>中的 <0>webui</0>）。",
+    "sections": {
+      "appearance": "外觀",
+      "apps": "應用程式面板",
+      "routesList": "路由清單",
+      "webuiRoute": "Web UI 路由"
+    },
+    "appearance": {
+      "title": "外觀",
+      "description": "色彩主題與語言設定將套用至應用程式格線、路由、設定及其他 Web UI 頁面。",
+      "colorTheme": "色彩主題",
+      "light": "淺色",
+      "dark": "深色",
+      "system": "跟隨系統",
+      "language": "介面語言",
+      "languageSystem": "跟隨系統",
+      "themeAwareIcons": "主題自適應圖示",
+      "themeAwareIconsDesc": "依據目前主題優先使用單色淺色或深色圖示。",
+      "lightIcons": "淺色圖示",
+      "onDarkMode": "用於 <0/> 深色模式",
+      "darkIcons": "深色圖示",
+      "onLightMode": "用於 <0/> 淺色模式"
+    },
+    "apps": {
+      "title": "應用程式面板",
+      "description": "首頁格線、排序方式及頂部狀態列顯示的儲存空間統計。",
+      "sortApps": "應用程式排序",
+      "alphabetical": "依名稱排序",
+      "mostClicked": "依點擊次數",
+      "customOrder": "自訂順序",
+      "secondDrive": "統計用第二磁碟",
+      "secondDriveDesc": "在系統狀態列中緊鄰根目錄分割區顯示的磁碟用量。",
+      "segmentByCategories": "依分類分組顯示",
+      "segmentByCategoriesDesc": "在「全部」與「我的最愛」中依分類區塊分組顯示項目。",
+      "keyboardHints": "快捷鍵提示",
+      "keyboardHintsDesc": "應用程式頁面的快捷鍵提示列已隱藏，可在下方重新顯示。",
+      "showKeyboardHints": "顯示快捷鍵提示"
+    },
+    "routesList": {
+      "title": "路由清單",
+      "description": "路由頁面側邊欄的篩選條件，變更後立即生效。",
+      "dockerOnly": "僅顯示 Docker 路由",
+      "dockerOnlyDesc": "隱藏非 Docker 容器對應的路由。",
+      "proxmoxOnly": "僅顯示 Proxmox 路由",
+      "proxmoxOnlyDesc": "僅顯示與 Proxmox 關聯的路由。",
+      "hideUnknown": "隱藏未知狀態",
+      "hideUnknownDesc": "隱藏尚無上線或健康狀態訊號的路由。",
+      "hideExcluded": "隱藏已排除路由",
+      "hideExcludedDesc": "隱藏標記為非代理或已排除的路由。",
+      "hideUptimebar": "隱藏上線狀態列",
+      "hideUptimebarDesc": "移除上線狀態列以使路由項目更精簡。"
+    },
+    "webuiRoute": {
+      "title": "Web UI 路由",
+      "description": "設定代理伺服器提供此介面時使用的主機名稱、TLS 設定檔、存取日誌、中介軟體及額外規則。完整 YAML 編輯請前往<0>設定</0>頁面。",
+      "loadingConfig": "正在載入設定…",
+      "savesWholeFile": "將會儲存整個目前設定檔（{{filename}}）。",
+      "reloadFromDisk": "從磁碟重新載入",
+      "saveConfig": "儲存設定",
+      "aliases": "別名",
+      "aliasesDesc": "Web UI 的子網域或主機名稱",
+      "inboundMtlsProfile": "入站 mTLS 設定檔",
+      "inboundMtlsDesc": "此 Web UI 路由的可選具名設定檔。僅在未設定全域入口點入站 mTLS 設定檔時生效。",
+      "accessLog": "存取日誌",
+      "middlewares": "中介軟體",
+      "rules": "規則",
+      "rulesDesc": "設定後將附加至已載入的規則檔案末端，支援區塊語法或 YAML 規則。"
+    }
+  },
+  "iconSearch": {
+    "placeholder": "搜尋圖示... 或貼上圖片 URL",
+    "loadErrorTitle": "無法載入圖示",
+    "loadErrorDesc": "發生錯誤，請稍後再試。",
+    "emptyTitle": "找不到圖示",
+    "emptyDesc": "請嘗試其他搜尋關鍵字或貼上圖片 URL。"
+  }
+}

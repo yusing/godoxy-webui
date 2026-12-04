@@ -1,7 +1,16 @@
 import { createInstance, type Resource, type TFunction } from 'i18next'
-import { createContext, type ReactNode, use, useCallback, useEffect, useState } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useCallback,
+  useEffect,
+  useSyncExternalStore,
+} from 'react'
 import { I18nextProvider, initReactI18next, Trans, useTranslation } from 'react-i18next'
 import en from './locales/en.json'
+import zhCN from './locales/zh-CN.json'
+import zhTW from './locales/zh-TW.json'
 import {
   type AppLocale,
   type LanguagePreference,
@@ -19,6 +28,8 @@ const SUPPORTED_LOCALE_CODES = new Set<string>(SUPPORTED_LOCALES.map(locale => l
 
 const resources: Resource = {
   en: { translation: en },
+  'zh-CN': { translation: zhCN },
+  'zh-TW': { translation: zhTW },
 }
 
 export function isSupportedLocale(value: string | null | undefined): value is AppLocale {
@@ -31,12 +42,30 @@ export function isLanguagePreference(
   return value === 'system' || isSupportedLocale(value)
 }
 
+function matchChineseLocale(lowerTag: string): AppLocale | null {
+  if (lowerTag === 'zh' || lowerTag.startsWith('zh-')) {
+    if (
+      lowerTag.includes('hant') ||
+      lowerTag.includes('-tw') ||
+      lowerTag.includes('-hk') ||
+      lowerTag.includes('-mo')
+    ) {
+      return 'zh-TW'
+    }
+    return 'zh-CN'
+  }
+  return null
+}
+
 export function normalizeLocale(input: string | null | undefined): AppLocale {
   if (!input) return DEFAULT_LOCALE
   const trimmed = input.trim()
   if (isSupportedLocale(trimmed)) return trimmed
 
   const lower = trimmed.toLowerCase().replaceAll('_', '-')
+  const zhMatch = matchChineseLocale(lower)
+  if (zhMatch) return zhMatch
+
   for (const locale of SUPPORTED_LOCALES) {
     if (locale.code.toLowerCase() === lower) {
       return locale.code
@@ -67,6 +96,9 @@ export function resolveSystemLocale(languages?: readonly string[]): AppLocale {
   for (const candidate of candidates) {
     if (!candidate) continue
     const lower = candidate.trim().toLowerCase().replaceAll('_', '-')
+    const zhMatch = matchChineseLocale(lower)
+    if (zhMatch) return zhMatch
+
     for (const locale of SUPPORTED_LOCALES) {
       const codeLower = locale.code.toLowerCase()
       if (lower === codeLower || lower.startsWith(codeLower + '-')) {
@@ -161,9 +193,36 @@ function applyDocumentLanguage(locale: AppLocale) {
   }
 }
 
+const languageListeners = new Set<() => void>()
+
+function subscribeLanguagePreference(callback: () => void): () => void {
+  languageListeners.add(callback)
+  if (typeof window === 'undefined') {
+    return () => {
+      languageListeners.delete(callback)
+    }
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === LOCALE_STORAGE_KEY) {
+      callback()
+    }
+  }
+  window.addEventListener('storage', onStorage)
+  return () => {
+    languageListeners.delete(callback)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+function getServerLanguagePreference(): LanguagePreference {
+  return 'system'
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [languagePreference, setLanguagePreference] = useState<LanguagePreference>(
-    getStoredLanguagePreference
+  const languagePreference = useSyncExternalStore(
+    subscribeLanguagePreference,
+    getStoredLanguagePreference,
+    getServerLanguagePreference
   )
   const resolvedLocale = resolveLanguage(languagePreference)
 
@@ -178,13 +237,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const validated: LanguagePreference = isLanguagePreference(nextPreference)
       ? nextPreference
       : 'system'
-    setLanguagePreference(validated)
     setStoredLanguagePreference(validated)
     const nextLocale = resolveLanguage(validated)
     if (i18n.language !== nextLocale) {
       void i18n.changeLanguage(nextLocale)
     }
     applyDocumentLanguage(nextLocale)
+    for (const listener of languageListeners) {
+      listener()
+    }
   }, [])
 
   return (
