@@ -78,4 +78,22 @@ describe('i18n pre-commit guard', () => {
     expect(result.missing).toEqual([])
     expect(result.stale).toEqual([])
   })
+
+  test('flags removal or blanking of previously translated generated keys', () => {
+    const result = checkGeneratedCatalogGuard({
+      locale: 'zh-CN',
+      namespace: 'schema',
+      baseHashes: { 'a.desc': '11111111', 'b.desc': '22222222' },
+      stagedHashes: { 'a.desc': '11111111', 'b.desc': 'bbbbbbbb' },
+      baseLocale: { 'a.desc': '已有翻译', 'b.desc': '旧翻译' },
+      stagedLocale: { 'a.desc': '   ' },
+    })
+
+    expect(result).toEqual({
+      locale: 'zh-CN',
+      namespace: 'schema',
+      missing: ['a.desc', 'b.desc'],
+      stale: [],
+    })
+  })
 })

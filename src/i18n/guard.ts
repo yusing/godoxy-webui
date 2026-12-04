@@ -82,17 +82,24 @@ export function checkGeneratedCatalogGuard(params: {
 
   for (const [key, stagedHash] of Object.entries(stagedHashes)) {
     const baseHash = baseHashes[key]
+    const baseVal = baseLocale[key]
     const stagedVal = stagedLocale[key]
+    const isStagedBlank = stagedVal === undefined || stagedVal.trim().length === 0
+    const wasBasePresent = baseVal !== undefined && baseVal.trim().length > 0
 
     if (baseHash === undefined) {
-      if (stagedVal === undefined || stagedVal.trim().length === 0) {
+      if (isStagedBlank) {
         missing.push(key)
       }
       continue
     }
 
+    if (wasBasePresent && isStagedBlank) {
+      missing.push(key)
+      continue
+    }
+
     if (baseHash !== stagedHash) {
-      const baseVal = baseLocale[key]
       if (baseVal !== undefined && stagedVal === baseVal) {
         stale.push(key)
       }

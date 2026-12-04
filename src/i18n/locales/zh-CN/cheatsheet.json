@@ -133,7 +133,7 @@
   "entries.var-req_uri.summary": "请求 URI 路径与查询参数",
   "entries.var-req_url.summary": "完整的入站请求 URL",
   "entries.var-resp_content_length.summary": "当前响应正文长度",
-  "entries.var-resp_content_type.summary": "当前响应的 Content-Type 请求头",
+  "entries.var-resp_content_type.summary": "当前响应的 Content-Type 响应头",
   "entries.var-resp_header.args.[index]": "可选的从 0 开始的值索引，默认为 0",
   "entries.var-resp_header.args.name": "精确的响应头名称",
   "entries.var-resp_header.summary": "响应头值查找",

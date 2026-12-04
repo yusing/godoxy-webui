@@ -36,7 +36,9 @@
     "duplicate": "複製",
     "connectionLostUnexpectedly": "連線意外中斷",
     "connectionClosed": "連線已關閉：{{reason}}",
-    "unknownReason": "未知原因"
+    "unknownReason": "未知原因",
+    "key": "鍵",
+    "value": "值"
   },
   "nav": {
     "apps": "應用程式",
@@ -407,7 +409,15 @@
       "extraCertificateN": "額外憑證 {{index}}",
       "removeExtraCertificateN": "移除額外憑證 {{index}}",
       "inboundMtlsProfiles": "入站 mTLS 設定檔",
-      "inboundMtlsProfilesDesc": "可使用系統 CA 存放區與額外 PEM CA 檔案的命名用戶端憑證信任設定檔。"
+      "inboundMtlsProfilesDesc": "可使用系統 CA 存放區與額外 PEM CA 檔案的命名用戶端憑證信任設定檔。",
+      "provider": "供應商",
+      "expiresAt": "到期時間 {{date}}",
+      "subject": "主旨",
+      "issuer": "簽發者",
+      "registration": "簽發時間",
+      "expiry": "到期時間",
+      "dnsNameN": "DNS 名稱 {{index}}",
+      "emailAddresses": "電子郵件地址"
     },
     "routeFiles": {
       "routeList": "路由清單",

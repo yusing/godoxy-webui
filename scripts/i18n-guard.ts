@@ -1,5 +1,4 @@
 import { basename, join } from 'node:path'
-import { globSync } from 'node:fs'
 import { dereference } from '@apidevtools/json-schema-ref-parser'
 import {
   annotateSchemaI18n,
@@ -36,7 +35,7 @@ function readGitJson<T>(spec: string, fallback: T): T {
   return JSON.parse(res.stdout) as T
 }
 
-const stagedFilesRes = gitOutput(['diff', '--cached', '--name-only', '--diff-filter=ACMR'])
+const stagedFilesRes = gitOutput(['diff', '--cached', '--name-only', '--diff-filter=ACMRD'])
 const stagedFiles = stagedFilesRes.ok
   ? stagedFilesRes.stdout
       .split('\n')
@@ -62,7 +61,15 @@ const touchesGeneratedSource = stagedFiles.some(
 
 if (touchesGeneratedSource) {
   const schemaDir = join(rootDir, 'src/types/godoxy')
-  const schemaFiles = globSync('*.schema.json', { cwd: schemaDir }).toSorted()
+  const indexedSchemasRes = gitOutput(['ls-files', '--', 'src/types/godoxy/*.schema.json'])
+  const schemaFiles = indexedSchemasRes.ok
+    ? indexedSchemasRes.stdout
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => basename(s))
+        .toSorted()
+    : []
   const mergedSchemaEntries: Record<string, string> = {}
 
   for (const file of schemaFiles) {

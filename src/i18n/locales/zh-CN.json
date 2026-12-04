@@ -36,7 +36,9 @@
     "duplicate": "复制",
     "connectionLostUnexpectedly": "连接意外断开",
     "connectionClosed": "连接已关闭：{{reason}}",
-    "unknownReason": "未知原因"
+    "unknownReason": "未知原因",
+    "key": "键",
+    "value": "值"
   },
   "nav": {
     "apps": "应用",
@@ -407,7 +409,15 @@
       "extraCertificateN": "额外证书 {{index}}",
       "removeExtraCertificateN": "移除额外证书 {{index}}",
       "inboundMtlsProfiles": "入站 mTLS 配置文件",
-      "inboundMtlsProfilesDesc": "可使用系统 CA 存储和额外 PEM CA 文件的命名客户端证书信任配置。"
+      "inboundMtlsProfilesDesc": "可使用系统 CA 存储和额外 PEM CA 文件的命名客户端证书信任配置。",
+      "provider": "提供商",
+      "expiresAt": "到期时间 {{date}}",
+      "subject": "主题",
+      "issuer": "颁发者",
+      "registration": "签发时间",
+      "expiry": "到期时间",
+      "dnsNameN": "DNS 名称 {{index}}",
+      "emailAddresses": "邮箱地址"
     },
     "routeFiles": {
       "routeList": "路由列表",

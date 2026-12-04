@@ -78,6 +78,7 @@ function AutocertConfigForm({
       <StoreFieldInput
         state={state}
         fieldKey="provider"
+        label={t('config.autocert.provider')}
         schema={AutocertSchema.definitions.AutocertConfigWithoutExtra}
         allowKeyChange={false}
         allowDelete={false}

@@ -61,6 +61,12 @@ export default function QuickReferenceCard() {
         : undefined,
       entries: section.entries.map(entry => ({
         ...entry,
+        description:
+          entry.description &&
+          entry.summary &&
+          entry.description[0]?.trim() === entry.summary.trim()
+            ? entry.description.slice(1)
+            : entry.description,
         summary: entry.summary
           ? translateCheatsheetText(`entries.${entry.id}.summary`, entry.summary)
           : undefined,

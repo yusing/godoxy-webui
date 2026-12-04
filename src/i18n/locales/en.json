@@ -36,7 +36,9 @@
     "duplicate": "Duplicate",
     "connectionLostUnexpectedly": "Connection lost unexpectedly",
     "connectionClosed": "Connection closed: {{reason}}",
-    "unknownReason": "Unknown reason"
+    "unknownReason": "Unknown reason",
+    "key": "Key",
+    "value": "Value"
   },
   "nav": {
     "apps": "Apps",
@@ -407,7 +409,15 @@
       "extraCertificateN": "Extra certificate {{index}}",
       "removeExtraCertificateN": "Remove extra certificate {{index}}",
       "inboundMtlsProfiles": "Inbound mTLS Profiles",
-      "inboundMtlsProfilesDesc": "Named client-certificate trust profiles that can use the system CA store and additional PEM CA files."
+      "inboundMtlsProfilesDesc": "Named client-certificate trust profiles that can use the system CA store and additional PEM CA files.",
+      "provider": "Provider",
+      "expiresAt": "Expires {{date}}",
+      "subject": "Subject",
+      "issuer": "Issuer",
+      "registration": "Registration",
+      "expiry": "Expiry",
+      "dnsNameN": "DNS name {{index}}",
+      "emailAddresses": "Email addresses"
     },
     "routeFiles": {
       "routeList": "Route List",

@@ -119,6 +119,7 @@ export default function AutocertInfo() {
 }
 
 function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
+  const { t } = useTranslation()
   const primaryDns =
     Array.isArray(cert.dns_names) && cert.dns_names.length > 0 ? cert.dns_names[0] : null
 
@@ -139,7 +140,7 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
               <span className="mx-1.5 text-border">·</span>
             </>
           ) : null}
-          Expires {formatTimestamp(cert.not_after)}
+          {t('config.autocert.expiresAt', { date: formatTimestamp(cert.not_after) })}
         </span>
       </div>
     </AccordionTrigger>
@@ -147,18 +148,32 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
 }
 
 function CertInfoItem({ certInfo }: { certInfo: CertInfo }) {
+  const { t } = useTranslation()
   return (
     <DataList>
-      <DataListRow label="Subject" value={certInfo.subject} />
-      <DataListRow label="Issuer" value={certInfo.issuer} />
-      <DataListRow label="Registration" value={formatTimestamp(certInfo.not_before)} />
-      <DataListRow label="Expiry" value={formatTimestamp(certInfo.not_after)} />
+      <DataListRow label={t('config.autocert.subject')} value={certInfo.subject} />
+      <DataListRow label={t('config.autocert.issuer')} value={certInfo.issuer} />
+      <DataListRow
+        label={t('config.autocert.registration')}
+        value={formatTimestamp(certInfo.not_before)}
+      />
+      <DataListRow
+        label={t('config.autocert.expiry')}
+        value={formatTimestamp(certInfo.not_after)}
+      />
       {Array.isArray(certInfo.dns_names) &&
         certInfo.dns_names.map((name, i) => (
-          <DataListRow key={name} label={`DNS name ${i + 1}`} value={name} />
+          <DataListRow
+            key={name}
+            label={t('config.autocert.dnsNameN', { index: i + 1 })}
+            value={name}
+          />
         ))}
       {Array.isArray(certInfo.email_addresses) && certInfo.email_addresses.length > 0 && (
-        <DataListRow label="Email addresses" value={certInfo.email_addresses.join(', ')} />
+        <DataListRow
+          label={t('config.autocert.emailAddresses')}
+          value={certInfo.email_addresses.join(', ')}
+        />
       )}
     </DataList>
   )
