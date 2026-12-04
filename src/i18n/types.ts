@@ -22,6 +22,8 @@ declare module 'i18next' {
     defaultNS: 'translation'
     resources: {
       translation: TranslationResource
+      schema: Record<string, string>
+      cheatsheet: Record<string, string>
     }
   }
 }

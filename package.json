@@ -7,6 +7,8 @@
     "check": "oxfmt --check && bun run lint",
     "dev": "vite dev",
     "format": "oxfmt --write",
+    "i18n:check": "bun run scripts/i18n-extract-generated.ts --check",
+    "i18n:extract": "bun run scripts/i18n-extract-generated.ts",
     "lint": "oxlint $(git ls-files '*.ts' '*.tsx' '*.mts' '*.cts')",
     "lint:fix": "oxlint --fix $(git ls-files '*.ts' '*.tsx' '*.mts' '*.cts')",
     "start": "bun --bun .output/server/index.mjs",

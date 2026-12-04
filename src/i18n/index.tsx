@@ -9,8 +9,14 @@ import {
 } from 'react'
 import { I18nextProvider, initReactI18next, Trans, useTranslation } from 'react-i18next'
 import en from './locales/en.json'
+import enCheatsheet from './locales/en/cheatsheet.json'
+import enSchema from './locales/en/schema.json'
 import zhCN from './locales/zh-CN.json'
+import zhCNCheatsheet from './locales/zh-CN/cheatsheet.json'
+import zhCNSchema from './locales/zh-CN/schema.json'
 import zhTW from './locales/zh-TW.json'
+import zhTWCheatsheet from './locales/zh-TW/cheatsheet.json'
+import zhTWSchema from './locales/zh-TW/schema.json'
 import {
   type AppLocale,
   type LanguagePreference,
@@ -27,9 +33,9 @@ export const LOCALE_STORAGE_KEY = 'ui-language'
 const SUPPORTED_LOCALE_CODES = new Set<string>(SUPPORTED_LOCALES.map(locale => locale.code))
 
 const resources: Resource = {
-  en: { translation: en },
-  'zh-CN': { translation: zhCN },
-  'zh-TW': { translation: zhTW },
+  en: { translation: en, schema: enSchema, cheatsheet: enCheatsheet },
+  'zh-CN': { translation: zhCN, schema: zhCNSchema, cheatsheet: zhCNCheatsheet },
+  'zh-TW': { translation: zhTW, schema: zhTWSchema, cheatsheet: zhTWCheatsheet },
 }
 
 export function isSupportedLocale(value: string | null | undefined): value is AppLocale {
@@ -147,6 +153,7 @@ if (!i18n.isInitialized) {
     resources,
     lng: DEFAULT_LOCALE,
     fallbackLng: DEFAULT_LOCALE,
+    ns: ['translation', 'schema', 'cheatsheet'],
     defaultNS: 'translation',
     interpolation: {
       escapeValue: false,
@@ -159,6 +166,23 @@ if (!i18n.isInitialized) {
 }
 
 export const t: TFunction<'translation', undefined> = i18n.t.bind(i18n)
+
+export function translateSchemaText(id: string | undefined, fallback: string): string {
+  if (!id) return fallback
+  return i18n.t(id as never, {
+    ns: 'schema',
+    keySeparator: false,
+    defaultValue: fallback,
+  }) as string
+}
+
+export function translateCheatsheetText(id: string, fallback: string): string {
+  return i18n.t(id as never, {
+    ns: 'cheatsheet',
+    keySeparator: false,
+    defaultValue: fallback,
+  }) as string
+}
 
 export function translateCategoryName(
   category: string,

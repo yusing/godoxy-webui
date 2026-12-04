@@ -1,0 +1,9 @@
+{
+  "sections.commands.title": "动作",
+  "sections.control-flow.description": "规则 do 块内的条件分支；响应匹配器或动作会将整个嵌套块或分支链提升至响应阶段。",
+  "sections.control-flow.title": "控制流",
+  "sections.matchers.title": "条件",
+  "sections.mutation-fields.title": "修改目标",
+  "sections.patterns.title": "模式辅助",
+  "sections.variables.title": "模板变量"
+}

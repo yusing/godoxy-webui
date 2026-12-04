@@ -1,0 +1,9 @@
+{
+  "sections.commands.title": "動作",
+  "sections.control-flow.description": "規則 do 區塊內的條件分支；回應比對器或動作會將整個巢狀區塊或分支鏈提升至回應階段。",
+  "sections.control-flow.title": "控制流程",
+  "sections.matchers.title": "條件",
+  "sections.mutation-fields.title": "修改目標",
+  "sections.patterns.title": "模式輔助",
+  "sections.variables.title": "範本變數"
+}

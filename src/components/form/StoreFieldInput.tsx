@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import {
   getAllowedValues,
   getDefaultValue,
@@ -63,6 +64,7 @@ export function StoreFieldInput<T extends FieldValues>({
   onKeyChange,
 }: Readonly<StoreFieldInputProps<T>>) {
   'use memo'
+  useTranslation('schema')
   const vSchema = schema?.properties?.[fieldKey]
   const child = childWithDefault(state[fieldKey], vSchema)
 

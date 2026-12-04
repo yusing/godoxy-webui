@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { useTranslation } from '@/i18n'
+import { translateCheatsheetText, useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group'
 
@@ -45,24 +45,50 @@ type CheatsheetDocument = {
 const quickReference = cheatsheet as CheatsheetDocument
 
 export default function QuickReferenceCard() {
-  const { t } = useTranslation()
+  const { t, i18n: activeI18n } = useTranslation(['translation', 'cheatsheet'])
+  const activeLanguage = activeI18n.language
   const [query, setQuery] = useState('')
   const normalizedQuery = query.trim().toLowerCase()
   const scrollRootRef = useRef<HTMLDivElement>(null)
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map())
 
   const filteredSections = useMemo(() => {
+    const localizedSections = quickReference.sections.map(section => ({
+      ...section,
+      title: translateCheatsheetText(`sections.${section.id}.title`, section.title),
+      description: section.description
+        ? translateCheatsheetText(`sections.${section.id}.description`, section.description)
+        : undefined,
+      entries: section.entries.map(entry => ({
+        ...entry,
+        summary: entry.summary
+          ? translateCheatsheetText(`entries.${entry.id}.summary`, entry.summary)
+          : undefined,
+        args: entry.args?.map(arg => ({
+          ...arg,
+          description: translateCheatsheetText(
+            `entries.${entry.id}.args.${arg.name}`,
+            arg.description
+          ),
+        })),
+      })),
+    }))
+
     if (!normalizedQuery) {
-      return quickReference.sections
+      return localizedSections
     }
 
-    return quickReference.sections
-      .map(section => ({
+    return localizedSections
+      .map((section, sectionIdx) => ({
         ...section,
-        entries: section.entries.filter(entry => matchesEntry(entry, normalizedQuery)),
+        entries: section.entries.filter(
+          (entry, entryIdx) =>
+            matchesEntry(entry, normalizedQuery) ||
+            matchesEntry(quickReference.sections[sectionIdx]!.entries[entryIdx]!, normalizedQuery)
+        ),
       }))
       .filter(section => section.entries.length > 0)
-  }, [normalizedQuery])
+  }, [normalizedQuery, activeLanguage])
 
   const [activeSectionId, setActiveSectionId] = useState<string | undefined>(
     () => quickReference.sections[0]?.id

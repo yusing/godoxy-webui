@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import {
   getAllowedValues,
   getInputType,
@@ -52,6 +53,8 @@ function FieldInput<T>({
   readonly = false,
 }: Readonly<FieldInputProps<T>>) {
   'use memo'
+  const { i18n: activeI18n } = useTranslation('schema')
+  const activeLanguage = activeI18n.language
 
   const allowedValues = useMemo(
     () => getAllowedValues(schema, fieldKey)?.filter(e => e !== ''),
@@ -60,7 +63,7 @@ function FieldInput<T>({
   const required = useMemo(() => getRequired(schema).includes(fieldKey), [schema, fieldKey])
 
   const vSchema = schema?.properties?.[fieldKey]
-  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey])
+  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey, activeLanguage])
   const checkboxId = useId()
 
   const canAct = allowDelete && !required && !readonly
