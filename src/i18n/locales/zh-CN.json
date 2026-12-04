@@ -37,7 +37,7 @@
     "apps": "应用",
     "config": "配置",
     "routes": "路由",
-    "playground": "演练场",
+    "playground": "实验室",
     "servers": "服务器",
     "settings": "设置",
     "docs": "文档",
@@ -402,7 +402,7 @@
     }
   },
   "playground": {
-    "title": "规则演练场",
+    "title": "规则实验室",
     "tabs": {
       "rules": "规则",
       "request": "模拟请求",
@@ -442,7 +442,7 @@
     },
     "results": {
       "title": "运行结果",
-      "empty": "运行演练场以查看结果",
+      "empty": "运行实验室以查看结果",
       "upstreamCalled": "已调用上游",
       "upstreamNotCalled": "未调用上游",
       "executionError": "执行错误",

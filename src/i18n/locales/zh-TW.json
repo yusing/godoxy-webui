@@ -37,7 +37,7 @@
     "apps": "應用程式",
     "config": "設定",
     "routes": "路由",
-    "playground": "測試場",
+    "playground": "實驗室",
     "servers": "伺服器",
     "settings": "偏好設定",
     "docs": "文件",
@@ -402,7 +402,7 @@
     }
   },
   "playground": {
-    "title": "規則測試場",
+    "title": "規則實驗室",
     "tabs": {
       "rules": "規則",
       "request": "模擬請求",
@@ -442,7 +442,7 @@
     },
     "results": {
       "title": "執行結果",
-      "empty": "執行測試場以檢視結果",
+      "empty": "執行實驗室以檢視結果",
       "upstreamCalled": "已呼叫上游",
       "upstreamNotCalled": "未呼叫上游",
       "executionError": "執行錯誤",
