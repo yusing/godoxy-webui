@@ -1,5 +1,7 @@
 /*
  * File access helpers for the i18n tooling.
+ * Paths are resolved per call so tests can point the tooling at a fixture directory
+ * through GODOXY_I18N_ROOT.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -12,25 +14,43 @@ import { EXAMPLE_LOCALE_FILE } from '../../src/components/i18n/i18n-engine/valid
 import type { KeysGroup, RawLocaleFile } from '../../src/components/i18n/i18n-engine/validate'
 
 /* scripts/i18n -> repository root -> src/components/i18n */
-export const repoRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-export const i18nRoot = join(repoRoot, 'src', 'components', 'i18n')
-export const localesDir = join(i18nRoot, 'locales')
-export const keysPath = join(i18nRoot, 'keys.json')
-export const examplePath = join(localesDir, EXAMPLE_LOCALE_FILE)
+const DEFAULT_I18N_ROOT = join(
+  resolve(fileURLToPath(new URL('../..', import.meta.url))),
+  'src',
+  'components',
+  'i18n'
+)
+
+export function i18nRoot(): string {
+  const override = process.env.GODOXY_I18N_ROOT
+  return override ? resolve(override) : DEFAULT_I18N_ROOT
+}
+
+export function localesDir(): string {
+  return join(i18nRoot(), 'locales')
+}
+
+export function keysPath(): string {
+  return join(i18nRoot(), 'keys.json')
+}
+
+export function examplePath(): string {
+  return join(localesDir(), EXAMPLE_LOCALE_FILE)
+}
 
 export function readKeysFile(): unknown {
-  return readKeysJson(keysPath)
+  return readKeysJson(keysPath())
 }
 
 export function readAllLocaleFiles(): RawLocaleFile[] {
-  return readLocaleFiles(localesDir)
+  return readLocaleFiles(localesDir())
 }
 
 export function localeFilePaths(): string[] {
   return readAllLocaleFiles()
     .map(file => file.fileName)
     .filter(name => name.toLowerCase().endsWith('.ini') && name !== EXAMPLE_LOCALE_FILE)
-    .map(name => join(localesDir, name))
+    .map(name => join(localesDir(), name))
 }
 
 export function resolveLocaleFile(name: string): string {
@@ -38,11 +58,11 @@ export function resolveLocaleFile(name: string): string {
   if (existsSync(direct)) {
     return direct
   }
-  const inLocales = join(localesDir, name)
+  const inLocales = join(localesDir(), name)
   if (existsSync(inLocales)) {
     return inLocales
   }
-  const withExtension = join(localesDir, `${name}.ini`)
+  const withExtension = join(localesDir(), `${name}.ini`)
   if (existsSync(withExtension)) {
     return withExtension
   }

@@ -41,11 +41,12 @@ function emit(reporter: Reporter, issues: Issue[]): void {
 }
 
 function readExample(): ParsedLocale | null {
-  if (!existsSync(examplePath)) {
+  const path = examplePath()
+  if (!existsSync(path)) {
     return null
   }
-  const file = readDocumentFile(examplePath)
-  return readLocaleFile({ fileName: basename(examplePath), text: file.text })
+  const file = readDocumentFile(path)
+  return readLocaleFile({ fileName: basename(path), text: file.text })
 }
 
 export function runCheck(targets: Targets, files: string[], reporter: Reporter): CheckResult {
@@ -72,7 +73,7 @@ export function runCheck(targets: Targets, files: string[], reporter: Reporter):
     if (!example) {
       const issue = error(
         'example.missing',
-        `${basename(examplePath)}: required fallback locale file is missing`
+        `${basename(examplePath())}: required fallback locale file is missing`
       )
       issues.push(issue)
       emit(reporter, [issue])

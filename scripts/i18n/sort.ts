@@ -40,22 +40,24 @@ export function runSort(targets: Targets, files: string[], reporter: Reporter): 
       }
       ok = false
     } else {
-      const changed = writeText(keysPath, serializeKeys(sortKeysGroups(parsed.groups)))
+      const changed = writeText(keysPath(), serializeKeys(sortKeysGroups(parsed.groups)))
       reporter.info(changed ? 'keys.json: sorted' : 'keys.json: already sorted')
     }
   }
 
   if (targets.example) {
-    const { document } = readDocumentFile(examplePath)
+    const { document } = readDocumentFile(examplePath())
     if (document.errors.length > 0) {
       for (const issue of document.errors) {
-        reporter.error(`${basename(examplePath)}:${issue.line}: ${issue.message}`)
+        reporter.error(`${basename(examplePath())}:${issue.line}: ${issue.message}`)
       }
       ok = false
     } else {
-      const changed = writeDocument(examplePath, sortIniDocument(document))
+      const changed = writeDocument(examplePath(), sortIniDocument(document))
       reporter.info(
-        changed ? `${basename(examplePath)}: sorted` : `${basename(examplePath)}: already sorted`
+        changed
+          ? `${basename(examplePath())}: sorted`
+          : `${basename(examplePath())}: already sorted`
       )
     }
   }

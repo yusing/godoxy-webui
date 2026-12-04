@@ -31,11 +31,11 @@ export function runSync(files: string[], reporter: Reporter): boolean {
   }
 
   const expected = expectedKeys(checked.groups)
-  const exampleRaw = documentEntries(readDocumentFile(examplePath).document)
+  const exampleRaw = documentEntries(readDocumentFile(examplePath()).document)
   const missingRaw = expected.filter(key => !exampleRaw.has(key))
   if (missingRaw.length > 0) {
     for (const key of missingRaw) {
-      reporter.warn(`${basename(examplePath)} has no value for "${key}"`)
+      reporter.warn(`${basename(examplePath())} has no value for "${key}"`)
     }
   }
 
