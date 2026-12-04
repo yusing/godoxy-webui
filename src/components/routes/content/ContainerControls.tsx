@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { store } from '@/components/routes/store'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useTranslation } from '@/i18n'
 import {
   getContainerControlTarget,
   isProxmoxActionEnabled,
@@ -15,19 +16,19 @@ import { cn, getOwnValue } from '@/lib/utils'
 const containerActions = [
   {
     action: 'start',
-    label: 'Start',
+    labelKey: 'common.start',
     Icon: Play,
     enableIfDocker: (running: boolean) => !running,
   },
   {
     action: 'stop',
-    label: 'Stop',
+    labelKey: 'common.stop',
     Icon: Square,
     enableIfDocker: (running: boolean) => running,
   },
   {
     action: 'restart',
-    label: 'Restart',
+    labelKey: 'common.restart',
     Icon: RotateCw,
     enableIfDocker: (running: boolean) => running,
   },
@@ -35,11 +36,11 @@ const containerActions = [
 
 type ContainerAction = (typeof containerActions)[number]
 
-function actionToneClass(label: ContainerAction['label']) {
-  switch (label) {
-    case 'Start':
+function actionToneClass(action: ContainerAction['action']) {
+  switch (action) {
+    case 'start':
       return 'text-emerald-500 hover:bg-emerald-500/10'
-    case 'Stop':
+    case 'stop':
       return 'text-rose-500 hover:bg-rose-500/10'
     default:
       return 'text-amber-500 hover:bg-amber-500/10'
@@ -47,6 +48,7 @@ function actionToneClass(label: ContainerAction['label']) {
 }
 
 export default function ContainerControls({ routeKey }: { routeKey: string }) {
+  const { t } = useTranslation()
   const [containerId, dockerRunning] = store.useCompute(
     'routeDetails',
     data => [
@@ -76,7 +78,7 @@ export default function ContainerControls({ routeKey }: { routeKey: string }) {
   const handleAction = async (action: ContainerAction) => {
     if (isLoading) return
 
-    setIsLoading(action.label)
+    setIsLoading(action.action)
     try {
       const res = await runContainerAction(action.action, control)
       toast.success(res.data.message)
@@ -100,28 +102,28 @@ export default function ContainerControls({ routeKey }: { routeKey: string }) {
     <div className="flex items-center gap-2">
       {containerActions.map(action => (
         <Button
-          key={action.label}
+          key={action.action}
           variant="ghost"
           size="icon-sm"
           disabled={!isActionEnabled(action)}
           onClick={() => handleAction(action)}
           className={cn(
             'border-0 bg-transparent p-0 shadow-none hover:bg-transparent disabled:opacity-80',
-            actionToneClass(action.label),
+            actionToneClass(action.action),
             !isActionEnabled(action) && 'opacity-40'
           )}
         >
           <Tooltip>
             <TooltipTrigger
               render={() =>
-                isLoading === action.label ? (
+                isLoading === action.action ? (
                   <Loader2 className="size-4 animate-spin text-inherit" />
                 ) : (
                   <action.Icon className="size-4 text-inherit" />
                 )
               }
             />
-            <TooltipContent>{action.label}</TooltipContent>
+            <TooltipContent>{t(action.labelKey)}</TooltipContent>
           </Tooltip>
         </Button>
       ))}

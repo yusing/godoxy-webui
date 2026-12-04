@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BookOpenText, Code, FlaskConical, Grid3X3, Route, Server, Settings } from 'lucide-react'
 import { ModeToggle } from '@/components/ui/theme-toggle'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/site-config'
 import LogoutButton from '../LogoutButton'
@@ -9,22 +10,30 @@ import VersionText from '../VersionText'
 type Page = {
   href: string
   Icon: React.ElementType
-  label: string
+  labelKey:
+    | 'nav.apps'
+    | 'nav.config'
+    | 'nav.routes'
+    | 'nav.playground'
+    | 'nav.servers'
+    | 'nav.settings'
+    | 'nav.docs'
   desktopOnly?: boolean
   pureLink?: boolean
 }
 
 const pages: Page[] = [
-  { href: '/', Icon: Grid3X3, label: 'Apps' },
-  { href: '/config', Icon: Code, label: 'Config' },
-  { href: '/routes', Icon: Route, label: 'Routes' },
-  { href: '/playground', Icon: FlaskConical, label: 'Playground' },
-  { href: '/servers', Icon: Server, label: 'Servers' },
-  { href: '/settings', Icon: Settings, label: 'Settings' },
-  { href: '/docs', Icon: BookOpenText, label: 'Docs', pureLink: true },
+  { href: '/', Icon: Grid3X3, labelKey: 'nav.apps' },
+  { href: '/config', Icon: Code, labelKey: 'nav.config' },
+  { href: '/routes', Icon: Route, labelKey: 'nav.routes' },
+  { href: '/playground', Icon: FlaskConical, labelKey: 'nav.playground' },
+  { href: '/servers', Icon: Server, labelKey: 'nav.servers' },
+  { href: '/settings', Icon: Settings, labelKey: 'nav.settings' },
+  { href: '/docs', Icon: BookOpenText, labelKey: 'nav.docs', pureLink: true },
 ] as const
 
 export default function Titlebar() {
+  const { t } = useTranslation()
   return (
     <div
       id="titlebar"
@@ -57,7 +66,7 @@ export default function Titlebar() {
       </div>
       <div className="flex items-center sm:pl-4 gap-3 sm:gap-4 text-sm text-muted-foreground">
         {pages.map(page => (
-          <Item key={page.href} {...page} />
+          <Item key={page.href} {...page} label={t(page.labelKey)} />
         ))}
       </div>
       <div className="flex items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
@@ -68,7 +77,13 @@ export default function Titlebar() {
   )
 }
 
-function Item({ href, Icon, label, desktopOnly, pureLink }: Page) {
+function Item({
+  href,
+  Icon,
+  label,
+  desktopOnly,
+  pureLink,
+}: Omit<Page, 'labelKey'> & { label: string }) {
   const content = (
     <div className="flex items-center gap-2 hover:text-foreground">
       <Icon className="size-4" />

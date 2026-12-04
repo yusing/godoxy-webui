@@ -1,0 +1,621 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "remove": "Remove",
+    "removeField": "Remove field",
+    "removeFromList": "Remove from list",
+    "removeItem": "Remove {{item}}",
+    "resetToDefault": "Reset to default",
+    "add": "Add",
+    "addItem": "Add item",
+    "addItemWithLabel": "Add item ({{label}})",
+    "edit": "Edit",
+    "reset": "Reset",
+    "close": "Close",
+    "clear": "Clear",
+    "create": "Create",
+    "search": "Search",
+    "filters": "Filters",
+    "yes": "Yes",
+    "no": "No",
+    "default": "Default",
+    "unknown": "Unknown",
+    "error": "Error",
+    "valid": "Valid",
+    "validation": "Validation",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "notSet": "Not set",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "step": "Step {{index}}"
+  },
+  "nav": {
+    "apps": "Apps",
+    "config": "Config",
+    "routes": "Routes",
+    "playground": "Playground",
+    "servers": "Servers",
+    "settings": "Settings",
+    "docs": "Docs",
+    "toggleTheme": "Toggle theme",
+    "logout": "Logout",
+    "logoutError": "Unable to prepare logout. Reload and try again.",
+    "language": "Language"
+  },
+  "auth": {
+    "login": "Login",
+    "description": "Lightweight, easy-to-use, and performant reverse proxy and webui for docker",
+    "username": "Username",
+    "password": "Password"
+  },
+  "errors": {
+    "pageNotFound": "The page you are looking for does not exist.",
+    "goBack": "Go back",
+    "startOver": "Start Over",
+    "tryAgain": "Try Again",
+    "home": "Home"
+  },
+  "home": {
+    "stats": {
+      "uptime": "Uptime",
+      "uptimeShort": "Up",
+      "sinceLastRestart": "since last restart",
+      "cpuUsage": "CPU Usage",
+      "cpuShort": "CPU",
+      "memory": "Memory",
+      "memoryShort": "Mem",
+      "diskUsage": "Disk Usage",
+      "diskShort": "Disk",
+      "network": "Network",
+      "networkShort": "Net"
+    },
+    "tabs": {
+      "all": "All",
+      "favorites": "Favorites",
+      "hidden": "Hidden",
+      "others": "Others",
+      "more": "More",
+      "noMoreCategories": "No more categories"
+    },
+    "search": {
+      "placeholder": "Search apps or terms...",
+      "clear": "Clear search",
+      "selectEngine": "Select search engine"
+    },
+    "keyboardHints": {
+      "move": "Move",
+      "open": "Open",
+      "reset": "Reset",
+      "switchCategory": "Switch category",
+      "search": "Search",
+      "dismiss": "Dismiss keyboard hints"
+    },
+    "empty": {
+      "noAppsFound": "No apps found"
+    },
+    "health": {
+      "healthy": "Healthy",
+      "healthyCompact": "OK",
+      "unhealthy": "Unhealthy",
+      "error": "Error",
+      "errorCompact": "ERR",
+      "napping": "Napping",
+      "nappingCompact": "NAP",
+      "starting": "Starting",
+      "startingCompact": "INIT",
+      "unknown": "Unknown",
+      "unknownCompact": "???"
+    },
+    "appItem": {
+      "sleepsIn": "Sleeps in {{duration}}"
+    },
+    "editDialog": {
+      "title": "Edit App",
+      "description": "Make change to the app here. Click save to apply.",
+      "appName": "App name",
+      "category": "Category",
+      "descriptionField": "Description",
+      "icon": "Icon",
+      "savedSuccess": "App saved successfully"
+    },
+    "detailsDialog": {
+      "title": "Route Details",
+      "searchPlaceholder": "Search in route data...",
+      "filtered": "Filtered"
+    },
+    "contextMenu": {
+      "edit": "Edit",
+      "moveTo": "Move to",
+      "newCategory": "New Category",
+      "hide": "Hide",
+      "unhide": "Unhide",
+      "favorite": "Favorite",
+      "removeFavorite": "Remove favorite",
+      "details": "Details",
+      "movedTo": "Moved to \"{{category}}\"",
+      "newCategoryDialog": {
+        "title": "New Category",
+        "description": "Enter a name for the new category. The item will be moved to this category.",
+        "placeholder": "Category name"
+      }
+    },
+    "events": {
+      "title": "Live Activity",
+      "description": "Recent events and health signals",
+      "empty": "No recent events",
+      "provider": "Provider: {{provider}}",
+      "ipBlocked": "IP Blocked",
+      "blockedBy": "{{source}} blocked",
+      "toUrl": "to {{url}}",
+      "wentDown": "went down",
+      "isUp": "is up ({{latency}}ms)",
+      "removed": "removed",
+      "actions": {
+        "added": "added",
+        "removed": "removed",
+        "reloaded": "reloaded"
+      },
+      "routeTypes": {
+        "http": "HTTP route",
+        "stream": "Stream route",
+        "excluded": "Excluded route"
+      },
+      "idle": {
+        "waking": "is starting",
+        "ready": "is ready",
+        "paused": "was paused",
+        "sleep": "went to sleep",
+        "awaken": "woke up",
+        "wakingDep": "is waking {{dep}}",
+        "wakingDepGeneric": "is waking a dependency",
+        "depReady": "dependency ready: {{dep}}",
+        "depReadyGeneric": "dependency is ready",
+        "containerWoke": "started",
+        "waitingReady": "is waiting to become ready",
+        "failed": "failed"
+      }
+    }
+  },
+  "routes": {
+    "sidebar": {
+      "title": "Routes",
+      "searchPlaceholder": "Search routes",
+      "filters": "Filters",
+      "dockerOnly": "Docker only",
+      "proxmoxOnly": "Proxmox only",
+      "hideUnknown": "Hide unknown",
+      "hideExcluded": "Hide excluded (non-proxied)",
+      "hideUptimebar": "Hide uptime bar",
+      "move": "Move",
+      "select": "Select",
+      "clear": "Clear",
+      "search": "Search"
+    },
+    "header": {
+      "uptimePeriod": "{{percentage}} uptime (1h)"
+    },
+    "details": {
+      "noRouteSelected": "No route selected",
+      "noRouteSelectedDesc": "Pick a route from the sidebar to view details, logs, and metrics.",
+      "noRouteDetails": "No route details available",
+      "noRouteDetailsDesc": "Live route metadata has not arrived yet. The panel will update automatically.",
+      "logsTitle": "{{type}} Logs",
+      "container": "Container",
+      "proxmoxVm": "Proxmox VM",
+      "proxmoxNode": "Proxmox Node",
+      "maximizeHint": "to maximize / minimize",
+      "basicInfo": "Basic Information",
+      "provider": "Provider",
+      "alias": "Alias",
+      "agent": "Agent",
+      "host": "Host",
+      "scheme": "Scheme",
+      "originUrl": "Origin URL",
+      "listeningUrl": "Listening URL",
+      "responseTime": "Response Time",
+      "routeExcluded": "Route Excluded",
+      "excludedReason": "Excluded reason",
+      "lastSeen": "Last Seen",
+      "details": "Details",
+      "configuration": "Configuration",
+      "responseHeaderTimeout": "Response Header Timeout",
+      "compression": "Compression",
+      "tlsVerify": "TLS Verify",
+      "health": "Health",
+      "healthcheck": "Healthcheck",
+      "homepageConfig": "Homepage Configuration",
+      "containerInfo": "Container Information",
+      "name": "Name",
+      "dockerHost": "Docker Host",
+      "image": "Image",
+      "containerId": "Container ID",
+      "network": "Network",
+      "publicHostname": "Public Hostname",
+      "privateHostname": "Private Hostname",
+      "containerExclusion": "Container Exclusion",
+      "publicPorts": "Public Ports",
+      "noPublicPorts": "No public ports",
+      "noPublicPortsDesc": "This container has no exposed public ports.",
+      "labels": "Labels",
+      "noLabels": "No labels",
+      "noLabelsDesc": "This container does not expose labels.",
+      "mounts": "Mounts",
+      "noMounts": "No mounts",
+      "noMountsDesc": "No filesystem mount bindings are reported for this container.",
+      "errors": "Errors",
+      "proxmox": "Proxmox",
+      "node": "Node",
+      "vmId": "VM ID",
+      "vmName": "VM Name",
+      "serviceN": "Service {{index}}",
+      "fileN": "File {{index}}",
+      "loadBalancerConfig": "Load Balancer Config",
+      "link": "Link",
+      "mode": "Mode",
+      "sticky": "Sticky",
+      "stickyMaxAge": "Sticky max age",
+      "options": "Options",
+      "poolServers": "Pool servers",
+      "poolServersDesc": "Health status of each backend in the load balancer pool",
+      "status": "Status",
+      "latency": "Latency",
+      "uptime": "Uptime",
+      "detail": "Detail",
+      "url": "URL",
+      "middlewares": "Middlewares",
+      "additionalConfig": "Additional Configuration",
+      "accessLog": "Access Log",
+      "idleWatcher": "Idle Watcher"
+    },
+    "logs": {
+      "autoScroll": "Auto scroll",
+      "fromNode": "from {{node}}",
+      "nodeLabel": "Node {{node}}",
+      "servicesOrFilesNotSet": "Services or files not set"
+    },
+    "stats": {
+      "running": "RUNNING",
+      "cpuPercent": "CPU %",
+      "memUsageLimit": "MEM USAGE / LIMIT",
+      "memUsageTotal": "MEM USAGE / TOTAL",
+      "memPercent": "MEM %",
+      "netIo": "NET I/O",
+      "blockIo": "BLOCK I/O",
+      "status": "Status",
+      "uptime": "UPTIME",
+      "pve": "PVE",
+      "kernel": "KERNEL",
+      "cpuModel": "CPU MODEL",
+      "cpu": "CPU",
+      "rootfs": "ROOTFS",
+      "rootfsPercent": "ROOTFS %",
+      "loadAvg": "LOAD AVG"
+    }
+  },
+  "config": {
+    "yamlEditor": {
+      "title": "YAML Editor"
+    },
+    "sidebar": {
+      "configFiles": "Config Files",
+      "addFile": "Add File",
+      "reloadFile": "Reload File",
+      "saveFile": "Save File",
+      "noFilesFound": "No files found.",
+      "discardSwitchConfirm": "Discard your unsaved configuration changes and switch files?"
+    },
+    "fileTypes": {
+      "config": "GoDoxy Config",
+      "provider": "Route Files",
+      "middleware": "Middleware Compose"
+    },
+    "sectionGroups": {
+      "config": "General Configurations",
+      "middleware": "Middleware Compose",
+      "provider": "Include Files"
+    },
+    "sections": {
+      "autocert": "Certificates & Trust",
+      "access-control": "Access Control",
+      "entrypoint": "Entrypoint",
+      "route-providers": "Route Providers",
+      "proxmox": "Proxmox",
+      "maxmind": "MaxMind",
+      "notifications": "Notifications",
+      "match-domains": "Domain Matching",
+      "default-values": "Default Values",
+      "middleware-list": "Middleware List",
+      "route-list": "Route List",
+      "new-route": "New Route"
+    },
+    "addFile": {
+      "fileType": "File Type",
+      "fileName": "File name",
+      "placeholder": "my-provider",
+      "discardCreateConfirm": "Discard your unsaved configuration changes and create a new file?",
+      "validation": {
+        "empty": "Cannot be empty",
+        "invalidChars": "Can only contain letters, numbers, hyphens, and underscores",
+        "alreadyExists": "File already exists"
+      }
+    },
+    "validation": {
+      "validTitle": "Valid",
+      "validDesc": "The configuration is valid.",
+      "errorTitle": "Error"
+    },
+    "accessControl": {
+      "behavior": "Behavior",
+      "allowLocal": "Allow local access",
+      "logConfig": "Log Config",
+      "notifyConfig": "Notify Config",
+      "noNotificationProviders": "No notification providers configured",
+      "allowList": "Allow List",
+      "denyList": "Deny List"
+    },
+    "defaultValues": {
+      "healthCheck": "Health Check"
+    },
+    "domainMatching": {
+      "matchDomains": "Match Domains",
+      "description": "List of domains to match"
+    },
+    "entrypoint": {
+      "supportProxyProtocolDeprecated": "Support proxy protocol (deprecated)",
+      "supportProxyProtocolDesc": "Legacy compatibility mode trusts optional Proxy Protocol headers from any peer. Configure Proxy Protocol Mode and Trusted Proxies instead.",
+      "proxyProtocolMode": "Proxy Protocol Mode",
+      "selectMode": "Select a mode",
+      "proxyProtocolDesc": "Required accepts only trusted proxies; mixed also permits direct clients; disabled does not parse Proxy Protocol.",
+      "trustedProxies": "Trusted Proxies",
+      "trustedProxiesPlaceholder": "IP address or CIDR range",
+      "trustedProxiesDesc": "At least one IP address or CIDR range is required when Proxy Protocol is enabled.",
+      "globalInboundMtls": "Global Inbound mTLS Profile",
+      "selectTrustProfile": "Select a trust profile",
+      "noMtlsProfiles": "No mTLS profiles defined",
+      "globalInboundMtlsDesc": "Require client certificates for all HTTPS traffic on this entrypoint using a named profile.",
+      "accessLog": "Access log",
+      "notFoundRules": "Not Found Rules",
+      "notFoundRulesDesc": "Block-syntax rules evaluated only when no host route or short link matches. If no rule handles the request, GoDoxy serves its normal 404 response.",
+      "middlewares": "Middlewares"
+    },
+    "routeProviders": {
+      "includeFiles": "Include Files",
+      "agents": "Agents",
+      "docker": "Docker"
+    },
+    "autocert": {
+      "renew": "Renew",
+      "renewLog": "Renew Log",
+      "waitingForLogs": "Waiting for logs..."
+    },
+    "routeFiles": {
+      "routeList": "Route List",
+      "editingRoute": "Editing Route:",
+      "newRoute": "New Route:",
+      "readonlyPreview": "Read-only Preview",
+      "aliasRequired": "Alias is required",
+      "expectingRoutesObjects": "Expecting routes objects"
+    }
+  },
+  "playground": {
+    "title": "Rules Playground",
+    "tabs": {
+      "rules": "Rules",
+      "request": "Mock Request",
+      "response": "Mock Response"
+    },
+    "editor": {
+      "rulesFormat": "Rules ({{format}})",
+      "yaml": "YAML",
+      "block": "Block"
+    },
+    "request": {
+      "title": "Mock Request",
+      "headers": "Headers",
+      "headerName": "Header name",
+      "headerValue": "Header value",
+      "queryParams": "Query Parameters",
+      "paramName": "Parameter name",
+      "paramValue": "Parameter value",
+      "cookies": "Cookies",
+      "cookieName": "Cookie name",
+      "cookieValue": "Cookie value"
+    },
+    "response": {
+      "title": "Mock Response",
+      "headers": "Headers",
+      "headerName": "Header name",
+      "headerValue": "Header value"
+    },
+    "presets": {
+      "placeholder": "Load an example...",
+      "clear": "Clear"
+    },
+    "run": {
+      "run": "Run",
+      "running": "Running...",
+      "enterRulesError": "Please enter rules to test"
+    },
+    "results": {
+      "title": "Results",
+      "empty": "Run the playground to see results",
+      "upstreamCalled": "Upstream Called",
+      "upstreamNotCalled": "Upstream Not Called",
+      "executionError": "Execution Error",
+      "parsedRules": "Parsed Rules",
+      "valid": "Valid",
+      "name": "Name",
+      "on": "On",
+      "do": "Do",
+      "noRulesParsed": "No rules parsed",
+      "validationErrors": "Validation Errors",
+      "matchedRules": "Matched Rules",
+      "ruleN": "Rule {{index}}",
+      "finalRequest": "Final Request",
+      "finalResponse": "Final Response",
+      "method": "Method",
+      "path": "Path",
+      "host": "Host",
+      "headers": "Headers",
+      "query": "Query",
+      "body": "Body",
+      "statusCode": "Status Code"
+    },
+    "quickRef": {
+      "title": "Quick Reference",
+      "itemsCount": "{{count}} items",
+      "searchPlaceholder": "Search matchers, commands, variables...",
+      "alias": "alias",
+      "action": "action"
+    }
+  },
+  "servers": {
+    "sidebar": {
+      "title": "Servers",
+      "controls": "Controls"
+    },
+    "addAgent": {
+      "button": "Add agent",
+      "title": "Add New Agent",
+      "docker": "Docker",
+      "system": "System",
+      "descriptionLine1": "The agent must be running on the system to connect.",
+      "descriptionDocker": "Copy the <0>compose.yml</0> below to add the agent to the system.",
+      "descriptionShell": "Copy the shell command below to add the agent to the system.",
+      "hostIp": "Host / IP",
+      "runtime": "Runtime",
+      "addToConfig": "Add to Config",
+      "addToConfigDesc1": "Add agent to <0>config.yml</0> under <1>providers.agents</1>.",
+      "addToConfigDesc2": "This will remove all comments from the config file",
+      "explicitOnly": "Explicit Only",
+      "explicitOnlyDesc": "Only containers with GoDoxy labels <0>proxy.*</0> will be proxied",
+      "nightly": "Nightly",
+      "nightlyDesc": "Nightly builds are less stable and may contain bugs",
+      "creatingCerts": "Creating certificates…",
+      "copyDockerCompose": "Copy docker compose",
+      "copyShellCommand": "Copy shell command",
+      "adding": "Adding…",
+      "addAgent": "Add Agent",
+      "copiedToClipboard": "Copied to clipboard",
+      "agentAdded": "Agent added"
+    },
+    "content": {
+      "tcpStream": "TCP Stream",
+      "udpStream": "UDP Stream",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "network": "Network",
+      "temperature": "Temperature",
+      "stable": "stable",
+      "critical": "critical",
+      "warning": "warning",
+      "rootfs": "rootfs",
+      "notEnoughData": "Not enough data for the period."
+    },
+    "charts": {
+      "cpuUsage": "CPU Usage",
+      "cpuUsageDesc": "Average CPU usage of the system",
+      "memoryUsage": "Memory Usage",
+      "memoryUsageDesc": "Memory usage of the system",
+      "diskReadSpeed": "Disk Read Speed",
+      "diskReadSpeedDesc": "Disk read speed by device",
+      "diskWriteSpeed": "Disk Write Speed",
+      "diskWriteSpeedDesc": "Disk write speed by device",
+      "diskIops": "Disk IOPS",
+      "diskIopsDesc": "Disk IOPS by device",
+      "diskUsage": "Disk Usage",
+      "diskUsageDesc": "Disk usage by partition",
+      "networkSpeed": "Network Speed",
+      "networkSpeedDesc": "Overall network speed of the system",
+      "networkTransfer": "Network Transfer",
+      "networkTransferDesc": "Overall network transfer of the system",
+      "temperature": "Temperature",
+      "temperatureDesc": "Sensor temperature by device",
+      "gpuUsage": "GPU Usage",
+      "gpuUsageDesc": "GPU busy percentage by engine"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Browser preferences and the GoDoxy Web UI route (<0>webui</0> in <1>Config</1>).",
+    "sections": {
+      "appearance": "Appearance",
+      "apps": "Apps dashboard",
+      "routesList": "Routes list",
+      "webuiRoute": "Web UI route"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Color theme applies across the apps grid, routes, config, and other Web UI pages.",
+      "colorTheme": "Color theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "language": "Language",
+      "languageSystem": "System default",
+      "themeAwareIcons": "Theme-aware icons",
+      "themeAwareIconsDesc": "Prefer monochrome light or dark icons based on the current theme.",
+      "lightIcons": "Light icons",
+      "onDarkMode": "on <0/> dark mode",
+      "darkIcons": "Dark icons",
+      "onLightMode": "on <0/> light mode"
+    },
+    "apps": {
+      "title": "Apps dashboard",
+      "description": "Homepage grid, sorting, and storage stats shown in the dock bar.",
+      "sortApps": "Sort apps",
+      "alphabetical": "Alphabetical",
+      "mostClicked": "Most clicked",
+      "customOrder": "Custom order",
+      "secondDrive": "Second drive for stats",
+      "secondDriveDesc": "Disk usage shown next to root in the system stats strip.",
+      "segmentByCategories": "Segment by categories",
+      "segmentByCategoriesDesc": "Group items into category sections in All and Favorites.",
+      "keyboardHints": "Keyboard hints",
+      "keyboardHintsDesc": "The shortcut strip on the apps page was dismissed. You can bring it back below.",
+      "showKeyboardHints": "Show keyboard hints"
+    },
+    "routesList": {
+      "title": "Routes list",
+      "description": "Filters for the sidebar on the Routes page. They apply immediately.",
+      "dockerOnly": "Docker routes only",
+      "dockerOnlyDesc": "Hide routes that are not backed by a Docker container.",
+      "proxmoxOnly": "Proxmox routes only",
+      "proxmoxOnlyDesc": "Show only routes associated with Proxmox.",
+      "hideUnknown": "Hide unknown status",
+      "hideUnknownDesc": "Omit routes with no uptime or health signal yet.",
+      "hideExcluded": "Hide excluded routes",
+      "hideExcludedDesc": "Hide routes marked as non-proxied or excluded.",
+      "hideUptimebar": "Hide uptime bar",
+      "hideUptimebarDesc": "Compact the route row by removing the uptime indicator."
+    },
+    "webuiRoute": {
+      "title": "Web UI route",
+      "description": "Hostnames, TLS profile, access log, middlewares, and extra rules for how the proxy serves this UI. Full YAML editing stays on the <0>Config</0> page.",
+      "loadingConfig": "Loading configuration…",
+      "savesWholeFile": "Saves the whole active configuration file ({{filename}}).",
+      "reloadFromDisk": "Reload from disk",
+      "saveConfig": "Save configuration",
+      "aliases": "Aliases",
+      "aliasesDesc": "Subdomain or hostnames for the Web UI",
+      "inboundMtlsProfile": "Inbound mTLS profile",
+      "inboundMtlsDesc": "Optional named profile for this Web UI route. Only applies when no global entrypoint inbound mTLS profile is set.",
+      "accessLog": "Access log",
+      "middlewares": "Middlewares",
+      "rules": "Rules",
+      "rulesDesc": "Appended after the loaded rule file when set. Use block syntax or YAML rules."
+    }
+  },
+  "iconSearch": {
+    "placeholder": "Search icons... or paste an image URL",
+    "loadErrorTitle": "Couldn't load icons",
+    "loadErrorDesc": "Something went wrong. Try again in a moment.",
+    "emptyTitle": "No icons found",
+    "emptyDesc": "Try a different search term or paste an image URL."
+  }
+}

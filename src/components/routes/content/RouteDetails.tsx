@@ -20,6 +20,7 @@ import {
 import { Kbd } from '@/components/ui/kbd'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useTranslation } from '@/i18n'
 import type { HealthJSON, IdlewatcherConfig } from '@/lib/api'
 import { blockRulesHighlightShiki } from '@/lib/codemirror/rules-block-shiki'
 import { formatDuration, formatGoDuration, formatRelTime } from '@/lib/format'
@@ -29,6 +30,7 @@ import LogsHeader, { getLogSourceBadgeText } from './LogsHeader'
 import RouteResponseTimeChart from './ResponseTimeChart'
 
 export default function RouteDetails() {
+  const { t } = useTranslation()
   const routeKey = useSelectedRoute()
   const routeDetails = store.useCompute('routeDetails', data => getOwnValue(data, routeKey), [
     routeKey,
@@ -42,18 +44,18 @@ export default function RouteDetails() {
     ? getLogSourceBadgeText(routeDetails?.container, routeDetails?.proxmox)
     : ''
   const logType = routeDetails?.container
-    ? 'Container'
+    ? t('routes.details.container')
     : routeDetails?.proxmox
       ? routeDetails.proxmox.vmid
-        ? 'Proxmox VM'
-        : 'Proxmox Node'
-      : 'Unknown'
+        ? t('routes.details.proxmoxVm')
+        : t('routes.details.proxmoxNode')
+      : t('common.unknown')
 
   if (!routeKey) {
     return (
       <InlineEmpty
-        title="No route selected"
-        description="Pick a route from the sidebar to view details, logs, and metrics."
+        title={t('routes.details.noRouteSelected')}
+        description={t('routes.details.noRouteSelectedDesc')}
       />
     )
   }
@@ -61,8 +63,8 @@ export default function RouteDetails() {
   if (!routeDetails) {
     return (
       <InlineEmpty
-        title="No route details available"
-        description="Live route metadata has not arrived yet. The panel will update automatically."
+        title={t('routes.details.noRouteDetails')}
+        description={t('routes.details.noRouteDetailsDesc')}
       />
     )
   }
@@ -83,7 +85,7 @@ export default function RouteDetails() {
         <Card size="sm" className="px-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <span>{logType} Logs</span>
+              <span>{t('routes.details.logsTitle', { type: logType })}</span>
               <Tooltip>
                 <TooltipTrigger>
                   <Info className="size-4" />
@@ -93,7 +95,7 @@ export default function RouteDetails() {
                     <Kbd>
                       <KeyboardReturn /> Enter
                     </Kbd>{' '}
-                    to maximize / minimize
+                    {t('routes.details.maximizeHint')}
                   </Label>
                 </TooltipContent>
               </Tooltip>
@@ -114,21 +116,25 @@ export default function RouteDetails() {
       <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-3 w-full">
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Basic Information</CardTitle>
+            <CardTitle>{t('routes.details.basicInfo')}</CardTitle>
           </CardHeader>
           <CardContent>
             <DataList>
               {routeDetails.provider && (
-                <DataListRow label="Provider" value={routeDetails.provider} />
+                <DataListRow label={t('routes.details.provider')} value={routeDetails.provider} />
               )}
-              <DataListRow label="Alias" value={routeDetails.alias} />
-              <DataListRow label="Agent" value={routeDetails.agent} />
-              <DataListRow label="Host" value={routeDetails.host} />
-              <DataListRow label="Scheme" value={routeDetails.scheme} />
-              <DataListRow label="Origin URL" value={routeDetails.purl} className="break-all" />
+              <DataListRow label={t('routes.details.alias')} value={routeDetails.alias} />
+              <DataListRow label={t('routes.details.agent')} value={routeDetails.agent} />
+              <DataListRow label={t('routes.details.host')} value={routeDetails.host} />
+              <DataListRow label={t('routes.details.scheme')} value={routeDetails.scheme} />
+              <DataListRow
+                label={t('routes.details.originUrl')}
+                value={routeDetails.purl}
+                className="break-all"
+              />
               {routeDetails.lurl && (
                 <DataListRow
-                  label="Listening URL"
+                  label={t('routes.details.listeningUrl')}
                   value={routeDetails.lurl}
                   className="break-all"
                 />
@@ -138,7 +144,7 @@ export default function RouteDetails() {
         </Card>
         <Card size="sm" className="lg:col-span-2 px-2">
           <CardHeader>
-            <CardTitle>Response Time</CardTitle>
+            <CardTitle>{t('routes.details.responseTime')}</CardTitle>
           </CardHeader>
           <CardContent className="-ml-6">
             <RouteResponseTimeChart />
@@ -161,31 +167,43 @@ export default function RouteDetails() {
       <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3 w-full">
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Status</CardTitle>
+            <CardTitle>{t('routes.details.status')}</CardTitle>
           </CardHeader>
           <CardContent>
             <DataList>
-              <DataListRow label="Route Excluded" value={routeDetails.excluded ? 'Yes' : 'No'} />
+              <DataListRow
+                label={t('routes.details.routeExcluded')}
+                value={routeDetails.excluded ? t('common.yes') : t('common.no')}
+              />
               {routeDetails.excluded_reason && (
-                <DataListRow label="Excluded reason" value={routeDetails.excluded_reason} />
+                <DataListRow
+                  label={t('routes.details.excludedReason')}
+                  value={routeDetails.excluded_reason}
+                />
               )}
               {routeDetails.health && (
                 <>
-                  <DataListRow label="Status" value={routeDetails.health.status} />
                   <DataListRow
-                    label="Latency"
+                    label={t('routes.details.status')}
+                    value={routeDetails.health.status}
+                  />
+                  <DataListRow
+                    label={t('routes.details.latency')}
                     value={formatDuration(routeDetails.health.latency, { unit: 'ms' })}
                   />
                   <DataListRow
-                    label="Uptime"
+                    label={t('routes.details.uptime')}
                     value={formatDuration(routeDetails.health.uptime, { unit: 's' })}
                   />
                   <DataListRow
-                    label="Last Seen"
+                    label={t('routes.details.lastSeen')}
                     value={formatRelTime(routeDetails.health.lastSeen)}
                   />
                   {routeDetails.health?.detail && (
-                    <DataListRow label="Details" value={routeDetails.health.detail} />
+                    <DataListRow
+                      label={t('routes.details.details')}
+                      value={routeDetails.health.detail}
+                    />
                   )}
                 </>
               )}
@@ -194,24 +212,26 @@ export default function RouteDetails() {
         </Card>
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Configuration</CardTitle>
+            <CardTitle>{t('routes.details.configuration')}</CardTitle>
           </CardHeader>
           <CardContent>
             <DataList>
               <DataListRow
-                label="Response Header Timeout"
+                label={t('routes.details.responseHeaderTimeout')}
                 value={formatGoDuration(routeDetails.response_header_timeout) || '60s'}
               />
               {!isStream && (
                 <DataListRow
-                  label="Compression"
-                  value={routeDetails.disable_compression ? 'Disabled' : 'Enabled'}
+                  label={t('routes.details.compression')}
+                  value={
+                    routeDetails.disable_compression ? t('common.disabled') : t('common.enabled')
+                  }
                 />
               )}
               {routeDetails.scheme === 'https' && (
                 <DataListRow
-                  label="TLS Verify"
-                  value={routeDetails.no_tls_verify ? 'Disabled' : 'Enabled'}
+                  label={t('routes.details.tlsVerify')}
+                  value={routeDetails.no_tls_verify ? t('common.disabled') : t('common.enabled')}
                 />
               )}
             </DataList>
@@ -306,41 +326,56 @@ export default function RouteDetails() {
         <div>
           <Card size="sm" className="px-2 rounded-b-none">
             <CardHeader>
-              <CardTitle>Container Information</CardTitle>
+              <CardTitle>{t('routes.details.containerInfo')}</CardTitle>
             </CardHeader>
             <CardContent>
               <DataList>
-                <DataListRow label="Name" value={routeDetails.container.container_name} />
-                <DataListRow label="Docker Host" value={routeDetails.container.docker_cfg.url} />
-                <DataListRow label="Image" value={routeDetails.container.image.name} />
                 <DataListRow
-                  label="Container ID"
+                  label={t('routes.details.name')}
+                  value={routeDetails.container.container_name}
+                />
+                <DataListRow
+                  label={t('routes.details.dockerHost')}
+                  value={routeDetails.container.docker_cfg.url}
+                />
+                <DataListRow
+                  label={t('routes.details.image')}
+                  value={routeDetails.container.image.name}
+                />
+                <DataListRow
+                  label={t('routes.details.containerId')}
                   value={routeDetails.container.container_id.slice(0, 12)}
                 />
-                <DataListRow label="Network" value={routeDetails.container.network} />
                 <DataListRow
-                  label="Public Hostname"
+                  label={t('routes.details.network')}
+                  value={routeDetails.container.network}
+                />
+                <DataListRow
+                  label={t('routes.details.publicHostname')}
                   value={routeDetails.container.public_hostname}
                 />
                 <DataListRow
-                  label="Private Hostname"
+                  label={t('routes.details.privateHostname')}
                   value={routeDetails.container.private_hostname}
                 />
-                <DataListRow label="Container Exclusion" value={routeDetails.container.exclude} />
+                <DataListRow
+                  label={t('routes.details.containerExclusion')}
+                  value={routeDetails.container.exclude}
+                />
               </DataList>
             </CardContent>
           </Card>
 
           <Card size="sm" className="px-2 rounded-t-none rounded-b-none">
             <CardHeader>
-              <CardTitle>Public Ports</CardTitle>
+              <CardTitle>{t('routes.details.publicPorts')}</CardTitle>
             </CardHeader>
             <CardContent>
               <DataList
                 fallback={
                   <InlineEmpty
-                    title="No public ports"
-                    description="This container has no exposed public ports."
+                    title={t('routes.details.noPublicPorts')}
+                    description={t('routes.details.noPublicPortsDesc')}
                   />
                 }
               >
@@ -358,7 +393,7 @@ export default function RouteDetails() {
 
           <Card size="sm" className="px-2 rounded-t-none rounded-b-none">
             <CardHeader>
-              <CardTitle>Labels</CardTitle>
+              <CardTitle>{t('routes.details.labels')}</CardTitle>
             </CardHeader>
             <CardContent>
               {routeDetails.container.labels &&
@@ -370,8 +405,8 @@ export default function RouteDetails() {
                 </DataList>
               ) : (
                 <InlineEmpty
-                  title="No labels"
-                  description="This container does not expose labels."
+                  title={t('routes.details.noLabels')}
+                  description={t('routes.details.noLabelsDesc')}
                 />
               )}
             </CardContent>
@@ -381,14 +416,14 @@ export default function RouteDetails() {
             className={cn('px-2 rounded-t-none', routeDetails.container.errors && 'rounded-b-none')}
           >
             <CardHeader>
-              <CardTitle>Mounts</CardTitle>
+              <CardTitle>{t('routes.details.mounts')}</CardTitle>
             </CardHeader>
             <CardContent>
               <DataList
                 fallback={
                   <InlineEmpty
-                    title="No mounts"
-                    description="No filesystem mount bindings are reported for this container."
+                    title={t('routes.details.noMounts')}
+                    description={t('routes.details.noMountsDesc')}
                   />
                 }
               >
@@ -409,7 +444,7 @@ export default function RouteDetails() {
           {routeDetails.container.errors && (
             <Card size="sm" className="px-2 rounded-t-none">
               <CardHeader>
-                <CardTitle>Errors</CardTitle>
+                <CardTitle>{t('routes.details.errors')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-sm text-error">{routeDetails.container.errors}</div>
@@ -421,23 +456,31 @@ export default function RouteDetails() {
       {routeDetails.proxmox && (
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Proxmox</CardTitle>
+            <CardTitle>{t('routes.details.proxmox')}</CardTitle>
           </CardHeader>
           <CardContent>
             <DataList>
-              <DataListRow label="Node" value={routeDetails.proxmox.node} />
-              <DataListRow label="VM ID" value={routeDetails.proxmox.vmid} />
-              <DataListRow label="VM Name" value={routeDetails.proxmox.vmname} />
+              <DataListRow label={t('routes.details.node')} value={routeDetails.proxmox.node} />
+              <DataListRow label={t('routes.details.vmId')} value={routeDetails.proxmox.vmid} />
+              <DataListRow label={t('routes.details.vmName')} value={routeDetails.proxmox.vmname} />
               <>
                 {routeDetails.proxmox.services &&
                   routeDetails.proxmox.services.map((service, index) => (
-                    <DataListRow key={service} label={`Service ${index + 1}`} value={service} />
+                    <DataListRow
+                      key={service}
+                      label={t('routes.details.serviceN', { index: index + 1 })}
+                      value={service}
+                    />
                   ))}
               </>
               <>
                 {routeDetails.proxmox.files &&
                   routeDetails.proxmox.files.map((file, index) => (
-                    <DataListRow key={file} label={`File ${index + 1}`} value={file} />
+                    <DataListRow
+                      key={file}
+                      label={t('routes.details.fileN', { index: index + 1 })}
+                      value={file}
+                    />
                   ))}
               </>
             </DataList>
@@ -449,25 +492,28 @@ export default function RouteDetails() {
         <div className="space-y-2">
           <Card size="sm" className="px-2">
             <CardHeader>
-              <CardTitle>Load Balancer Config</CardTitle>
+              <CardTitle>{t('routes.details.loadBalancerConfig')}</CardTitle>
             </CardHeader>
             <CardContent>
               <DataList>
-                <DataListRow label="Link" value={routeDetails.health.extra.config.link} />
                 <DataListRow
-                  label="Mode"
+                  label={t('routes.details.link')}
+                  value={routeDetails.health.extra.config.link}
+                />
+                <DataListRow
+                  label={t('routes.details.mode')}
                   value={routeDetails.health.extra.config.mode || 'roundrobin'}
                 />
                 <DataListRow
-                  label="Sticky"
-                  value={routeDetails.health.extra.config.sticky ? 'Yes' : 'No'}
+                  label={t('routes.details.sticky')}
+                  value={routeDetails.health.extra.config.sticky ? t('common.yes') : t('common.no')}
                 />
                 <DataListRow
-                  label="Sticky max age"
+                  label={t('routes.details.stickyMaxAge')}
                   value={
                     routeDetails.health.extra.config.sticky_max_age
                       ? formatGoDuration(routeDetails.health.extra.config.sticky_max_age)
-                      : 'Default'
+                      : t('common.default')
                   }
                 />
                 {/* <DataListRow
@@ -477,7 +523,7 @@ export default function RouteDetails() {
                 {routeDetails.health.extra.config.options &&
                   Object.keys(routeDetails.health.extra.config.options).length > 0 && (
                     <DataListRow
-                      label="Options"
+                      label={t('routes.details.options')}
                       value={
                         <CodeBlock
                           lang="yaml"
@@ -494,10 +540,8 @@ export default function RouteDetails() {
             Object.keys(routeDetails.health.extra.pool).length > 0 && (
               <Card size="sm" className="px-2">
                 <CardHeader>
-                  <CardTitle>Pool servers</CardTitle>
-                  <CardDescription>
-                    Health status of each backend in the load balancer pool
-                  </CardDescription>
+                  <CardTitle>{t('routes.details.poolServers')}</CardTitle>
+                  <CardDescription>{t('routes.details.poolServersDesc')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
@@ -510,23 +554,25 @@ export default function RouteDetails() {
                         >
                           <div className="font-medium text-sm mb-2">{`${addr} (${info.name})`}</div>
                           <DataList>
-                            {info.status && <DataListRow label="Status" value={info.status} />}
+                            {info.status && (
+                              <DataListRow label={t('routes.details.status')} value={info.status} />
+                            )}
                             <DataListRow
-                              label="Latency"
+                              label={t('routes.details.latency')}
                               value={formatDuration(info.latency, {
                                 unit: 'ms',
                               })}
                             />
                             <DataListRow
-                              label="Uptime"
+                              label={t('routes.details.uptime')}
                               value={formatDuration(info.uptime, {
                                 unit: 's',
                               })}
                             />
                             {info.detail !== '' && (
-                              <DataListRow label="Detail" value={info.detail} />
+                              <DataListRow label={t('routes.details.detail')} value={info.detail} />
                             )}
-                            <DataListRow label="URL" value={info.url} />
+                            <DataListRow label={t('routes.details.url')} value={info.url} />
                           </DataList>
                         </div>
                       )
@@ -541,7 +587,7 @@ export default function RouteDetails() {
       {routeDetails.middlewares && Object.keys(routeDetails.middlewares).length > 0 && (
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Middlewares</CardTitle>
+            <CardTitle>{t('routes.details.middlewares')}</CardTitle>
           </CardHeader>
           <CardContent>
             <CodeMirror value={stringifyYAML(routeDetails.middlewares)} extensions={[yaml()]} />
@@ -552,12 +598,12 @@ export default function RouteDetails() {
       {(routeDetails.access_log || routeDetails.idlewatcher) && (
         <Card size="sm" className="px-2">
           <CardHeader>
-            <CardTitle>Additional Configuration</CardTitle>
+            <CardTitle>{t('routes.details.additionalConfig')}</CardTitle>
           </CardHeader>
           <CardContent>
             {routeDetails.access_log && (
               <div>
-                <Title>Access Log</Title>
+                <Title>{t('routes.details.accessLog')}</Title>
                 <CodeMirror
                   className="mt-1"
                   value={stringifyYAML(routeDetails.access_log)}
@@ -568,7 +614,7 @@ export default function RouteDetails() {
 
             {routeDetails.idlewatcher && (
               <div>
-                <Title>Idle Watcher</Title>
+                <Title>{t('routes.details.idleWatcher')}</Title>
                 <CodeMirror
                   className="mt-1"
                   value={stringifyYAML(formatIdlewatcher(routeDetails.idlewatcher))}

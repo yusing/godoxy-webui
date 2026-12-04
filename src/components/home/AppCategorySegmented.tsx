@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { translateCategoryName, useTranslation } from '@/i18n'
 import type { HomepageItem } from '@/lib/api'
 import AppItem from './AppItem'
 import { type ItemState, store } from './store'
@@ -57,6 +58,7 @@ type Props = {
 }
 
 export default function AppCategorySegmented({ categoryIndex, items, itemState }: Props) {
+  const { t } = useTranslation()
   const groupedItems = useMemo(() => {
     const baseGroups = collectGroups(items, itemState)
     if (!baseGroups.length) return []
@@ -109,7 +111,7 @@ export default function AppCategorySegmented({ categoryIndex, items, itemState }
               {group.groups.map(smallGroup => (
                 <div key={smallGroup.name} className="space-y-2 rounded-lg bg-card/80 p-3">
                   <div className="text-xs font-semibold text-muted-foreground tracking-wide">
-                    {smallGroup.name}
+                    {translateCategoryName(smallGroup.name, t)}
                   </div>
                   <div className="flex flex-col gap-2">
                     {smallGroup.apps.map(app => {
@@ -132,7 +134,7 @@ export default function AppCategorySegmented({ categoryIndex, items, itemState }
         return (
           <div key={group.name} className="space-y-2 rounded-lg bg-card/80 p-3">
             <div className="text-xs font-semibold text-muted-foreground tracking-wide">
-              {group.name}
+              {translateCategoryName(group.name, t)}
             </div>
             <div className="flex flex-col gap-2">
               {group.apps.map(app => {

@@ -1,5 +1,6 @@
 import { Activity, Box, FileQuestionMark, Moon, RouteIcon, Shield } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { t as translateGlobal, useTranslation } from '@/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { Event as ApiEvent, EventsLevel, HealthJSON, Route } from '@/lib/api'
 import { formatRelTime } from '@/lib/format'
@@ -84,6 +85,7 @@ type HomeEvent = EventCommon &
   )
 
 function EventsList({ mobileDrawer = false }: { mobileDrawer?: boolean }) {
+  const { t } = useTranslation()
   const events = store.events.use() ?? []
   const [isExpanded, setIsExpanded] = useState(false)
   const touchStartYRef = useRef<number | null>(null)
@@ -137,9 +139,9 @@ function EventsList({ mobileDrawer = false }: { mobileDrawer?: boolean }) {
         {mobileDrawer ? (
           <div className="mx-auto h-1 w-10 my-1 rounded-full bg-muted-foreground/35" />
         ) : null}
-        <CardTitle className="text-base">Live Activity</CardTitle>
+        <CardTitle className="text-base">{t('home.events.title')}</CardTitle>
         <CardDescription className="hidden sm:block">
-          Recent events and health signals
+          {t('home.events.description')}
         </CardDescription>
       </CardHeader>
       <CardContent
@@ -281,45 +283,62 @@ function RelTimeBadge({
 function idleEventSummary(action: string, status?: string, message?: string) {
   switch (action) {
     case 'starting':
-      return 'is starting'
+      return translateGlobal('home.events.idle.waking')
     case 'ready':
-      return 'is ready'
+      return translateGlobal('home.events.idle.ready')
     case 'napping':
     case 'sleep':
-      return status === 'paused' ? 'was paused' : 'went to sleep'
+      return status === 'paused'
+        ? translateGlobal('home.events.idle.paused')
+        : translateGlobal('home.events.idle.sleep')
     case 'awaken':
-      return 'woke up'
+      return translateGlobal('home.events.idle.awaken')
     case 'waking_dep':
-      return message?.replace(/^Waking dependency:\s*/i, 'is waking ') || 'is waking a dependency'
+      if (message) {
+        const dep = message.replace(/^Waking dependency:\s*/i, '')
+        if (dep !== message) return translateGlobal('home.events.idle.wakingDep', { dep })
+        return message
+      }
+      return translateGlobal('home.events.idle.wakingDepGeneric')
     case 'dep_ready':
-      return (
-        message?.replace(/^Dependency woke:\s*/i, 'dependency ready: ') || 'dependency is ready'
-      )
+      if (message) {
+        const dep = message.replace(/^Dependency woke:\s*/i, '')
+        if (dep !== message) return translateGlobal('home.events.idle.depReady', { dep })
+        return message
+      }
+      return translateGlobal('home.events.idle.depReadyGeneric')
     case 'container_woke':
-      return 'started'
+      return translateGlobal('home.events.idle.containerWoke')
     case 'waiting_ready':
-      return 'is waiting to become ready'
+      return translateGlobal('home.events.idle.waitingReady')
     case 'error':
     case 'sleep_error':
-      return 'failed'
+      return translateGlobal('home.events.idle.failed')
     default:
       return message || action.replaceAll('_', ' ')
   }
 }
 
 function EventData({ event }: { event: HomeEvent }) {
+  const { t } = useTranslation()
   switch (event.category) {
     case 'pool.proxmox_nodes': {
       if (event.action === 'removed') {
         return (
           <span>
-            <strong>{event.data.display || event.data.name}</strong> removed
+            <strong>{event.data.display || event.data.name}</strong> {t('home.events.removed')}
           </span>
         )
       }
+      const actionLabel =
+        event.action === 'added'
+          ? t('home.events.actions.added')
+          : event.action === 'reloaded'
+            ? t('home.events.actions.reloaded')
+            : event.action
       return (
         <span>
-          {event.data.name} <strong>({event.data.id})</strong> {event.action}
+          {event.data.name} <strong>({event.data.id})</strong> {actionLabel}
         </span>
       )
     }
@@ -327,18 +346,26 @@ function EventData({ event }: { event: HomeEvent }) {
     case 'pool.stream_routes':
     case 'pool.excluded_routes': {
       const names = {
-        'pool.http_routes': 'HTTP route',
-        'pool.stream_routes': 'Stream route',
-        'pool.excluded_routes': 'Excluded route',
+        'pool.http_routes': t('home.events.routeTypes.http'),
+        'pool.stream_routes': t('home.events.routeTypes.stream'),
+        'pool.excluded_routes': t('home.events.routeTypes.excluded'),
       } as const
       const type = names[event.category]
+      const actionLabel =
+        event.action === 'added'
+          ? t('home.events.actions.added')
+          : event.action === 'removed'
+            ? t('home.events.actions.removed')
+            : event.action === 'reloaded'
+              ? t('home.events.actions.reloaded')
+              : event.action
       return (
         <span>
           {type}{' '}
           <strong>
             {event.action === 'removed' ? event.data.display || event.data.name : event.data.alias}
           </strong>{' '}
-          {event.action}
+          {actionLabel}
         </span>
       )
     }
@@ -349,7 +376,7 @@ function EventData({ event }: { event: HomeEvent }) {
             <strong>{event.data.actor}</strong> {event.action}
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">
-            Provider: {event.data.provider}
+            {t('home.events.provider', { provider: event.data.provider })}
           </div>
         </div>
       )
@@ -358,7 +385,7 @@ function EventData({ event }: { event: HomeEvent }) {
       return (
         <div className="space-y-0.5">
           <span>
-            IP Blocked <strong>{event.data.ip}</strong>
+            {t('home.events.ipBlocked')} <strong>{event.data.ip}</strong>
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">{event.data.reason}</div>
         </div>
@@ -368,10 +395,11 @@ function EventData({ event }: { event: HomeEvent }) {
       return (
         <div className="space-y-0.5">
           <span>
-            {event.data.source} blocked <strong>{event.data.remote_ip}</strong>
+            {t('home.events.blockedBy', { source: event.data.source })}{' '}
+            <strong>{event.data.remote_ip}</strong>
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">
-            to {event.data.request_url}
+            {t('home.events.toUrl', { url: event.data.request_url })}
           </div>
           <div className="text-xs text-muted-foreground wrap-break-word">{event.data.reason}</div>
         </div>
@@ -383,7 +411,7 @@ function EventData({ event }: { event: HomeEvent }) {
           return (
             <div className="space-y-0.5">
               <span>
-                <strong>{event.data.name}</strong> went down
+                <strong>{event.data.name}</strong> {t('home.events.wentDown')}
               </span>
               {event.data.detail ? (
                 <div className="text-xs text-muted-foreground wrap-break-word">
@@ -395,7 +423,8 @@ function EventData({ event }: { event: HomeEvent }) {
         case 'service_up':
           return (
             <span>
-              <strong>{event.data.name}</strong> is up ({event.data.latency}ms)
+              <strong>{event.data.name}</strong>{' '}
+              {t('home.events.isUp', { latency: event.data.latency })}
             </span>
           )
       }

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import YAMLEditor from '@/components/YAMLEditor'
 import { useWebSocketApi } from '@/hooks/websocket'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { Routes } from '@/types/godoxy'
 import type { RouteEditFormProps } from './RouteEditForm'
@@ -21,6 +22,7 @@ export default function RouteEditFormDialogContent({
   ...props
 }: Omit<RouteEditFormProps, 'dialog'>) {
   'use memo'
+  const { t } = useTranslation()
 
   const sendRouteRef = useRef<((yaml: Routes.Route) => void) | null>(null)
   const routeAtom = createAtom<Routes.Route>(
@@ -56,7 +58,7 @@ export default function RouteEditFormDialogContent({
       />
       <Separator orientation="vertical" className="hidden lg:block" />
       <div className="hidden lg:flex lg:flex-col lg:h-[calc(100vh-4rem)] lg:gap-2">
-        <Label className="pl-2 text-sm">Read-only Preview</Label>
+        <Label className="pl-2 text-sm">{t('config.routeFiles.readonlyPreview')}</Label>
         <Render state={routeAtom}>
           {value => (
             <YAMLEditor
@@ -74,16 +76,17 @@ export default function RouteEditFormDialogContent({
 }
 
 function RouteErrorAlert({ errAtom }: { errAtom: Atom<GoDoxyError | undefined> }) {
+  const { t } = useTranslation()
   const err = errAtom.use()
   if (!err)
     return (
       <Alert variant="success">
         <CircleCheck />
-        <AlertTitle>Valid</AlertTitle>
-        <AlertDescription>The configuration is valid.</AlertDescription>
+        <AlertTitle>{t('config.validation.validTitle')}</AlertTitle>
+        <AlertDescription>{t('config.validation.validDesc')}</AlertDescription>
       </Alert>
     )
-  return <GoDoxyErrorAlert title="Error" err={err} />
+  return <GoDoxyErrorAlert title={t('config.validation.errorTitle')} err={err} />
 }
 
 function RouteValidationProvider({

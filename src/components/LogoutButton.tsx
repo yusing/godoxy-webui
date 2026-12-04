@@ -1,9 +1,11 @@
 import { LogOut } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useTranslation } from '@/i18n'
 import { getCSRFToken } from '@/lib/csrf'
 import { toastError } from '@/lib/toast'
 
 export default function LogoutButton({ className }: { className?: string }) {
+  const { t } = useTranslation()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const csrfInput = useRef<HTMLInputElement>(null)
 
@@ -28,7 +30,7 @@ export default function LogoutButton({ className }: { className?: string }) {
           const token = getCSRFToken()
           const canSubmit = response.ok || response.status === 401
           if (!canSubmit || !token || !csrfInput.current) {
-            throw new Error('Unable to prepare logout. Reload and try again.')
+            throw new Error(t('nav.logoutError'))
           }
 
           csrfInput.current.value = token
@@ -45,8 +47,8 @@ export default function LogoutButton({ className }: { className?: string }) {
         type="submit"
         className={className}
         disabled={isLoggingOut}
-        title="Logout"
-        aria-label="Logout"
+        title={t('nav.logout')}
+        aria-label={t('nav.logout')}
       >
         <LogOut className="size-4" />
       </button>

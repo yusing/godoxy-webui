@@ -7,6 +7,7 @@ import ResultsDisplay from '@/components/playground/ResultsDisplay'
 import RulesEditor from '@/components/playground/RulesEditor'
 import RunButton from '@/components/playground/RunButton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/playground')({
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/playground')({
 })
 
 function PlaygroundPage() {
+  const { t } = useTranslation()
   return (
     <div
       className={cn(
@@ -30,7 +32,7 @@ function PlaygroundPage() {
         )}
       >
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">Rules Playground</h1>
+          <h1 className="text-2xl font-bold">{t('playground.title')}</h1>
           <div className="flex items-center gap-2">
             <PresetExamples />
             <RunButton />
@@ -39,9 +41,9 @@ function PlaygroundPage() {
 
         <Tabs defaultValue="rules" className="flex min-h-0 flex-1 flex-col gap-2">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="rules">Rules</TabsTrigger>
-            <TabsTrigger value="request">Mock Request</TabsTrigger>
-            <TabsTrigger value="response">Mock Response</TabsTrigger>
+            <TabsTrigger value="rules">{t('playground.tabs.rules')}</TabsTrigger>
+            <TabsTrigger value="request">{t('playground.tabs.request')}</TabsTrigger>
+            <TabsTrigger value="response">{t('playground.tabs.response')}</TabsTrigger>
           </TabsList>
           <TabsContent
             value="rules"

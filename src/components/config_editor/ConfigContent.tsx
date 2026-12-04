@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { SidebarTrigger } from '../ui/sidebar'
 import { ConfigHeaderProvider } from './ConfigHeaderActions'
@@ -7,6 +8,7 @@ import { sectionsByFileType } from './sections'
 import { configStore } from './store'
 
 export default function ConfigContent({ className }: { className?: string }) {
+  const { t } = useTranslation()
   const activeFile = configStore.activeFile.use()
   const activeSection = configStore.activeSection.use()
 
@@ -21,7 +23,7 @@ export default function ConfigContent({ className }: { className?: string }) {
     s => 'preload' in s && s.preload
   )
 
-  const label = section.label
+  const label = t(`config.sections.${section.id}` as never, { defaultValue: section.label })
 
   const Content = section.Content
   const shouldPreload = 'preload' in section && section.preload

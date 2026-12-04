@@ -7,10 +7,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTranslation } from '@/i18n'
 import { examples } from './examples'
 import { store } from './store'
 
 export default function PresetExamples() {
+  const { t } = useTranslation()
   const [selectedExample, setSelectedExample] = useState<string>('')
 
   const loadExample = (exampleName: string) => {
@@ -32,7 +34,7 @@ export default function PresetExamples() {
     <div className="flex items-center gap-2">
       <Select value={selectedExample} onValueChange={value => value && loadExample(value)}>
         <SelectTrigger className="w-[250px]">
-          <SelectValue placeholder="Load an example..." />
+          <SelectValue placeholder={t('playground.presets.placeholder')} />
         </SelectTrigger>
         <SelectContent>
           {examples.map(example => (
@@ -66,7 +68,7 @@ export default function PresetExamples() {
             })
           }}
         >
-          Clear
+          {t('playground.presets.clear')}
         </Button>
       )}
     </div>

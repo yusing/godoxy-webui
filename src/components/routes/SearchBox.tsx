@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group'
 
@@ -26,6 +27,7 @@ export default function RoutesSidebarSearchBox({
   itemListRootClass = 'sidebar-item-list',
   className,
 }: RoutesSearchBoxProps) {
+  const { t } = useTranslation()
   const ref = useRef<HTMLInputElement>(null)
 
   const applyFilter = useCallback(
@@ -90,7 +92,7 @@ export default function RoutesSidebarSearchBox({
         </InputGroupAddon>
         <InputGroupInput
           className="w-full"
-          placeholder="Search routes"
+          placeholder={t('routes.sidebar.searchPlaceholder')}
           ref={ref}
           onChange={e => {
             if (!ref.current) return

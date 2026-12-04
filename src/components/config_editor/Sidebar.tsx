@@ -2,6 +2,7 @@ import { ChevronRight, File } from 'lucide-react'
 import { Command } from 'cmdk'
 import { useEffect, useMemo } from 'react'
 import type { FileType } from '@/lib/api'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../ui/command'
 import {
@@ -23,6 +24,7 @@ import { configStore, selectConfigFile, useDiffs } from './store'
 import { fileTypeLabels } from './types'
 
 export default function ConfigSidebar() {
+  const { t } = useTranslation()
   const sidebar = useSidebar()
   return (
     <Sidebar collapsible="icon">
@@ -31,25 +33,25 @@ export default function ConfigSidebar() {
         {sidebar.state === 'expanded' && (
           <SidebarGroup className="flex-1 min-h-0">
             <div className="flex items-center gap-2 justify-between">
-              <SidebarGroupLabel>Config Files</SidebarGroupLabel>
+              <SidebarGroupLabel>{t('config.sidebar.configFiles')}</SidebarGroupLabel>
               <div className="flex items-center gap-2">
                 <AddFilePopoverButton
-                  aria-label="Add File"
-                  title="Add File"
+                  aria-label={t('config.sidebar.addFile')}
+                  title={t('config.sidebar.addFile')}
                   className="size-6"
                   variant="ghost"
                   size="icon"
                 />
                 <ConfigReloadButton
-                  aria-label="Reload File"
-                  title="Reload File"
+                  aria-label={t('config.sidebar.reloadFile')}
+                  title={t('config.sidebar.reloadFile')}
                   className="size-6"
                   variant="ghost"
                   size="icon"
                 />
                 <ConfigSaveButton
-                  aria-label="Save File"
-                  title="Save File"
+                  aria-label={t('config.sidebar.saveFile')}
+                  title={t('config.sidebar.saveFile')}
                   className="size-6 text-primary"
                   variant="ghost"
                   size="icon"
@@ -60,7 +62,7 @@ export default function ConfigSidebar() {
               <Command className="px-1.5">
                 <CommandInput inputGroupClassName="rounded-sm rounded-b-sm! border-0 border-b-foreground/30 border-b" />
                 <CommandList className="max-h-none -mx-2.5">
-                  <CommandEmpty>No files found.</CommandEmpty>
+                  <CommandEmpty>{t('config.sidebar.noFilesFound')}</CommandEmpty>
                   <FileList />
                 </CommandList>
               </Command>
@@ -73,13 +75,19 @@ export default function ConfigSidebar() {
 }
 
 function FileList() {
+  const { t } = useTranslation()
   const files = configStore.files.useCompute(files => Object.entries(files))
   const activeFile = configStore.activeFile.use()
 
   return (
     <>
       {files.map(([type, list]) => (
-        <CommandGroup key={type} heading={fileTypeLabels[type as FileType].label}>
+        <CommandGroup
+          key={type}
+          heading={t(`config.fileTypes.${type as FileType}`, {
+            defaultValue: fileTypeLabels[type as FileType].label,
+          })}
+        >
           {list.map(file => {
             const selected = activeFile?.filename === file.filename && activeFile?.type === type
             return (
@@ -88,7 +96,7 @@ function FileList() {
                 value={`${type}:${file.filename}`}
                 onSelect={() =>
                   selectConfigFile(file, () =>
-                    window.confirm('Discard your unsaved configuration changes and switch files?')
+                    window.confirm(t('config.sidebar.discardSwitchConfirm'))
                   )
                 }
                 className={cn('data-selected:bg-inherit', selected && 'text-info-foreground')}
@@ -106,6 +114,7 @@ function FileList() {
 }
 
 function Sections() {
+  const { t } = useTranslation()
   const activeFile = configStore.activeFile.use()
   const activeSection = configStore.activeSection.use()
 
@@ -120,7 +129,9 @@ function Sections() {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel>
+        {t(`config.sectionGroups.${activeFile.type}`, { defaultValue: label })}
+      </SidebarGroupLabel>
       <SidebarGroupContent className="flex-1">
         <SidebarMenu>
           {sections.map(section => {
@@ -138,7 +149,11 @@ function Sections() {
                 >
                   <div className="flex items-center gap-2">
                     <Icon className="w-4 h-4 mt-0.5 shrink-0" />
-                    <span>{section.label}</span>
+                    <span>
+                      {t(`config.sections.${section.id}` as never, {
+                        defaultValue: section.label,
+                      })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-4">
                     <UnsavedChangesIndicator

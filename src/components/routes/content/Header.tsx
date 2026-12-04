@@ -1,11 +1,13 @@
 import { getOwnValue } from '@/lib/utils'
 import { store, useSelectedRoute } from '@/components/routes/store'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from '@/i18n'
 import { formatPercent } from '@/lib/format'
 import ContainerControls from './ContainerControls'
 import { ContainerStatsBar } from './StatsBar'
 
 export default function RoutePageHeader() {
+  const { t } = useTranslation()
   const selected = useSelectedRoute()
   const displayName = store.useCompute(
     'routeDetails',
@@ -31,7 +33,7 @@ export default function RoutePageHeader() {
         {percentage && (
           <div className="flex items-center gap-2 flex-wrap rounded-md border border-border/40 bg-muted/40 px-3 py-1.5">
             <Label className="text-sm font-mono text-muted-foreground">
-              {percentage} uptime (1h)
+              {t('routes.header.uptimePeriod', { percentage })}
             </Label>
           </div>
         )}

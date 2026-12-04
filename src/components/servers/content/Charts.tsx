@@ -8,6 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { useTranslation } from '@/i18n'
 import type { MetricsPeriod, SystemInfoAggregateMode } from '@/lib/api'
 import { store } from '../store'
 
@@ -81,6 +82,7 @@ export default function MetricChart({
   yAxisFormatter: (value: number) => string
   hideWhenEmpty?: boolean
 }) {
+  const { t } = useTranslation()
   const agg = store.use(`systemInfoGraphs.${agent}.${period}.${type}.data`) ?? []
 
   const hasData = agg && agg.length > 0
@@ -93,7 +95,7 @@ export default function MetricChart({
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {!hasData ? (
-        <div className="text-sm text-muted-foreground">Not enough data for the period.</div>
+        <div className="text-sm text-muted-foreground">{t('servers.content.notEnoughData')}</div>
       ) : (
         <ChartInner data={agg} yAxisFormatter={yAxisFormatter} />
       )}

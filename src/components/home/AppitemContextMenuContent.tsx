@@ -14,6 +14,7 @@ import { Link } from '@tanstack/react-router'
 import { type ObjectState, Render } from 'juststore'
 import { type KeyboardEvent, useState } from 'react'
 import { toast } from 'sonner'
+import { translateCategoryName, useTranslation } from '@/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { HomepageItem } from '@/lib/api'
 import { api } from '@/lib/api-client'
@@ -57,6 +58,7 @@ export default function AppItemContextMenuContent({
   categoryIndex: number
   itemIndex: number
 }) {
+  const { t } = useTranslation()
   const alias = state.alias.use()
   const [newCategoryDialogOpen, setNewCategoryDialogOpen] = useState(false)
   const [isMoving, setIsMoving] = useState(false)
@@ -107,7 +109,9 @@ export default function AppItemContextMenuContent({
     promise
       .then(() => {
         state.category.set(category)
-        toast.success(`Moved to "${category}"`)
+        toast.success(
+          t('home.contextMenu.movedTo', { category: translateCategoryName(category, t) })
+        )
       })
       .catch(toastError)
       .finally(() => setIsMoving(false))
@@ -122,7 +126,7 @@ export default function AppItemContextMenuContent({
           }
         >
           <SquarePen className="size-4" />
-          Edit
+          {t('home.contextMenu.edit')}
         </ContextMenuItem>
         <MoveToSubmenu
           state={state}
@@ -136,12 +140,12 @@ export default function AppItemContextMenuContent({
               {visible ? (
                 <ContextMenuItem onClick={toggleVisibility}>
                   <EyeOff className="size-4" />
-                  Hide
+                  {t('home.contextMenu.hide')}
                 </ContextMenuItem>
               ) : (
                 <ContextMenuItem onClick={toggleVisibility}>
                   <Eye className="size-4" />
-                  Unhide
+                  {t('home.contextMenu.unhide')}
                 </ContextMenuItem>
               )}
               {/* Only visible items can be favorites */}
@@ -153,7 +157,9 @@ export default function AppItemContextMenuContent({
                       className={cn(favorite && 'text-primary')}
                     >
                       <Heart className="size-4" />
-                      {favorite ? 'Remove favorite' : 'Favorite'}
+                      {favorite
+                        ? t('home.contextMenu.removeFavorite')
+                        : t('home.contextMenu.favorite')}
                     </ContextMenuItem>
                   )}
                 </Render>
@@ -164,7 +170,7 @@ export default function AppItemContextMenuContent({
         <Link to="/routes" hash={alias} preload={false} onClick={() => setSelectedRoute(alias)}>
           <ContextMenuItem>
             <Info className="size-4" />
-            Details
+            {t('home.contextMenu.details')}
           </ContextMenuItem>
         </Link>
         <ContainerMenuItems state={state} />
@@ -193,6 +199,7 @@ function MoveToSubmenu({
   moveToCategory: (category: string) => void
   onNewCategory: () => void
 }) {
+  const { t } = useTranslation()
   // Get current item's category
   const currentCategory = state.category.use()
 
@@ -205,7 +212,7 @@ function MoveToSubmenu({
     <ContextMenuSub>
       <ContextMenuSubTrigger>
         <Folder className="size-4" />
-        Move to
+        {t('home.contextMenu.moveTo')}
       </ContextMenuSubTrigger>
       <ContextMenuSubContent>
         {categoryNames.map(category => (
@@ -215,12 +222,12 @@ function MoveToSubmenu({
             onClick={() => moveToCategory(category)}
           >
             <CategoryIcon category={category} className="size-4" />
-            {category}
+            {translateCategoryName(category, t)}
           </ContextMenuItem>
         ))}
         <ContextMenuItem onClick={onNewCategory}>
           <Plus className="size-4 mr-2" />
-          New Category
+          {t('home.contextMenu.newCategory')}
         </ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>
@@ -237,6 +244,7 @@ function NewCategoryDialog({
   onOpenChange: (open: boolean) => void
   onSave: (name: string) => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -259,13 +267,13 @@ function NewCategoryDialog({
       <DialogOverlay className="backdrop-blur-xs" />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Category</DialogTitle>
+          <DialogTitle>{t('home.contextMenu.newCategoryDialog.title')}</DialogTitle>
           <DialogDescription>
-            Enter a name for the new category. The item will be moved to this category.
+            {t('home.contextMenu.newCategoryDialog.description')}
           </DialogDescription>
         </DialogHeader>
         <Input
-          placeholder="Category name"
+          placeholder={t('home.contextMenu.newCategoryDialog.placeholder')}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -273,10 +281,10 @@ function NewCategoryDialog({
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleSave} disabled={!name.trim() || isLoading}>
-            Save
+            {t('common.save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -287,21 +295,21 @@ function NewCategoryDialog({
 const containerItems = [
   {
     action: 'start',
-    label: 'Start',
+    labelKey: 'common.start',
     Icon: Play,
     className: 'text-success',
     enableIfDocker: (status: HealthStatusType) => status !== 'healthy',
   },
   {
     action: 'stop',
-    label: 'Stop',
+    labelKey: 'common.stop',
     Icon: Square,
     className: 'text-error',
     enableIfDocker: (status: HealthStatusType) => status !== 'napping',
   },
   {
     action: 'restart',
-    label: 'Restart',
+    labelKey: 'common.restart',
     Icon: RotateCw,
     className: 'text-warning',
     enableIfDocker: (status: HealthStatusType) => status !== 'napping',
@@ -309,6 +317,7 @@ const containerItems = [
 ] as const
 
 function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
+  const { t } = useTranslation()
   const [alias, containerID, proxmox] = state.useCompute(
     item => [item.alias, item.container_id, item.proxmox] as const
   )
@@ -342,7 +351,7 @@ function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
       <Separator className="my-2" />
       {containerItems.map(item => (
         <ContextMenuItem
-          key={item.label}
+          key={item.action}
           className={item.className}
           disabled={!isActionEnabled(item)}
           onClick={() => {
@@ -354,7 +363,7 @@ function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
           }}
         >
           <item.Icon className={cn('w-4 h-4', item.className)} />
-          {item.label}
+          {t(item.labelKey)}
         </ContextMenuItem>
       ))}
     </>

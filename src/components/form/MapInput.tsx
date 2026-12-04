@@ -8,6 +8,7 @@ import { InputGroup, InputGroupButton, InputGroupInput } from '@/components/ui/i
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { getDefaultValue, getPropertySchema, type JSONSchema } from '@/types/schema'
+import { useTranslation } from '@/i18n'
 import { Badge } from '../ui/badge'
 import { FormContainer } from './FormContainer'
 import { getEntryValueSchema, getKindAndEffectiveSchema, getMergedValuesAndKeys } from './map-utils'
@@ -402,11 +403,7 @@ function ObjectInput<T extends Record<string, unknown>>({
           ['' as keyof T]: getDefaultValue(getAdditionalPropertiesSchema(schema)) ?? '',
         } as T)
       }
-      badge={
-        (!value || Object.keys(workingValue).length === 0) && (
-          <Badge variant="secondary">Not set</Badge>
-        )
-      }
+      badge={(!value || Object.keys(workingValue).length === 0) && <NotSetBadge />}
     >
       {keys.map((k, index) => (
         <MapInputItem
@@ -634,4 +631,9 @@ function MapInputItem<T extends Record<string, unknown>>({
       }}
     />
   )
+}
+
+function NotSetBadge() {
+  const { t } = useTranslation()
+  return <Badge variant="secondary">{t('common.notSet')}</Badge>
 }
