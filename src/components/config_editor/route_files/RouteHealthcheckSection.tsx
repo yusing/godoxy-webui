@@ -1,5 +1,6 @@
 import { Conditional, type FormStore } from 'juststore'
 import { useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import { StoreListInput } from '@/components/form/StoreListInput'
 import { StoreFormCheckboxField } from '@/components/store/Checkbox'
 import { StoreFormInputField } from '@/components/store/Input'
@@ -11,6 +12,7 @@ type RouteHealthcheckSectionProps = {
 }
 
 export function RouteHealthcheckSection({ form }: RouteHealthcheckSectionProps) {
+  const { t } = useI18n()
   const inheritSilence = useMemo(
     () =>
       form.healthcheck.silence.derived({
@@ -22,34 +24,45 @@ export function RouteHealthcheckSection({ form }: RouteHealthcheckSectionProps) 
 
   return (
     <FieldGroup className="gap-4">
-      <StoreFormCheckboxField state={form.healthcheck.disable} title="Disable" />
+      <StoreFormCheckboxField state={form.healthcheck.disable} title={t('i18n_common.disable')} />
       <Conditional state={form.healthcheck.disable} on={disable => disable !== true}>
-        <StoreFormInputField state={form.healthcheck.path} title="Path" placeholder="/" />
-        <StoreFormCheckboxField state={form.healthcheck.use_get} title="Use GET" />
+        <StoreFormInputField
+          state={form.healthcheck.path}
+          title={t('i18n_config.route_field_path')}
+          placeholder="/"
+        />
+        <StoreFormCheckboxField
+          state={form.healthcheck.use_get}
+          title={t('i18n_config.route_field_use_get')}
+        />
         <div className="flex gap-2">
           <StoreFormInputField
             state={form.healthcheck.interval}
-            title="Interval"
+            title={t('i18n_config.route_field_interval')}
             placeholder="5s"
           />
-          <StoreFormInputField state={form.healthcheck.timeout} title="Timeout" placeholder="5s" />
+          <StoreFormInputField
+            state={form.healthcheck.timeout}
+            title={t('i18n_config.route_field_timeout')}
+            placeholder="5s"
+          />
           <StoreFormInputField
             type="number"
             state={form.healthcheck.retries}
-            title="Retries"
+            title={t('i18n_config.route_field_retries')}
             placeholder="3"
           />
         </div>
       </Conditional>
       <StoreFormCheckboxField
         state={inheritSilence}
-        title="Use default silence windows"
+        title={t('i18n_config.route_field_use_default_silence')}
         labelPlacement="right"
       />
       <Conditional state={inheritSilence} on={inherit => !inherit}>
         <StoreListInput
-          label="Silence windows"
-          description="Daily local-time windows (HH:MM-HH:MM) without service down alerts. Leave empty to allow alerts at all times."
+          label={t('i18n_config.route_field_silence_windows')}
+          description={t('i18n_config.route_field_silence_windows_description')}
           placeholder="02:00-04:30"
           state={form.healthcheck.silence.ensureArray()}
         />

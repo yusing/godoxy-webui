@@ -1,5 +1,6 @@
 import { Conditional, type FieldPath, type FieldValues, type ObjectState } from 'juststore'
 import { Activity, type ReactNode, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import { getDefaultValue, getPropertySchema, type JSONSchema } from '@/types/schema'
 import { Badge } from '../ui/badge'
 import { Separator } from '../ui/separator'
@@ -101,13 +102,16 @@ function RecordComplexEntryFrame({
   children: ReactNode
 }) {
   'use memo'
+  const { t } = useI18n()
   const isNew = fieldKey === ''
   return (
     <div
       className={`record-entry--complex col-span-full ${isNew ? 'mt-2 rounded-md border border-dashed border-border p-2' : ''}`}
     >
       <ComplexSeparator />
-      {isNew && <div className="mb-2 text-xs text-muted-foreground">New item</div>}
+      {isNew && (
+        <div className="mb-2 text-xs text-muted-foreground">{t('i18n_form.new_item')}</div>
+      )}
       <ComplexEntryHeader
         displayKey={fieldKey}
         placeholderKey={placeholderKey}
@@ -258,6 +262,7 @@ function StoreObjectInput<T extends FieldValues>({
   readonly = false,
 }: Readonly<StoreMapInputProps<T> & { schema: JSONSchema }>) {
   'use memo'
+  const { t } = useI18n()
 
   const workingKeys = state.keys.use()
   const keys = useMemo(() => {
@@ -289,7 +294,7 @@ function StoreObjectInput<T extends FieldValues>({
       }
       badge={
         <Conditional state={state} on={value => !value || Object.keys(value).length === 0}>
-          <Badge variant="secondary">Not set</Badge>
+          <Badge variant="secondary">{t('i18n_form.not_set')}</Badge>
         </Conditional>
       }
     >

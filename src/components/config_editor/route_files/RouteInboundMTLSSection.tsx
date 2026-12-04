@@ -1,4 +1,5 @@
 import { type FormStore } from 'juststore'
+import { useI18n } from '@/components/i18n'
 import { StoreFormSelectField } from '@/components/store/Select'
 import { FieldGroup } from '@/components/ui/field'
 import type { Routes } from '@/types/godoxy'
@@ -9,17 +10,20 @@ type RouteInboundMTLSSectionProps = {
 }
 
 export function RouteInboundMTLSSection({ form }: RouteInboundMTLSSectionProps) {
+  const { t } = useI18n()
   const profileNames = configStore.configObject.inbound_mtls_profiles.keys.use()
 
   return (
     <FieldGroup className="gap-4">
       <StoreFormSelectField
         state={form.inbound_mtls_profile}
-        title="Inbound mTLS Profile"
+        title={t('i18n_config.route_field_inbound_mtls_profile')}
         placeholder={
-          profileNames.length > 0 ? 'Select a trust profile' : 'No mTLS profiles defined'
+          profileNames.length > 0
+            ? t('i18n_config.route_field_select_trust_profile')
+            : t('i18n_config.route_field_no_mtls_profiles')
         }
-        description="Optional named client-certificate trust profile for this HTTP-based route."
+        description={t('i18n_config.route_field_inbound_mtls_profile_description')}
         options={profileNames.length ? [undefined, ...profileNames] : []} // add undefined to allow clearing the selection
         className="w-full"
         capitalizeSelectItems={false}

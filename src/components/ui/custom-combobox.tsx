@@ -1,6 +1,7 @@
 import { Combobox as BaseCombobox, type ComboboxRootProps } from '@base-ui/react/combobox'
 
 import { cn } from '@/lib/utils'
+import { useI18n } from '@/components/i18n'
 import { CheckIcon, ChevronsUpDown, SearchIcon } from 'lucide-react'
 import { buttonVariants } from './button'
 
@@ -20,6 +21,8 @@ export function CustomCombobox<V, Multiple extends boolean | undefined = false>(
   triggerClassName,
   ...props
 }: ComboboxProps<V, Multiple>) {
+  const { t } = useI18n()
+
   return (
     <BaseCombobox.Root {...props}>
       <BaseCombobox.Trigger
@@ -38,7 +41,7 @@ export function CustomCombobox<V, Multiple extends boolean | undefined = false>(
                 </span>
               ) : (
                 <span className="truncate text-muted-foreground">
-                  {placeholder ?? 'Select option'}
+                  {placeholder ?? t('i18n_ui.select_option')}
                 </span>
               )
             }
@@ -54,12 +57,12 @@ export function CustomCombobox<V, Multiple extends boolean | undefined = false>(
             <div className="flex items-center gap-2 border-b border-border/60 px-3 supports-backdrop-filter:bg-muted/25 supports-backdrop-filter:backdrop-blur-sm">
               <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
               <BaseCombobox.Input
-                placeholder={placeholder ?? 'Search option...'}
+                placeholder={placeholder ?? t('i18n_ui.search_option')}
                 className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
             </div>
             <BaseCombobox.Empty className="p-4 text-sm leading-4 text-muted-foreground empty:m-0 empty:p-0">
-              {emptyMessage ?? 'No option available.'}
+              {emptyMessage ?? t('i18n_ui.no_option_available')}
             </BaseCombobox.Empty>
             <BaseCombobox.List className="max-h-[min(23rem,var(--available-height))] overflow-y-auto py-2 outline-0 data-empty:p-0">
               {(option: V, index) => (

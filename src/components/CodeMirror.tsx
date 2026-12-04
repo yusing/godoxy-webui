@@ -4,6 +4,7 @@ import { memo, useCallback } from 'react'
 import { toast } from 'sonner'
 import { coolGlow, noctisLilac } from 'thememirror'
 import { useTheme } from '@/components/ThemeProvider'
+import { useI18n } from '@/components/i18n'
 import { cn } from '@/lib/utils'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -26,15 +27,16 @@ export const CodeMirror = memo(
     language?: string
   } & Omit<ReactCodeMirrorProps, 'value' | 'onChange'>) => {
     const { resolvedTheme } = useTheme()
+    const { t } = useI18n()
 
     const handleCopy = useCallback(async () => {
       try {
         await navigator.clipboard.writeText(value)
-        toast.success('Copied to clipboard')
+        toast.success(t('i18n_common.copied_to_clipboard'))
       } catch (err) {
         console.error('Failed to copy:', err)
       }
-    }, [value])
+    }, [value, t])
 
     return (
       <div
@@ -61,7 +63,7 @@ export const CodeMirror = memo(
             size="icon"
             type="button"
             onClick={handleCopy}
-            aria-label="Copy code"
+            aria-label={t('i18n_form.copy_code')}
             variant="ghost"
             className="size-6"
           >

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import { NamedListInput } from '@/components/form/NamedListInput'
 import { StoreListInput } from '@/components/form/StoreListInput'
 import { StoreMapInput } from '@/components/form/StoreMapInput'
@@ -16,31 +17,34 @@ import { configStore } from '@/components/config_editor/store'
 const webuiConfig = configStore.configObject.webui.ensureObject()
 
 export default function WebUiServerRouteForm() {
+  const { t } = useI18n()
   const profileNames = configStore.configObject.inbound_mtls_profiles.keys.use()
 
   return (
     <div className="flex flex-col gap-4">
       <StoreListInput
         card={false}
-        label="Aliases"
-        description="Subdomain or hostnames for the Web UI"
+        label={t('i18n_servers.aliases')}
+        description={t('i18n_servers.aliases_description')}
         placeholder="godoxy / godoxy.example.com"
         state={webuiConfig.aliases.ensureArray()}
       />
       <StoreSelectField
         state={webuiConfig.inbound_mtls_profile}
-        title="Inbound mTLS profile"
+        title={t('i18n_servers.inbound_mtls_profile')}
         placeholder={
-          profileNames.length > 0 ? 'Select a trust profile' : 'No mTLS profiles defined'
+          profileNames.length > 0
+            ? t('i18n_servers.select_trust_profile')
+            : t('i18n_servers.no_mtls_profiles')
         }
-        description="Optional named profile for this Web UI route. Only applies when no global entrypoint inbound mTLS profile is set."
+        description={t('i18n_servers.inbound_mtls_profile_description')}
         options={[undefined, ...profileNames]}
         className="w-full md:max-w-lg"
         capitalizeSelectItems={false}
       />
       <StoreMapInput
         card={false}
-        label="Access log"
+        label={t('i18n_servers.access_log')}
         schema={ConfigSchema.definitions.RequestLogConfig}
         state={webuiConfig.access_log.ensureObject()}
       />
@@ -51,6 +55,7 @@ export default function WebUiServerRouteForm() {
 }
 
 function WebUIMiddlewaresSection() {
+  const { t } = useI18n()
   const middlewares = webuiConfig.middlewares.use()
   const workingValue = useMemo((): MiddlewareComposeItem[] => {
     if (!middlewares) return []
@@ -73,7 +78,7 @@ function WebUIMiddlewaresSection() {
   return (
     <NamedListInput
       card={false}
-      label="Middlewares"
+      label={t('i18n_servers.middlewares')}
       nameField="use"
       keyField="use"
       schema={MiddlewareComposeSchema.definitions.MiddlewareComposeItem}
@@ -84,13 +89,13 @@ function WebUIMiddlewaresSection() {
 }
 
 function WebUIRulesSection() {
+  const { t } = useI18n()
+
   return (
     <div className="space-y-2">
       <div>
-        <p className="text-sm font-medium">Rules</p>
-        <p className="text-xs text-muted-foreground">
-          Appended after the loaded rule file when set. Use block syntax or YAML rules.
-        </p>
+        <p className="text-sm font-medium">{t('i18n_servers.rules')}</p>
+        <p className="text-xs text-muted-foreground">{t('i18n_servers.rules_description')}</p>
       </div>
       <RouteRulesSection rules={webuiConfig.rules} />
     </div>

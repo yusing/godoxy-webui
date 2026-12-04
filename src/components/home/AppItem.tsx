@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { type ObjectState, Render } from 'juststore'
 import { Gauge, Moon } from 'lucide-react'
 import { forwardRef, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import type { HomepageItem } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { formatGoDuration, formatRoundedGoDuration } from '@/lib/format'
@@ -154,6 +155,7 @@ function LatencyText({ latency }: { latency: number | undefined }) {
 }
 
 function SleepCountdown({ sleepIn }: { sleepIn: number | undefined }) {
+  const { t } = useI18n()
   const formatted = formatRoundedGoDuration(sleepIn)
   if (!formatted) {
     return null
@@ -161,7 +163,7 @@ function SleepCountdown({ sleepIn }: { sleepIn: number | undefined }) {
   return (
     <span
       className="inline-flex items-center gap-1 tabular-nums"
-      aria-label={`Sleeps in ${formatted}`}
+      aria-label={t('i18n_home.sleeps_in', { duration: formatted })}
     >
       <Moon className="size-3" aria-hidden />
       <span>{formatted}</span>

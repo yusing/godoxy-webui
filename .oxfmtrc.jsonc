@@ -23,6 +23,7 @@
     "src/routeTree.gen.ts",
     "src/lib/api.ts",
     "src/generated/**",
+    "src/components/i18n/keys.json",
     "juststore/dist/**",
     "juststore/tests/**",
     "wiki/**",

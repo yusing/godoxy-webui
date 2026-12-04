@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useAsync } from 'react-use'
 import LoadingRing from '@/components/LoadingRing'
+import { useI18n } from '@/components/i18n'
 import {
   Accordion,
   AccordionContent,
@@ -41,6 +42,7 @@ function EmptyStateView({ title, description }: EmptyState) {
 }
 
 export default function AutocertInfo() {
+  const { t } = useI18n()
   const {
     value: certInfo,
     error,
@@ -68,22 +70,24 @@ export default function AutocertInfo() {
   const emptyState: EmptyState | null = !certInfo
     ? error
       ? {
-          title: 'Could not load certificates',
-          description: `Error: ${error.message}`,
+          title: t('i18n_config.general_certificates_load_failed'),
+          description: t('i18n_config.general_certificates_load_error', {
+            message: error.message ?? '',
+          }),
         }
       : {
-          title: 'No certificate info',
+          title: t('i18n_config.general_no_certificate_info'),
         }
     : certInfo.length === 0
       ? {
-          title: 'No certificates',
+          title: t('i18n_config.general_no_certificates'),
         }
       : null
 
   return (
     <Card className="overflow-visible">
       <CardHeader className="flex items-center justify-between gap-4">
-        <CardTitle>Current certificate</CardTitle>
+        <CardTitle>{t('i18n_config.general_current_certificate')}</CardTitle>
         <Suspense>
           <AutocertRenewDialogButton />
         </Suspense>
@@ -117,6 +121,7 @@ export default function AutocertInfo() {
 }
 
 function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
+  const { t } = useI18n()
   const primaryDns =
     Array.isArray(cert.dns_names) && cert.dns_names.length > 0 ? cert.dns_names[0] : null
 
@@ -137,7 +142,9 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
               <span className="mx-1.5 text-border">·</span>
             </>
           ) : null}
-          Expires {formatTimestamp(cert.not_after)}
+          {t('i18n_config.general_certificate_expires', {
+            time: formatTimestamp(cert.not_after),
+          })}
         </span>
       </div>
     </AccordionTrigger>
@@ -145,18 +152,32 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
 }
 
 function CertInfoItem({ certInfo }: { certInfo: CertInfo }) {
+  const { t } = useI18n()
   return (
     <DataList>
-      <DataListRow label="Subject" value={certInfo.subject} />
-      <DataListRow label="Issuer" value={certInfo.issuer} />
-      <DataListRow label="Registration" value={formatTimestamp(certInfo.not_before)} />
-      <DataListRow label="Expiry" value={formatTimestamp(certInfo.not_after)} />
+      <DataListRow label={t('i18n_config.general_certificate_subject')} value={certInfo.subject} />
+      <DataListRow label={t('i18n_config.general_certificate_issuer')} value={certInfo.issuer} />
+      <DataListRow
+        label={t('i18n_config.general_certificate_registration')}
+        value={formatTimestamp(certInfo.not_before)}
+      />
+      <DataListRow
+        label={t('i18n_config.general_certificate_expiry')}
+        value={formatTimestamp(certInfo.not_after)}
+      />
       {Array.isArray(certInfo.dns_names) &&
         certInfo.dns_names.map((name, i) => (
-          <DataListRow key={name} label={`DNS name ${i + 1}`} value={name} />
+          <DataListRow
+            key={name}
+            label={t('i18n_config.general_dns_name', { index: i + 1 })}
+            value={name}
+          />
         ))}
       {Array.isArray(certInfo.email_addresses) && certInfo.email_addresses.length > 0 && (
-        <DataListRow label="Email addresses" value={certInfo.email_addresses.join(', ')} />
+        <DataListRow
+          label={t('i18n_config.general_email_addresses')}
+          value={certInfo.email_addresses.join(', ')}
+        />
       )}
     </DataList>
   )

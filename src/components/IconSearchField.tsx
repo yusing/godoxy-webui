@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo } from 'react'
 import { useAsync } from 'react-use'
 import type { IconMetaSearch } from '@/lib/api'
 import { api } from '@/lib/api-client'
+import { useI18n } from '@/components/i18n'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
 import { AppIcon } from './AppIcon'
@@ -78,6 +79,7 @@ function IconSearchEmptyPane({
 }
 
 export default function IconSearchField({ state: iconState, className }: IconSearchFieldProps) {
+  const { t } = useI18n()
   const state = useMemoryStore<IconSearchFieldState>({
     searchValue: asSearchValue(iconState.value),
     currentIcon: null,
@@ -92,7 +94,7 @@ export default function IconSearchField({ state: iconState, className }: IconSea
           return (
             <CommandInput
               inputGroupClassName="border-none!"
-              placeholder="Search icons... or paste an image URL"
+              placeholder={t('i18n_form.icon_search_placeholder')}
               value={inputValue}
               onValueChange={v => {
                 setValue({
@@ -124,6 +126,7 @@ function IconItems({
   state: MemoryStore<IconSearchFieldState>
   iconState: FormState<string>
 }) {
+  const { t } = useI18n()
   const currentIcon = state.currentIcon.use()
   const debouncedSearchValue = state.searchValue.useDebounce(300)
   useEffect(() => {
@@ -155,14 +158,14 @@ function IconItems({
         ) : error ? (
           <IconSearchEmptyPane
             icon={<AlertCircle className="size-4" />}
-            title="Couldn't load icons"
-            description="Something went wrong. Try again in a moment."
+            title={t('i18n_form.icons_load_error_title')}
+            description={t('i18n_form.icons_load_error_description')}
           />
         ) : (
           <IconSearchEmptyPane
             icon={<ImageOff className="size-4" />}
-            title="No icons found"
-            description="Try a different search term or paste an image URL."
+            title={t('i18n_form.icons_empty_title')}
+            description={t('i18n_form.icons_empty_description')}
           />
         )}
       </CommandEmpty>

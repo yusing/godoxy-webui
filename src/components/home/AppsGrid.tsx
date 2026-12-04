@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Suspense, useEffect, useMemo } from 'react'
 import { CategoryIcon } from '@/components/home/CategoryIcon'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import { CustomCombobox } from '@/components/ui/custom-combobox'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
@@ -15,6 +16,15 @@ import ArrowNavigation from './ArrowNavigation'
 import Searchbox from './Searchbox'
 import { store } from './store'
 export default function AppGrid() {
+  const { t } = useI18n()
+
+  /* Built-in pseudo categories keep their raw value as the tab value; only the label is translated. */
+  const categoryLabel = (category: string) => {
+    if (category === 'All') return t('i18n_home.category_all')
+    if (category === 'Favorites') return t('i18n_home.category_favorites')
+    if (category === 'Hidden') return t('i18n_home.category_hidden')
+    return category
+  }
   const [activeCategoryValue, setActiveCategory] = store.navigation.activeCategory.useState()
 
   const categoryNames = store.homepageCategories.useCompute(categories =>
@@ -85,7 +95,7 @@ export default function AppGrid() {
                     className="size-4"
                   />
                   <span className="hidden sm:inline-flex items-center gap-1">
-                    {category}
+                    {categoryLabel(category)}
                     {category === 'Favorites' && <FavoritesTabIndicator />}
                   </span>
                 </TabsTrigger>
@@ -95,14 +105,15 @@ export default function AppGrid() {
                   triggerClassName="bg-transparent! rounded-sm"
                   value={overflowTabs.find(c => c === activeCategory)}
                   items={overflowTabs}
+                  itemToStringLabel={categoryLabel}
                   itemToIcon={c => (
                     <CategoryIcon
                       category={c.toLowerCase().replace(/\s+/g, '-')}
                       className="size-3 sm:size-4"
                     />
                   )}
-                  placeholder="More"
-                  emptyMessage="No more categories"
+                  placeholder={t('i18n_common.more')}
+                  emptyMessage={t('i18n_home.no_more_categories')}
                   onValueChange={value => setActiveCategory(value ?? 'All')}
                 />
               )}
@@ -146,6 +157,7 @@ export default function AppGrid() {
 }
 
 function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; className?: string }) {
+  const { t } = useI18n()
   return (
     <div
       className={cn(
@@ -165,7 +177,7 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowDown />
         </Kbd>
-        <span>Move</span>
+        <span>{t('i18n_home.move')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>
@@ -174,15 +186,15 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowRight />
         </Kbd>
-        <span>Move</span>
+        <span>{t('i18n_home.move')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Enter</Kbd>
-        <span>Open</span>
+        <span>{t('i18n_common.open')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Esc</Kbd>
-        <span>Reset</span>
+        <span>{t('i18n_common.reset')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Alt</Kbd>
@@ -193,17 +205,17 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowRight />
         </Kbd>
-        <span>Switch category</span>
+        <span>{t('i18n_home.switch_category')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>A-Z</Kbd>
-        <span>Search</span>
+        <span>{t('i18n_common.search')}</span>
       </KbdGroup>
       <Button
         size="icon-sm"
         variant="ghost"
         onClick={onDismiss}
-        aria-label="Dismiss keyboard hints"
+        aria-label={t('i18n_home.dismiss_keyboard_hints')}
       >
         <X className="text-muted-foreground" />
       </Button>

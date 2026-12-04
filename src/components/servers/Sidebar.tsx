@@ -10,6 +10,7 @@ import {
   Thermometer,
 } from 'lucide-react'
 import type { ElementType, ReactNode } from 'react'
+import { useI18n } from '@/components/i18n'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useFragment } from '@/hooks/fragment'
 import type { DiskUsageStat, GPUStat } from '@/lib/api'
@@ -19,6 +20,7 @@ import { AddAgentDialogButton } from './NewAgentButton'
 import { store, useSensorsInfo } from './store'
 
 export default function ServersSidebar() {
+  const { t } = useI18n()
   const mainDisplayName = store.config.display_name.use()
   const agentList = store.agents.keys.use()
   const selectedAgent = useFragment()
@@ -48,7 +50,7 @@ export default function ServersSidebar() {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden border-t border-border/60 px-2 pb-2 pt-2">
             <div className="flex shrink-0 items-center justify-between rounded-lg bg-card/40 px-2 py-1.5">
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Controls
+                {t('i18n_servers.controls')}
               </span>
               <div className="flex items-center gap-2">
                 <CpuTemperatureToggle />
@@ -61,7 +63,7 @@ export default function ServersSidebar() {
       </div>
 
       <div className="hidden shrink-0 items-center justify-between border-b border-border/60 px-4 py-3 xl:flex">
-        <h2 className="text-lg font-semibold tracking-tight">Servers</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{t('i18n_nav.servers')}</h2>
         <div className="flex items-center gap-2">
           <CpuTemperatureToggle />
           <AddAgentDialogButton className="h-8 rounded-lg border-border/80 bg-card/50 px-2 text-xs hover:bg-card/80" />
@@ -89,6 +91,7 @@ function ServerList({ agentList, selected }: { agentList: readonly string[]; sel
 }
 
 function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolean }) {
+  const { t } = useI18n()
   const mainDisplayName = store.config.display_name.use()
   const agentKey = agent || 'GoDoxy'
   const displayName = agent || mainDisplayName || 'GoDoxy'
@@ -146,42 +149,42 @@ function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolea
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-2">
           <SidebarMetric
-            label="CPU"
+            label={t('i18n_stats.cpu')}
             value={cpu}
             icon={Cpu}
             iconTone="var(--ds-block-bg)"
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Up"
+            label={t('i18n_servers.metric_up')}
             value={upload}
             icon={ArrowUp}
             iconTone="var(--ds-text-running)"
             valueClassName="text-(--ds-text-running)"
           />
           <SidebarMetric
-            label="Mem"
+            label={t('i18n_servers.metric_mem')}
             value={memory}
             icon={Activity}
             iconTone="var(--ds-net-bg)"
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Down"
+            label={t('i18n_servers.metric_down')}
             value={download}
             icon={ArrowDown}
             iconTone="var(--ds-text-net)"
             valueClassName="text-(--ds-text-net)"
           />
           <SidebarMetric
-            label="Disk"
+            label={t('i18n_stats.disk')}
             value={disk}
             icon={HardDrive}
             iconTone="var(--ds-mem-percent-bg)"
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Temp"
+            label={t('i18n_servers.metric_temp')}
             value={temperatureValue}
             icon={Thermometer}
             iconTone="var(--ds-status-stopped-bg)"
@@ -193,7 +196,7 @@ function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolea
           />
           {gpu !== null && (
             <SidebarMetric
-              label="GPU"
+              label={t('i18n_stats.gpu')}
               value={gpu}
               icon={Gpu}
               iconTone="var(--ds-block-bg)"
@@ -207,6 +210,7 @@ function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolea
 }
 
 function CpuTemperatureToggle() {
+  const { t } = useI18n()
   const [temperatureUnit, setTemperatureUnit] = store.temperatureUnit.useState()
 
   const UNIT_OPTIONS = [
@@ -216,7 +220,7 @@ function CpuTemperatureToggle() {
 
   return (
     <fieldset
-      aria-label="Temperature unit"
+      aria-label={t('i18n_servers.temperature_unit')}
       className="inline-flex h-8 items-center rounded-lg border border-border/70 bg-card/60 supports-backdrop-filter:bg-card/45 p-1"
     >
       {UNIT_OPTIONS.map(opt => (

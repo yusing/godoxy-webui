@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { MapInput } from '@/components/form/MapInput'
 import { FieldRemoveIconButton, FieldRemoveTextButton } from '@/components/form/delete-button'
+import { useI18n } from '@/components/i18n'
 import { getDefaultValue, getPropertySchema, type JSONSchema } from '@/types/schema'
 import { FormContainer } from './FormContainer'
 import { IndentedListBlock } from './IndentedListBlock'
@@ -48,8 +49,10 @@ function NamedListInputItem<IndexType extends string, T extends Record<IndexType
   readonly?: boolean
 }) {
   'use memo'
+  const { t } = useI18n()
   const name = item[nameField] as string
-  const title = name?.length ? name : `Step ${index + 1}`
+  const title = name?.length ? name : t('i18n_form.step_named', { number: index + 1 })
+  const removeLabel = t('i18n_form.remove_named', { name: title })
   return (
     <IndentedListBlock
       className="named-list-input-item"
@@ -59,13 +62,13 @@ function NamedListInputItem<IndexType extends string, T extends Record<IndexType
           grid ? (
             <FieldRemoveIconButton
               className="shrink-0"
-              title={`Remove ${title}`}
+              title={removeLabel}
               onClick={() => onDelete(index)}
             />
           ) : (
             <FieldRemoveTextButton
               className="shrink-0"
-              label={`Remove ${title}`}
+              label={removeLabel}
               onClick={() => onDelete(index)}
             />
           )

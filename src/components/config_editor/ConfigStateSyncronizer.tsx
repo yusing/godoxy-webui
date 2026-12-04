@@ -3,6 +3,7 @@ import { useBlocker } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useMount } from 'react-use'
 import { parse as parseYAML, stringify as stringifyYAML } from 'yaml'
+import { translate } from '@/components/i18n'
 import { api, formatErrorString, isFetchApiError, useEndpoint } from '@/lib/api-client'
 import type { ConfigFile } from '@/types/file'
 import type { Config } from '@/types/godoxy'
@@ -21,7 +22,7 @@ export default function ConfigStateSyncronizer() {
   useBlocker({
     shouldBlockFn: () =>
       shouldBlockUnsavedNavigation(hasUnsavedChanges, () =>
-        window.confirm('Discard your unsaved configuration changes and leave this page?')
+        window.confirm(translate('i18n_config.files_discard_leave'))
       ),
     enableBeforeUnload: hasUnsavedChanges,
     disabled: !hasUnsavedChanges,
@@ -97,7 +98,7 @@ export default function ConfigStateSyncronizer() {
         }
       } catch {
         // content is temporarily invalid while user is editing, don't overwrite it
-        configStore.validateError.set('invalid yaml')
+        configStore.validateError.set(translate('i18n_config.validation_invalid_yaml'))
         return
       }
       const yaml = stringifyYAML(config)
@@ -128,7 +129,7 @@ export default function ConfigStateSyncronizer() {
         )
       } catch {
         // keep the user's input so they can fix it; don't update configObject
-        configStore.validateError.set('invalid yaml')
+        configStore.validateError.set(translate('i18n_config.validation_invalid_yaml'))
       }
     })
     return unsubscribe

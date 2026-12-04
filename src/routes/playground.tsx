@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useI18n } from '@/components/i18n'
 import MockRequestForm from '@/components/playground/MockRequestForm'
 import MockResponseForm from '@/components/playground/MockResponseForm'
 import PresetExamples from '@/components/playground/PresetExamples'
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/playground')({
 })
 
 function PlaygroundPage() {
+  const { t } = useI18n()
   return (
     <div
       className={cn(
@@ -30,7 +32,7 @@ function PlaygroundPage() {
         )}
       >
         <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">Rules Playground</h1>
+          <h1 className="text-2xl font-bold">{t('i18n_playground.rules_playground')}</h1>
           <div className="flex items-center gap-2">
             <PresetExamples />
             <RunButton />
@@ -39,9 +41,9 @@ function PlaygroundPage() {
 
         <Tabs defaultValue="rules" className="flex min-h-0 flex-1 flex-col gap-2">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="rules">Rules</TabsTrigger>
-            <TabsTrigger value="request">Mock Request</TabsTrigger>
-            <TabsTrigger value="response">Mock Response</TabsTrigger>
+            <TabsTrigger value="rules">{t('i18n_playground.tab_rules')}</TabsTrigger>
+            <TabsTrigger value="request">{t('i18n_playground.mock_request')}</TabsTrigger>
+            <TabsTrigger value="response">{t('i18n_playground.mock_response')}</TabsTrigger>
           </TabsList>
           <TabsContent
             value="rules"

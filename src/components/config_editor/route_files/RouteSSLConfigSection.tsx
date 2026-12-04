@@ -1,4 +1,5 @@
 import { Conditional, type FormStore } from 'juststore'
+import { useI18n } from '@/components/i18n'
 import { StoreFormCheckboxField } from '@/components/store/Checkbox'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormMultiSelectField } from '@/components/store/MultiSelect'
@@ -29,37 +30,39 @@ const options = [
 ] as const
 
 export default function RouteSSLConfigSection({ form }: RouteSSLConfigSectionProps) {
+  const { t } = useI18n()
+
   return (
     <FieldGroup className="gap-4">
       <StoreFormCheckboxField
         state={form.no_tls_verify}
-        title="No TLS Verify"
-        description="Skip TLS certificate verification"
+        title={t('i18n_config.route_field_no_tls_verify')}
+        description={t('i18n_config.route_field_no_tls_verify_description')}
       />
       <Conditional state={form.no_tls_verify} on={noTLSVerify => noTLSVerify !== true}>
         <StoreFormInputField
           state={form.ssl_server_name}
-          title="SSL Server Name"
-          description="Server name to use for Server Name Indication (SNI)"
+          title={t('i18n_config.route_field_ssl_server_name')}
+          description={t('i18n_config.route_field_ssl_server_name_description')}
         />
         <StoreFormInputField
           state={form.ssl_trusted_certificate}
-          title="SSL Trusted Certificate"
-          description="Path to the trusted CA certificates bundle file"
+          title={t('i18n_config.route_field_ssl_trusted_certificate')}
+          description={t('i18n_config.route_field_ssl_trusted_certificate_description')}
         />
         <StoreFormInputField
           state={form.ssl_certificate}
-          title="SSL Certificate"
-          description="Path to the client certificate file"
+          title={t('i18n_config.route_field_ssl_certificate')}
+          description={t('i18n_config.route_field_ssl_certificate_description')}
         />
         <StoreFormInputField
           state={form.ssl_certificate_key}
-          title="SSL Certificate Key"
-          description="Path to the client key file"
+          title={t('i18n_config.route_field_ssl_certificate_key')}
+          description={t('i18n_config.route_field_ssl_certificate_key_description')}
         />
         <StoreFormMultiSelectField
           state={form.ssl_protocols.ensureArray()}
-          title="SSL Protocols"
+          title={t('i18n_config.route_field_ssl_protocols')}
           options={options}
           placeholder="TLS 1.3"
         />

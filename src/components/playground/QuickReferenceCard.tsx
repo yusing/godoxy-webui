@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useI18n } from '@/components/i18n'
 import cheatsheet from '@/generated/rules-cheatsheet.json'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -44,6 +45,7 @@ type CheatsheetDocument = {
 const quickReference = cheatsheet as CheatsheetDocument
 
 export default function QuickReferenceCard() {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const normalizedQuery = query.trim().toLowerCase()
   const scrollRootRef = useRef<HTMLDivElement>(null)
@@ -132,9 +134,9 @@ export default function QuickReferenceCard() {
     <Card size="sm" className="flex h-full min-h-0 flex-col overflow-hidden">
       <CardHeader className="gap-2 px-4">
         <div className="flex items-start justify-between gap-3">
-          <CardTitle>Quick Reference</CardTitle>
+          <CardTitle>{t('i18n_playground.quick_reference')}</CardTitle>
           <Badge variant="outline" className="shrink-0">
-            {countEntries(filteredSections)} items
+            {t('i18n_playground.item_count', { count: countEntries(filteredSections) })}
           </Badge>
         </div>
         <InputGroup>
@@ -144,7 +146,7 @@ export default function QuickReferenceCard() {
           <InputGroupInput
             value={query}
             onChange={event => setQuery(event.currentTarget.value)}
-            placeholder="Search rule names, examples, variables..."
+            placeholder={t('i18n_playground.search_placeholder')}
           />
         </InputGroup>
       </CardHeader>
@@ -159,7 +161,7 @@ export default function QuickReferenceCard() {
           >
             <div className="p-3">
               <div className="mb-2 text-[11px] font-semibold tracking-[0.22em] text-muted-foreground uppercase">
-                Sections
+                {t('i18n_playground.sections')}
               </div>
               <nav className="space-y-1.5">
                 {filteredSections.length > 0 ? (
@@ -186,7 +188,7 @@ export default function QuickReferenceCard() {
                   })
                 ) : (
                   <p className="rounded-lg border border-dashed px-2 py-3 text-center text-xs text-muted-foreground">
-                    No matching sections
+                    {t('i18n_playground.no_matching_sections')}
                   </p>
                 )}
               </nav>
@@ -240,7 +242,7 @@ export default function QuickReferenceCard() {
                 })
               ) : (
                 <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-                  No quick reference items matched <code>{query}</code>.
+                  {t('i18n_playground.no_matching_items', { query })}
                 </div>
               )}
             </div>
@@ -289,6 +291,7 @@ function QuickReferenceHoverRow({ entry }: { entry: CheatsheetEntry }) {
 }
 
 function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
+  const { t } = useI18n()
   const descriptionLines = entryDescriptionLines(entry)
 
   return (
@@ -298,7 +301,9 @@ function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
           {entry.name}
         </code>
         {entry.phase && <Badge variant={phaseBadgeVariant(entry.phase)}>{entry.phase}</Badge>}
-        {entry.terminates ? <Badge variant="destructive">terminates</Badge> : null}
+        {entry.terminates ? (
+          <Badge variant="destructive">{t('i18n_playground.terminates')}</Badge>
+        ) : null}
         <Badge variant="outline" className={cn('capitalize', cheatsheetKindBadgeClass(entry.kind))}>
           {entry.kind}
         </Badge>
@@ -307,7 +312,7 @@ function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
       {entry.syntax ? (
         <div>
           <div className="mb-1.5 font-semibold text-[10px] text-muted-foreground tracking-[0.18em] uppercase">
-            Syntax
+            {t('i18n_playground.syntax')}
           </div>
           <pre className="overflow-x-auto rounded-md bg-muted/55 px-2.5 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
             {entry.syntax}
@@ -320,7 +325,7 @@ function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
       {entry.args && entry.args.length > 0 ? (
         <div>
           <div className="mb-2 font-semibold text-[10px] text-muted-foreground tracking-[0.18em] uppercase">
-            Arguments
+            {t('i18n_playground.arguments')}
           </div>
           <div className="space-y-2">
             {entry.args.map(arg => (
@@ -340,7 +345,7 @@ function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
       {entry.examples && entry.examples.length > 0 ? (
         <div>
           <div className="mb-2 font-semibold text-[10px] text-muted-foreground tracking-[0.18em] uppercase">
-            Examples
+            {t('i18n_playground.examples')}
           </div>
           <div className="space-y-2">
             {entry.examples.map(example => (
@@ -360,10 +365,18 @@ function QuickReferenceEntryDetails({ entry }: { entry: CheatsheetEntry }) {
           <Separator className="my-2" />
           <div className="flex flex-wrap gap-2">
             {entry.aliases?.map(alias => (
-              <MetaPill key={`${entry.id}-alias-${alias}`} label="alias" value={alias} />
+              <MetaPill
+                key={`${entry.id}-alias-${alias}`}
+                label={t('i18n_playground.alias')}
+                value={alias}
+              />
             ))}
             {entry.supportedActions?.map(action => (
-              <MetaPill key={`${entry.id}-action-${action}`} label="action" value={action} />
+              <MetaPill
+                key={`${entry.id}-action-${action}`}
+                label={t('i18n_playground.action')}
+                value={action}
+              />
             ))}
           </div>
         </>

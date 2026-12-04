@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import type { HomepageItem } from '@/lib/api'
 import AppItem from './AppItem'
 import { type ItemState, store } from './store'
@@ -8,10 +9,10 @@ type MergedGroup = Group | { groups: Group[] }
 
 const MAX_ITEMS_PER_GRID = 4
 
-function collectGroups(items: HomepageItem[], itemState: Array<ItemState>) {
+function collectGroups(items: HomepageItem[], itemState: Array<ItemState>, othersLabel: string) {
   const groups: Record<string, HomepageItem[]> = {}
   itemState.forEach(item => {
-    const key = items[item.index]!.category || 'Others'
+    const key = items[item.index]!.category || othersLabel
     if (!groups[key]) {
       groups[key] = []
     }
@@ -57,12 +58,13 @@ type Props = {
 }
 
 export default function AppCategorySegmented({ categoryIndex, items, itemState }: Props) {
+  const { t } = useI18n()
   const groupedItems = useMemo(() => {
-    const baseGroups = collectGroups(items, itemState)
+    const baseGroups = collectGroups(items, itemState, t('i18n_home.others'))
     if (!baseGroups.length) return []
     const balancedGroups = baseGroups.flatMap(([name, apps]) => splitIntoChunks(name, apps))
     return pairSmallGroups(balancedGroups)
-  }, [items, itemState])
+  }, [items, itemState, t])
 
   const visibleItemsInRenderOrder = useMemo(() => {
     const indexByAlias = new Map(itemState.map(item => [item.alias, item.index]))

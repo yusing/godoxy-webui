@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Filter } from 'lucide-react'
 import { type FieldPath, Render } from 'juststore'
 import { Suspense, useEffect } from 'react'
+import { useI18n } from '@/components/i18n'
 import {
   type RouteDisplaySettings,
   setSelectedRoute,
@@ -22,22 +23,24 @@ import RoutesSidebarSearchBox from './SearchBox'
 import RouteUptimeBar from './UptimeBar'
 
 export default function RoutesSidebar({ className }: { className?: string }) {
+  const { t } = useI18n()
+
   return (
     <div className={cn('routes-sidebar flex h-full min-h-0 flex-col rounded-2xl', className)}>
       <div className="routes-sidebar-header sidebar-header sticky top-0 z-10 px-3 py-3 flex items-center justify-between">
         <Label className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">
-          Routes
+          {t('i18n_nav.routes')}
         </Label>
         <Popover>
-          <PopoverTrigger aria-label="Filters">
+          <PopoverTrigger aria-label={t('i18n_routes.filters')}>
             <Filter className="size-4 text-muted-foreground hover:text-foreground transition-colors" />
           </PopoverTrigger>
           <PopoverContent className="flex flex-col gap-2">
-            <Setting field="dockerOnly" label="Docker only" />
-            <Setting field="proxmoxOnly" label="Proxmox only" />
-            <Setting field="hideUnknown" label="Hide unknown" />
-            <Setting field="hideExcluded" label="Hide excluded (non-proxied)" />
-            <Setting field="hideUptimebar" label="Hide uptime bar" />
+            <Setting field="dockerOnly" label={t('i18n_routes.docker_only')} />
+            <Setting field="proxmoxOnly" label={t('i18n_routes.proxmox_only')} />
+            <Setting field="hideUnknown" label={t('i18n_routes.hide_unknown')} />
+            <Setting field="hideExcluded" label={t('i18n_routes.hide_excluded')} />
+            <Setting field="hideUptimebar" label={t('i18n_routes.hide_uptimebar')} />
           </PopoverContent>
         </Popover>
       </div>
@@ -143,6 +146,8 @@ function RoutesSidebarArrowNavigation() {
 }
 
 function RoutesSidebarKeyboardHints() {
+  const { t } = useI18n()
+
   return (
     <div className="routes-sidebar-hints sidebar-keyboard-hints px-3 py-2 text-xs text-muted-foreground flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">
@@ -152,19 +157,19 @@ function RoutesSidebarKeyboardHints() {
         <Kbd>
           <ArrowDown className="h-3 w-3" />
         </Kbd>
-        <span>Move</span>
+        <span>{t('i18n_routes.move')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>Enter</Kbd>
-        <span>Select</span>
+        <span>{t('i18n_common.select')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>Esc</Kbd>
-        <span>Clear</span>
+        <span>{t('i18n_common.clear')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>A-Z</Kbd>
-        <span>Search</span>
+        <span>{t('i18n_common.search')}</span>
       </div>
     </div>
   )

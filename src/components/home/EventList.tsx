@@ -1,5 +1,6 @@
 import { Activity, Box, FileQuestionMark, Moon, RouteIcon, Shield } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/components/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { Event as ApiEvent, EventsLevel, HealthJSON, Route } from '@/lib/api'
 import { formatRelTime } from '@/lib/format'
@@ -84,6 +85,7 @@ type HomeEvent = EventCommon &
   )
 
 function EventsList({ mobileDrawer = false }: { mobileDrawer?: boolean }) {
+  const { t } = useI18n()
   const events = store.events.use() ?? []
   const [isExpanded, setIsExpanded] = useState(false)
   const touchStartYRef = useRef<number | null>(null)
@@ -137,9 +139,9 @@ function EventsList({ mobileDrawer = false }: { mobileDrawer?: boolean }) {
         {mobileDrawer ? (
           <div className="mx-auto h-1 w-10 my-1 rounded-full bg-muted-foreground/35" />
         ) : null}
-        <CardTitle className="text-base">Live Activity</CardTitle>
+        <CardTitle className="text-base">{t('i18n_home.live_activity')}</CardTitle>
         <CardDescription className="hidden sm:block">
-          Recent events and health signals
+          {t('i18n_home.recent_events_description')}
         </CardDescription>
       </CardHeader>
       <CardContent
@@ -176,6 +178,7 @@ function levelClassname(level: EventsLevel) {
 }
 
 function EventRow({ event }: { event: HomeEvent }) {
+  const { t } = useI18n()
   const isHealthServiceDown = event.category === 'health' && event.action === 'service_down'
   const isIdleError = event.category === 'idle_event' && event.action === 'error'
 
@@ -184,14 +187,14 @@ function EventRow({ event }: { event: HomeEvent }) {
   switch (event.category) {
     case 'health':
       icon = <Activity className="size-3.5" />
-      label = 'health'
+      label = t('i18n_home.event_health')
       break
     case 'pool.proxmox_nodes':
     case 'pool.http_routes':
     case 'pool.stream_routes':
     case 'pool.excluded_routes':
       icon = <RouteIcon className="size-3.5" />
-      label = 'proxy'
+      label = t('i18n_home.event_proxy')
       break
     case 'provider_event':
       icon = <Box className="size-3.5" />
@@ -199,19 +202,19 @@ function EventRow({ event }: { event: HomeEvent }) {
       break
     case 'acl_event':
       icon = <Shield className="size-3.5" />
-      label = 'acl'
+      label = t('i18n_home.event_acl')
       break
     case 'http_event':
       icon = <Shield className="size-3.5" />
-      label = 'http'
+      label = t('i18n_home.event_http')
       break
     case 'idle_event':
       icon = <Moon className="size-3.5" />
-      label = 'idle'
+      label = t('i18n_home.event_idle')
       break
     default:
       icon = <FileQuestionMark className="size-3.5" />
-      label = 'unknown'
+      label = t('i18n_home.event_unknown')
   }
 
   return (
@@ -278,42 +281,59 @@ function RelTimeBadge({
   )
 }
 
-function idleEventSummary(action: string, status?: string, message?: string) {
+type TranslateFn = (key: string, params?: Record<string, string | number>) => string
+
+const wakingDependencyPrefix = /^Waking dependency:\s*/i
+const dependencyWokePrefix = /^Dependency woke:\s*/i
+
+function idleEventSummary(t: TranslateFn, action: string, status?: string, message?: string) {
   switch (action) {
     case 'starting':
-      return 'is starting'
+      return t('i18n_home.is_starting')
     case 'ready':
-      return 'is ready'
+      return t('i18n_home.is_ready')
     case 'napping':
     case 'sleep':
-      return status === 'paused' ? 'was paused' : 'went to sleep'
+      return status === 'paused' ? t('i18n_home.was_paused') : t('i18n_home.went_to_sleep')
     case 'awaken':
-      return 'woke up'
-    case 'waking_dep':
-      return message?.replace(/^Waking dependency:\s*/i, 'is waking ') || 'is waking a dependency'
-    case 'dep_ready':
-      return (
-        message?.replace(/^Dependency woke:\s*/i, 'dependency ready: ') || 'dependency is ready'
-      )
+      return t('i18n_home.woke_up')
+    case 'waking_dep': {
+      if (message && wakingDependencyPrefix.test(message)) {
+        return t('i18n_home.is_waking_name', {
+          name: message.replace(wakingDependencyPrefix, ''),
+        })
+      }
+      return message || t('i18n_home.is_waking_dependency')
+    }
+    case 'dep_ready': {
+      if (message && dependencyWokePrefix.test(message)) {
+        return t('i18n_home.dependency_ready_named', {
+          name: message.replace(dependencyWokePrefix, ''),
+        })
+      }
+      return message || t('i18n_home.dependency_is_ready')
+    }
     case 'container_woke':
-      return 'started'
+      return t('i18n_home.started')
     case 'waiting_ready':
-      return 'is waiting to become ready'
+      return t('i18n_home.is_waiting_ready')
     case 'error':
     case 'sleep_error':
-      return 'failed'
+      return t('i18n_home.event_failed')
     default:
       return message || action.replaceAll('_', ' ')
   }
 }
 
 function EventData({ event }: { event: HomeEvent }) {
+  const { t } = useI18n()
   switch (event.category) {
     case 'pool.proxmox_nodes': {
       if (event.action === 'removed') {
         return (
           <span>
-            <strong>{event.data.display || event.data.name}</strong> removed
+            <strong>{event.data.display || event.data.name}</strong>{' '}
+            {t('i18n_home.event_removed')}
           </span>
         )
       }
@@ -327,10 +347,10 @@ function EventData({ event }: { event: HomeEvent }) {
     case 'pool.stream_routes':
     case 'pool.excluded_routes': {
       const names = {
-        'pool.http_routes': 'HTTP route',
-        'pool.stream_routes': 'Stream route',
-        'pool.excluded_routes': 'Excluded route',
-      } as const
+        'pool.http_routes': t('i18n_home.http_route'),
+        'pool.stream_routes': t('i18n_home.stream_route'),
+        'pool.excluded_routes': t('i18n_home.excluded_route'),
+      }
       const type = names[event.category]
       return (
         <span>
@@ -349,7 +369,7 @@ function EventData({ event }: { event: HomeEvent }) {
             <strong>{event.data.actor}</strong> {event.action}
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">
-            Provider: {event.data.provider}
+            {t('i18n_home.provider_label', { provider: event.data.provider })}
           </div>
         </div>
       )
@@ -358,7 +378,7 @@ function EventData({ event }: { event: HomeEvent }) {
       return (
         <div className="space-y-0.5">
           <span>
-            IP Blocked <strong>{event.data.ip}</strong>
+            {t('i18n_home.ip_blocked')} <strong>{event.data.ip}</strong>
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">{event.data.reason}</div>
         </div>
@@ -368,10 +388,11 @@ function EventData({ event }: { event: HomeEvent }) {
       return (
         <div className="space-y-0.5">
           <span>
-            {event.data.source} blocked <strong>{event.data.remote_ip}</strong>
+            {t('i18n_home.blocked_source', { source: event.data.source })}{' '}
+            <strong>{event.data.remote_ip}</strong>
           </span>
           <div className="text-xs text-muted-foreground wrap-break-word">
-            to {event.data.request_url}
+            {t('i18n_home.to_url', { url: event.data.request_url })}
           </div>
           <div className="text-xs text-muted-foreground wrap-break-word">{event.data.reason}</div>
         </div>
@@ -383,7 +404,8 @@ function EventData({ event }: { event: HomeEvent }) {
           return (
             <div className="space-y-0.5">
               <span>
-                <strong>{event.data.name}</strong> went down
+                <strong>{event.data.name}</strong>{' '}
+                {t('i18n_home.event_went_down')}
               </span>
               {event.data.detail ? (
                 <div className="text-xs text-muted-foreground wrap-break-word">
@@ -395,14 +417,20 @@ function EventData({ event }: { event: HomeEvent }) {
         case 'service_up':
           return (
             <span>
-              <strong>{event.data.name}</strong> is up ({event.data.latency}ms)
+              <strong>{event.data.name}</strong>{' '}
+              {t('i18n_home.event_is_up', { latency: event.data.latency })}
             </span>
           )
       }
     }
     case 'idle_event': {
       const name = event.data.route || event.data.container
-      const summary = idleEventSummary(event.action, event.data.status, event.data.message)
+      const summary = idleEventSummary(
+        t,
+        event.action,
+        event.data.status,
+        event.data.message
+      )
       return (
         <div className="space-y-0.5">
           <span>

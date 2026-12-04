@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { ElementType, ReactNode } from 'react'
 import { Suspense, useCallback, useMemo } from 'react'
+import { useI18n } from '@/components/i18n'
 import SystemInfoGraphsProvider from '@/components/servers/content/SystemInfoGraphsProvider'
 import VersionText from '@/components/VersionText'
 import { useFragment } from '@/hooks/fragment'
@@ -52,6 +53,7 @@ export default function ServerContent() {
 }
 
 function SystemInfoGraphsPage() {
+  const { t } = useI18n()
   const selectedAgent = useFragment()
   const mainDisplayName = store.config.display_name.use()
   const agent = useMemo(() => selectedAgent || 'Main Server', [selectedAgent])
@@ -90,14 +92,14 @@ function SystemInfoGraphsPage() {
               <ServerStreamBadge
                 agent={agent}
                 selectedAgent={selectedAgent}
-                label="TCP Stream"
+                label={t('i18n_servers.tcp_stream')}
                 tone="tcp"
                 field="supports_tcp_stream"
               />
               <ServerStreamBadge
                 agent={agent}
                 selectedAgent={selectedAgent}
-                label="UDP Stream"
+                label={t('i18n_servers.udp_stream')}
                 tone="udp"
                 field="supports_udp_stream"
               />
@@ -121,80 +123,80 @@ function SystemInfoGraphsPage() {
         <MetricChart
           period={period}
           type="cpu_average"
-          label="CPU Usage"
-          description="Average CPU usage of the system"
+          label={t('i18n_servers.chart_cpu_usage')}
+          description={t('i18n_servers.chart_cpu_usage_desc')}
           yAxisFormatter={percentageFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="memory_usage"
-          label="Memory Usage"
-          description="Memory usage of the system"
+          label={t('i18n_servers.chart_memory_usage')}
+          description={t('i18n_servers.chart_memory_usage_desc')}
           yAxisFormatter={byteSizeFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="disks_read_speed"
-          label="Disk Read Speed"
-          description="Disk read speed by device"
+          label={t('i18n_servers.chart_disk_read_speed')}
+          description={t('i18n_servers.chart_disk_read_speed_desc')}
           yAxisFormatter={speedFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="disks_write_speed"
-          label="Disk Write Speed"
-          description="Disk write speed by device"
+          label={t('i18n_servers.chart_disk_write_speed')}
+          description={t('i18n_servers.chart_disk_write_speed_desc')}
           yAxisFormatter={speedFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="disks_iops"
-          label="Disk IOPS"
-          description="Disk IOPS by device"
+          label={t('i18n_servers.chart_disk_iops')}
+          description={t('i18n_servers.chart_disk_iops_desc')}
           yAxisFormatter={iopsFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="disk_usage"
-          label="Disk Usage"
-          description="Disk usage by partition"
+          label={t('i18n_servers.chart_disk_usage')}
+          description={t('i18n_servers.chart_disk_usage_desc')}
           yAxisFormatter={byteSizeFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="network_speed"
-          label="Network Speed"
-          description="Overall network speed of the system"
+          label={t('i18n_servers.chart_network_speed')}
+          description={t('i18n_servers.chart_network_speed_desc')}
           yAxisFormatter={speedFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="network_transfer"
-          label="Network Transfer"
-          description="Overall network transfer of the system"
+          label={t('i18n_servers.chart_network_transfer')}
+          description={t('i18n_servers.chart_network_transfer_desc')}
           yAxisFormatter={byteSizeFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="sensor_temperature"
-          label="Temperature"
-          description="Sensor temperature by device"
+          label={t('i18n_stats.temperature')}
+          description={t('i18n_servers.chart_temperature_desc')}
           yAxisFormatter={temperatureFormatter}
           agent={agent}
         />
         <MetricChart
           period={period}
           type="gpu_usage"
-          label="GPU Usage"
-          description="GPU busy percentage by engine"
+          label={t('i18n_servers.chart_gpu_usage')}
+          description={t('i18n_servers.chart_gpu_usage_desc')}
           yAxisFormatter={percentageFormatter}
           agent={agent}
           hideWhenEmpty
@@ -288,6 +290,7 @@ function SummaryCards({ agent, selectedAgent }: { agent: string; selectedAgent?:
 }
 
 function CpuSummaryCard({ agent }: { agent: string }) {
+  const { t } = useI18n()
   const cpuCurrent = store.useCompute(`systemInfo.${agent}.cpu_average`, value =>
     typeof value === 'number' && Number.isFinite(value) ? value : null
   )
@@ -297,7 +300,7 @@ function CpuSummaryCard({ agent }: { agent: string }) {
 
   return (
     <SummaryCard
-      label="CPU"
+      label={t('i18n_stats.cpu')}
       value={cpuUsage}
       status={cpuUsage === '—' ? '--' : cpuStatus}
       statusTone={deltaToneCN(cpuDelta)}
@@ -309,13 +312,14 @@ function CpuSummaryCard({ agent }: { agent: string }) {
 }
 
 function MemorySummaryCard({ agent }: { agent: string }) {
+  const { t } = useI18n()
   const memory = store.use(`systemInfo.${agent}.memory`)
   const memoryUsage = memory ? formatBytes(memory.used, { precision: 0 }) : '—'
-  const memoryStatus = memory ? 'stable' : '--'
+  const memoryStatus = memory ? t('i18n_servers.status_stable') : '--'
 
   return (
     <SummaryCard
-      label="Memory"
+      label={t('i18n_stats.memory')}
       value={memoryUsage}
       status={memoryStatus}
       icon={MemoryStick}
@@ -326,13 +330,14 @@ function MemorySummaryCard({ agent }: { agent: string }) {
 }
 
 function DiskSummaryCard({ agent }: { agent: string }) {
+  const { t } = useI18n()
   const disks = store.use(`systemInfo.${agent}.disks`)
   const diskUsage = formatRootDiskPercent(disks)
   const diskStatus = disks ? 'rootfs' : '--'
 
   return (
     <SummaryCard
-      label="Disk"
+      label={t('i18n_stats.disk')}
       value={diskUsage}
       status={diskStatus}
       icon={HardDrive}
@@ -343,6 +348,7 @@ function DiskSummaryCard({ agent }: { agent: string }) {
 }
 
 function NetworkSummaryCard({ agent }: { agent: string }) {
+  const { t } = useI18n()
   const [hasNetwork, ioSpeed] = store.useCompute(`systemInfo.${agent}.network`, value => [
     Boolean(value),
     value?.upload_speed + value?.download_speed,
@@ -362,7 +368,7 @@ function NetworkSummaryCard({ agent }: { agent: string }) {
 
   return (
     <SummaryCard
-      label="Network"
+      label={t('i18n_stats.network')}
       value={networkSpeed}
       status={
         networkStatus === '--' ? (
@@ -383,6 +389,7 @@ function NetworkSummaryCard({ agent }: { agent: string }) {
 }
 
 function TemperatureSummaryCard({ agent }: { agent: string }) {
+  const { t } = useI18n()
   const temperatureUnit = store.temperatureUnit.use()
   const { cpuTemp, cpuTempStatus } = useSensorsInfo(agent)
   const tempDelta = useDelta(cpuTemp ?? undefined, agent)
@@ -394,16 +401,16 @@ function TemperatureSummaryCard({ agent }: { agent: string }) {
       : tempDelta !== undefined
         ? formatTemperatureDelta(tempDelta, temperatureUnit)
         : cpuTempStatus === 'critical'
-          ? 'critical'
+          ? t('i18n_servers.status_critical')
           : cpuTempStatus === 'warning'
-            ? 'warning'
-            : 'stable'
+            ? t('i18n_servers.status_warning')
+            : t('i18n_servers.status_stable')
   const statusTone =
     tempDelta !== undefined ? deltaToneCN(-tempDelta) : temperatureStatusToneCN(cpuTempStatus)
 
   return (
     <SummaryCard
-      label="Temperature"
+      label={t('i18n_stats.temperature')}
       value={temperatureValue}
       status={temperatureStatus}
       icon={Thermometer}

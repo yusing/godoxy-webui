@@ -1,3 +1,4 @@
+import { useI18n } from '@/components/i18n'
 import { store } from '@/components/routes/store'
 import { formatBytes } from '@/lib/format'
 import { cn, getOwnValue } from '@/lib/utils'
@@ -100,6 +101,7 @@ export function StatsBar({ cells, isVisible, splitAfter }: StatsBarProps) {
 }
 
 export function ContainerStatsBar({ routeKey }: { routeKey: string }) {
+  const { t } = useI18n()
   const [isDocker, dockerRunning] = store.useCompute(
     'routeDetails',
     data => [
@@ -132,39 +134,39 @@ export function ContainerStatsBar({ routeKey }: { routeKey: string }) {
   if (isDocker && dockerStats) {
     const cells: StatsCellConfig[] = [
       {
-        label: 'RUNNING',
-        getValue: () => (dockerRunning ? 'Yes' : 'No'),
+        label: t('i18n_stats.running'),
+        getValue: () => (dockerRunning ? t('i18n_common.yes') : t('i18n_common.no')),
         className: dockerRunning ? 'ds-running' : 'ds-running-no',
         minWidth: '3rem',
       },
       {
-        label: 'CPU %',
+        label: t('i18n_stats.cpu_percent'),
         getValue: () => formatPercent(dockerStats.cpuPercent),
         className: 'ds-cpu',
         minWidth: '3.5rem',
       },
       {
-        label: 'MEM USAGE / LIMIT',
+        label: t('i18n_stats.mem_usage_limit'),
         getValue: () =>
           `${formatBytes(dockerStats.memoryUsage)} / ${formatBytes(dockerStats.memoryLimit)}`,
         className: 'ds-mem-usage',
         minWidth: '8rem',
       },
       {
-        label: 'MEM %',
+        label: t('i18n_stats.mem_percent'),
         getValue: () => formatPercent(dockerStats.memoryPercent),
         className: 'ds-mem-percent',
         minWidth: '3.5rem',
       },
       {
-        label: 'NET I/O',
+        label: t('i18n_stats.net_io'),
         getValue: () =>
           `${formatBytes(dockerStats.networkRx)} / ${formatBytes(dockerStats.networkTx)}`,
         className: 'ds-net',
         minWidth: '8rem',
       },
       {
-        label: 'BLOCK I/O',
+        label: t('i18n_stats.block_io'),
         getValue: () =>
           `${formatBytes(dockerStats.blockRead)} / ${formatBytes(dockerStats.blockWrite)}`,
         className: 'ds-block',
@@ -178,37 +180,37 @@ export function ContainerStatsBar({ routeKey }: { routeKey: string }) {
     const isRunning = lxcStats.status === 'running'
     const cells: StatsCellConfig[] = [
       {
-        label: 'Status',
+        label: t('i18n_common.status'),
         getValue: () => lxcStats.status,
         className: isRunning ? 'ds-status' : 'ds-status-stopped',
         minWidth: '4rem',
       },
       {
-        label: 'CPU %',
+        label: t('i18n_stats.cpu_percent'),
         getValue: () => lxcStats.cpuPercent,
         className: 'ds-cpu',
         minWidth: '3.5rem',
       },
       {
-        label: 'MEM USAGE / TOTAL',
+        label: t('i18n_stats.mem_usage_total'),
         getValue: () => lxcStats.memoryUsageAndLimit,
         className: 'ds-mem-usage',
         minWidth: '8rem',
       },
       {
-        label: 'MEM %',
+        label: t('i18n_stats.mem_percent'),
         getValue: () => lxcStats.memoryPercent,
         className: 'ds-mem-percent',
         minWidth: '3.5rem',
       },
       {
-        label: 'NET I/O',
+        label: t('i18n_stats.net_io'),
         getValue: () => lxcStats.networkRxTx,
         className: 'ds-net',
         minWidth: '8rem',
       },
       {
-        label: 'BLOCK I/O',
+        label: t('i18n_stats.block_io'),
         getValue: () => lxcStats.blockReadWrite,
         className: 'ds-block',
         minWidth: '8rem',
@@ -221,58 +223,58 @@ export function ContainerStatsBar({ routeKey }: { routeKey: string }) {
   if (isProxmox && nodeStats) {
     const cells: StatsCellConfig[] = [
       {
-        label: 'UPTIME',
+        label: t('i18n_stats.uptime'),
         getValue: () => nodeStats.uptime,
         className: 'ds-uptime',
         minWidth: '5rem',
       },
       {
-        label: 'PVE',
+        label: t('i18n_stats.pve'),
         getValue: () => nodeStats.pve_version,
         className: 'ds-pve',
       },
       {
-        label: 'KERNEL',
+        label: t('i18n_stats.kernel'),
         getValue: () => nodeStats.kernel_version,
         className: 'ds-kernel',
       },
       {
-        label: 'CPU MODEL',
+        label: t('i18n_stats.cpu_model'),
         getValue: () => nodeStats.cpu_model,
         className: 'ds-cpu-model',
       },
       {
-        label: 'CPU',
+        label: t('i18n_stats.cpu'),
         getValue: () => nodeStats.cpu_usage,
         className: 'ds-cpu',
         minWidth: '3.5rem',
       },
       {
-        label: 'MEM USAGE / TOTAL',
+        label: t('i18n_stats.mem_usage_total'),
         getValue: () => `${nodeStats.mem_usage} / ${nodeStats.mem_total}`,
         className: 'ds-mem-usage',
         minWidth: '8rem',
       },
       {
-        label: 'MEM %',
+        label: t('i18n_stats.mem_percent'),
         getValue: () => nodeStats.mem_pct,
         className: 'ds-mem-percent',
         minWidth: '3.5rem',
       },
       {
-        label: 'ROOTFS',
+        label: t('i18n_stats.rootfs'),
         getValue: () => `${nodeStats.rootfs_usage} / ${nodeStats.rootfs_total}`,
         className: 'ds-rootfs',
         minWidth: '7.5rem',
       },
       {
-        label: 'ROOTFS %',
+        label: t('i18n_stats.rootfs_percent'),
         getValue: () => nodeStats.rootfs_pct,
         className: 'ds-rootfs-percent',
         minWidth: '3.5rem',
       },
       {
-        label: 'LOAD AVG',
+        label: t('i18n_stats.load_avg'),
         getValue: () =>
           `${nodeStats.load_avg_1m}, ${nodeStats.load_avg_5m}, ${nodeStats.load_avg_15m}`,
         className: 'ds-load',

@@ -7,6 +7,7 @@ import {
 } from 'juststore'
 import { useEffect, useId, useMemo } from 'react'
 import { FieldValueSlot } from '@/components/form/delete-button'
+import { useI18n } from '@/components/i18n'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
@@ -63,6 +64,7 @@ export function StoreFieldInput<T extends FieldValues>({
   onKeyChange,
 }: Readonly<StoreFieldInputProps<T>>) {
   'use memo'
+  const { t } = useI18n()
   const vSchema = schema?.properties?.[fieldKey]
   const child = childWithDefault(state[fieldKey], vSchema)
 
@@ -97,7 +99,7 @@ export function StoreFieldInput<T extends FieldValues>({
             <Input
               readOnly={readonly}
               value={fieldKey}
-              placeholder={placeholder?.key ?? 'Key'}
+              placeholder={placeholder?.key ?? t('i18n_common.key')}
               onChange={({ target: { value } }) => {
                 state.rename(fieldKey, value)
                 onKeyChange?.(value)
@@ -151,7 +153,7 @@ export function StoreFieldInput<T extends FieldValues>({
                   onValueChange={v => update(v as T[typeof fieldKey])}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder={placeholder?.value ?? 'Value'} />
+                    <SelectValue placeholder={placeholder?.value ?? t('i18n_common.value')} />
                   </SelectTrigger>
                   <SelectContent>
                     {allowedValues.map(item => (
@@ -170,7 +172,7 @@ export function StoreFieldInput<T extends FieldValues>({
                   readOnly={readonly}
                   value={stringify(value) ?? ''}
                   type={getInputType(vSchema?.type)}
-                  placeholder={placeholder?.value ?? 'Value'}
+                  placeholder={placeholder?.value ?? t('i18n_common.value')}
                   onChange={({ target }) => update(target.value as T[typeof fieldKey])}
                 />
               )}

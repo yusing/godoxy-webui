@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 
 import { FieldRemoveTextButton } from '@/components/form/delete-button'
+import { useI18n } from '@/components/i18n'
 import { Input } from '@/components/ui/input'
 import type { JSONSchema } from '@/types/schema'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
@@ -98,6 +99,7 @@ export function ListInputItem<T extends string>({
   placeholder?: string
   readonly?: boolean
 }) {
+  const { t } = useI18n()
   return (
     <div className="group/list-row relative col-span-full w-full min-w-0">
       <div
@@ -138,7 +140,7 @@ export function ListInputItem<T extends string>({
         <FieldRemoveTextButton
           className="absolute top-1/2 z-10 -translate-y-1/2 right-1.5 max-md:opacity-100 md:pointer-events-none md:opacity-0 md:transition-opacity md:group-hover/list-row:pointer-events-auto md:group-hover/list-row:opacity-100 md:group-focus-within/list-row:pointer-events-auto md:group-focus-within/list-row:opacity-100"
           onClick={onItemDelete}
-          title="Remove from list"
+          title={t('i18n_form.remove_from_list')}
         />
       )}
     </div>

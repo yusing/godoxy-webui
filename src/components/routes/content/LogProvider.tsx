@@ -1,6 +1,7 @@
 import { getOwnValue } from '@/lib/utils'
 import type { Terminal } from '@xterm/xterm'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useI18n } from '@/components/i18n'
 import { formatLineForTerminal } from '@/components/routes/content/log_utils'
 import { store } from '@/components/routes/store'
 import { useWebSocketApi } from '@/hooks/websocket'
@@ -13,6 +14,7 @@ export default function LogProvider({
   routeKey: string
   termRef: React.RefObject<Terminal | null>
 }) {
+  const { t } = useI18n()
   const proxmox = store.useCompute('routeDetails', data => getOwnValue(data, routeKey)?.proxmox, [
     routeKey,
   ])
@@ -132,11 +134,14 @@ export default function LogProvider({
       const term = termRef.current
       if (term) {
         term.writeln(
-          formatLineForTerminal(`${new Date().toISOString()} No logs available`, 'docker')
+          formatLineForTerminal(
+            `${new Date().toISOString()} ${t('i18n_routes.no_logs_available')}`,
+            'docker'
+          )
         )
       }
     }
-  }, [endpoint, termRef])
+  }, [endpoint, termRef, t])
 
   useWebSocketApi<string>({
     endpoint,

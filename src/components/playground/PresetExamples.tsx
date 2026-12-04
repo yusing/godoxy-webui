@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '@/components/i18n'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -11,6 +12,7 @@ import { examples } from './examples'
 import { store } from './store'
 
 export default function PresetExamples() {
+  const { t } = useI18n()
   const [selectedExample, setSelectedExample] = useState<string>('')
 
   const loadExample = (exampleName: string) => {
@@ -32,12 +34,12 @@ export default function PresetExamples() {
     <div className="flex items-center gap-2">
       <Select value={selectedExample} onValueChange={value => value && loadExample(value)}>
         <SelectTrigger className="w-[250px]">
-          <SelectValue placeholder="Load an example..." />
+          <SelectValue placeholder={t('i18n_playground.load_example_placeholder')} />
         </SelectTrigger>
         <SelectContent>
           {examples.map(example => (
             <SelectItem key={example.name} value={example.name}>
-              {example.name}
+              {t(example.nameKey)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -66,7 +68,7 @@ export default function PresetExamples() {
             })
           }}
         >
-          Clear
+          {t('i18n_common.clear')}
         </Button>
       )}
     </div>

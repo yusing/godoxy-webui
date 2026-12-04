@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react'
 
 import { FieldValueSlot } from '@/components/form/delete-button'
+import { useI18n } from '@/components/i18n'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
@@ -52,6 +53,7 @@ function FieldInput<T>({
   readonly = false,
 }: Readonly<FieldInputProps<T>>) {
   'use memo'
+  const { t } = useI18n()
 
   const allowedValues = useMemo(
     () => getAllowedValues(schema, fieldKey)?.filter(e => e !== ''),
@@ -79,7 +81,7 @@ function FieldInput<T>({
             <Input
               readOnly={readonly}
               value={fieldKey}
-              placeholder={placeholder?.key ?? 'Key'}
+              placeholder={placeholder?.key ?? t('i18n_common.key')}
               onChange={({ target: { value } }) => onKeyChange(value, fieldValue)}
               className="text-xs"
             />
@@ -123,7 +125,7 @@ function FieldInput<T>({
           ) : allowedValues && allowedValues.length > 1 ? (
             <Select readOnly={readonly} value={stringify(fieldValue)} onValueChange={onChange}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={placeholder?.value ?? 'Value'} />
+                <SelectValue placeholder={placeholder?.value ?? t('i18n_common.value')} />
               </SelectTrigger>
               <SelectContent>
                 {allowedValues.map(item => (
@@ -138,7 +140,7 @@ function FieldInput<T>({
               readOnly={readonly}
               value={stringify(fieldValue)}
               type={getInputType(vSchema?.type)}
-              placeholder={placeholder?.value ?? 'Value'}
+              placeholder={placeholder?.value ?? t('i18n_common.value')}
               onChange={({ target: { value } }) => onChange(value)}
             />
           ) : null}

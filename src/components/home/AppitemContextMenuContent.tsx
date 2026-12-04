@@ -14,6 +14,7 @@ import { Link } from '@tanstack/react-router'
 import { type ObjectState, Render } from 'juststore'
 import { type KeyboardEvent, useState } from 'react'
 import { toast } from 'sonner'
+import { useI18n } from '@/components/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { HomepageItem } from '@/lib/api'
 import { api } from '@/lib/api-client'
@@ -57,6 +58,7 @@ export default function AppItemContextMenuContent({
   categoryIndex: number
   itemIndex: number
 }) {
+  const { t } = useI18n()
   const alias = state.alias.use()
   const [newCategoryDialogOpen, setNewCategoryDialogOpen] = useState(false)
   const [isMoving, setIsMoving] = useState(false)
@@ -107,7 +109,7 @@ export default function AppItemContextMenuContent({
     promise
       .then(() => {
         state.category.set(category)
-        toast.success(`Moved to "${category}"`)
+        toast.success(t('i18n_home.moved_to', { category }))
       })
       .catch(toastError)
       .finally(() => setIsMoving(false))
@@ -122,7 +124,7 @@ export default function AppItemContextMenuContent({
           }
         >
           <SquarePen className="size-4" />
-          Edit
+          {t('i18n_common.edit')}
         </ContextMenuItem>
         <MoveToSubmenu
           state={state}
@@ -136,12 +138,12 @@ export default function AppItemContextMenuContent({
               {visible ? (
                 <ContextMenuItem onClick={toggleVisibility}>
                   <EyeOff className="size-4" />
-                  Hide
+                  {t('i18n_home.hide')}
                 </ContextMenuItem>
               ) : (
                 <ContextMenuItem onClick={toggleVisibility}>
                   <Eye className="size-4" />
-                  Unhide
+                  {t('i18n_home.unhide')}
                 </ContextMenuItem>
               )}
               {/* Only visible items can be favorites */}
@@ -153,7 +155,7 @@ export default function AppItemContextMenuContent({
                       className={cn(favorite && 'text-primary')}
                     >
                       <Heart className="size-4" />
-                      {favorite ? 'Remove favorite' : 'Favorite'}
+                      {favorite ? t('i18n_home.remove_favorite') : t('i18n_home.favorite')}
                     </ContextMenuItem>
                   )}
                 </Render>
@@ -164,7 +166,7 @@ export default function AppItemContextMenuContent({
         <Link to="/routes" hash={alias} preload={false} onClick={() => setSelectedRoute(alias)}>
           <ContextMenuItem>
             <Info className="size-4" />
-            Details
+            {t('i18n_common.details')}
           </ContextMenuItem>
         </Link>
         <ContainerMenuItems state={state} />
@@ -193,6 +195,7 @@ function MoveToSubmenu({
   moveToCategory: (category: string) => void
   onNewCategory: () => void
 }) {
+  const { t } = useI18n()
   // Get current item's category
   const currentCategory = state.category.use()
 
@@ -205,7 +208,7 @@ function MoveToSubmenu({
     <ContextMenuSub>
       <ContextMenuSubTrigger>
         <Folder className="size-4" />
-        Move to
+        {t('i18n_home.move_to')}
       </ContextMenuSubTrigger>
       <ContextMenuSubContent>
         {categoryNames.map(category => (
@@ -220,7 +223,7 @@ function MoveToSubmenu({
         ))}
         <ContextMenuItem onClick={onNewCategory}>
           <Plus className="size-4 mr-2" />
-          New Category
+          {t('i18n_home.new_category')}
         </ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>
@@ -237,6 +240,7 @@ function NewCategoryDialog({
   onOpenChange: (open: boolean) => void
   onSave: (name: string) => void
 }) {
+  const { t } = useI18n()
   const [name, setName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -259,13 +263,11 @@ function NewCategoryDialog({
       <DialogOverlay className="backdrop-blur-xs" />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Category</DialogTitle>
-          <DialogDescription>
-            Enter a name for the new category. The item will be moved to this category.
-          </DialogDescription>
+          <DialogTitle>{t('i18n_home.new_category')}</DialogTitle>
+          <DialogDescription>{t('i18n_home.new_category_description')}</DialogDescription>
         </DialogHeader>
         <Input
-          placeholder="Category name"
+          placeholder={t('i18n_home.category_name')}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -273,10 +275,10 @@ function NewCategoryDialog({
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('i18n_common.cancel')}
           </Button>
           <Button onClick={handleSave} disabled={!name.trim() || isLoading}>
-            Save
+            {t('i18n_common.save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -287,28 +289,40 @@ function NewCategoryDialog({
 const containerItems = [
   {
     action: 'start',
-    label: 'Start',
     Icon: Play,
     className: 'text-success',
     enableIfDocker: (status: HealthStatusType) => status !== 'healthy',
   },
   {
     action: 'stop',
-    label: 'Stop',
     Icon: Square,
     className: 'text-error',
     enableIfDocker: (status: HealthStatusType) => status !== 'napping',
   },
   {
     action: 'restart',
-    label: 'Restart',
     Icon: RotateCw,
     className: 'text-warning',
     enableIfDocker: (status: HealthStatusType) => status !== 'napping',
   },
 ] as const
 
+function containerActionLabel(
+  t: (key: string, params?: Record<string, string | number>) => string,
+  action: (typeof containerItems)[number]['action']
+) {
+  switch (action) {
+    case 'start':
+      return t('i18n_home.start')
+    case 'stop':
+      return t('i18n_home.stop')
+    default:
+      return t('i18n_home.restart')
+  }
+}
+
 function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
+  const { t } = useI18n()
   const [alias, containerID, proxmox] = state.useCompute(
     item => [item.alias, item.container_id, item.proxmox] as const
   )
@@ -342,7 +356,7 @@ function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
       <Separator className="my-2" />
       {containerItems.map(item => (
         <ContextMenuItem
-          key={item.label}
+          key={item.action}
           className={item.className}
           disabled={!isActionEnabled(item)}
           onClick={() => {
@@ -354,7 +368,7 @@ function ContainerMenuItems({ state }: { state: ObjectState<HomepageItem> }) {
           }}
         >
           <item.Icon className={cn('w-4 h-4', item.className)} />
-          {item.label}
+          {containerActionLabel(t, item.action)}
         </ContextMenuItem>
       ))}
     </>

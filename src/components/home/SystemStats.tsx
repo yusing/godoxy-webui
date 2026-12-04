@@ -1,6 +1,7 @@
 import type { FieldPath } from 'juststore'
 import { Clock, Cpu, HardDrive, type LucideIcon, MemoryStick, Wifi } from 'lucide-react'
 import { Suspense } from 'react'
+import { useI18n } from '@/components/i18n'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -37,6 +38,7 @@ function SystemStatsMobile() {
 }
 
 function SystemStatsDesktop() {
+  const { t } = useI18n()
   const hasSecondaryDisk = Boolean(store.systemInfo.secondaryPartitionUsageDesc.use())
 
   return (
@@ -50,7 +52,7 @@ function SystemStatsDesktop() {
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
-                {stat.label}
+                {t(stat.labelKey)}
               </CardTitle>
               <stat.icon className="size-3.5 text-muted-foreground sm:size-4" />
             </div>
@@ -94,8 +96,8 @@ function SystemStatsDesktop() {
 
 type StatProp = {
   hideOnMobile?: boolean
-  label: string
-  mobileLabel: string
+  labelKey: string
+  mobileLabelKey: string
   icon: LucideIcon
   mobileValueMode?: 'percent' | 'description' | 'duration' | 'text' | 'networkSpeed'
   type: SystemStatValueType
@@ -108,6 +110,7 @@ type StatProp = {
 }
 
 function MobileStatRow({ stat }: { stat: StatProp }) {
+  const { t } = useI18n()
   const value = store.systemInfo[stat.key].use()
 
   const displayValue = (() => {
@@ -127,7 +130,7 @@ function MobileStatRow({ stat }: { stat: StatProp }) {
     <div className="flex items-center justify-between gap-2 col-span-2">
       <div className="flex items-center gap-2 text-muted-foreground">
         <stat.icon className="size-4" />
-        <span className="text-sm">{stat.mobileLabel}</span>
+        <span className="text-sm">{t(stat.mobileLabelKey)}</span>
       </div>
       <span className="text-sm font-medium tabular-nums">{displayValue}</span>
     </div>
@@ -136,8 +139,8 @@ function MobileStatRow({ stat }: { stat: StatProp }) {
 
 const statsProps = [
   {
-    label: 'Uptime',
-    mobileLabel: 'Up',
+    labelKey: 'i18n_stats.uptime',
+    mobileLabelKey: 'i18n_home.mobile_up',
     icon: Clock,
     mobileValueMode: 'duration',
     type: 'duration',
@@ -146,8 +149,8 @@ const statsProps = [
     descriptionKey: undefined,
   },
   {
-    label: 'CPU Usage',
-    mobileLabel: 'CPU',
+    labelKey: 'i18n_home.cpu_usage',
+    mobileLabelKey: 'i18n_stats.cpu',
     icon: Cpu,
     mobileValueMode: 'percent',
     type: 'progress',
@@ -156,8 +159,8 @@ const statsProps = [
     descriptionKey: undefined,
   },
   {
-    label: 'Memory',
-    mobileLabel: 'Mem',
+    labelKey: 'i18n_stats.memory',
+    mobileLabelKey: 'i18n_home.mobile_mem',
     icon: MemoryStick,
     mobileValueMode: 'description',
     type: 'progress',
@@ -166,8 +169,8 @@ const statsProps = [
     descriptionKey: 'memoryUsageDesc',
   },
   {
-    label: 'Disk Usage',
-    mobileLabel: 'Disk',
+    labelKey: 'i18n_home.disk_usage',
+    mobileLabelKey: 'i18n_stats.disk',
     icon: HardDrive,
     mobileValueMode: 'percent',
     type: 'progress',
@@ -179,8 +182,8 @@ const statsProps = [
   },
   {
     hideOnMobile: true,
-    label: 'Network',
-    mobileLabel: 'Net',
+    labelKey: 'i18n_stats.network',
+    mobileLabelKey: 'i18n_home.mobile_net',
     icon: Wifi,
     mobileValueMode: 'networkSpeed',
     type: 'text',

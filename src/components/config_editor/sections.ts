@@ -38,63 +38,63 @@ export type Section = {
 const configSections = [
   {
     id: 'autocert',
-    label: 'Certificates & Trust',
+    label: 'i18n_config.section_autocert',
     icon: Shield,
     Content: AutocertConfigContent,
     diffPaths: ['autocert', 'inbound_mtls_profiles'],
   },
   {
     id: 'access-control',
-    label: 'Access Control',
+    label: 'i18n_config.section_access_control',
     icon: Key,
     Content: AccessControlConfigContent,
     diffPaths: ['acl'],
   },
   {
     id: 'entrypoint',
-    label: 'Entrypoint',
+    label: 'i18n_config.section_entrypoint',
     icon: Globe,
     Content: EntrypointConfigContent,
     diffPaths: ['entrypoint'],
   },
   {
     id: 'route-providers',
-    label: 'Route Providers',
+    label: 'i18n_config.section_route_providers',
     icon: Route,
     Content: RouteProviderConfigContent,
     diffPaths: ['providers.include', 'providers.docker', 'provider.agents'],
   },
   {
     id: 'proxmox',
-    label: 'Proxmox',
+    label: 'i18n_config.section_proxmox',
     icon: Server,
     Content: ProxmoxConfigContent,
     diffPaths: ['providers.proxmox'],
   },
   {
     id: 'maxmind',
-    label: 'MaxMind',
+    label: 'i18n_config.section_maxmind',
     icon: Brain,
     Content: MaxmindConfigContent,
     diffPaths: ['providers.maxmind'],
   },
   {
     id: 'notifications',
-    label: 'Notifications',
+    label: 'i18n_config.section_notifications',
     icon: Bell,
     Content: NotificationsConfigContent,
     diffPaths: ['providers.notification'],
   },
   {
     id: 'match-domains',
-    label: 'Domain Matching',
+    label: 'i18n_config.section_match_domains',
     icon: Link,
     Content: DomainMatchingConfigContent,
     diffPaths: ['match_domains'],
   },
   {
     id: 'default-values',
-    label: 'Default Values',
+    label: 'i18n_config.section_default_values',
     icon: Settings,
     Content: DefaultValuesConfigContent,
     diffPaths: ['defaults'],
@@ -110,7 +110,7 @@ const configSections = [
 const middlewareSections = [
   {
     id: 'middleware-list',
-    label: 'Middleware List',
+    label: 'i18n_config.section_middleware_list',
     icon: SlidersHorizontal,
     Content: MiddlewareComposeFormContent,
   },
@@ -119,13 +119,13 @@ const middlewareSections = [
 const includeFileSections = [
   {
     id: 'route-list',
-    label: 'Route List',
+    label: 'i18n_config.section_route_list',
     icon: Route,
     Content: RouteListContent,
   },
   {
     id: 'new-route',
-    label: 'New Route',
+    label: 'i18n_config.section_new_route',
     icon: Plus,
     Content: NewRouteFormContent,
     preload: true,
@@ -133,7 +133,7 @@ const includeFileSections = [
 ] as const satisfies Section[]
 
 export const sectionsByFileType = {
-  config: { label: 'General Configurations', sections: configSections },
-  middleware: { label: 'Middleware Compose', sections: middlewareSections },
-  provider: { label: 'Include Files', sections: includeFileSections },
+  config: { label: 'i18n_config.group_config', sections: configSections },
+  middleware: { label: 'i18n_config.group_middleware', sections: middlewareSections },
+  provider: { label: 'i18n_config.group_provider', sections: includeFileSections },
 } as const
