@@ -96,7 +96,7 @@ bun run i18n:full    # check + sync + sort
 Output defaults to one line per message:
 
 ```text
-[info][i18n:check]keys.json: 15 groups, 667 keys
+[info][i18n:check]keys.json: 15 groups, 677 keys
 [warn][i18n:check]zh-CN.ini: missing key "home.category_all"
 [error][i18n:check]keys.json: duplicate group "common"
 ```
@@ -161,12 +161,28 @@ export function SaveButton() {
 }
 ```
 
-- `useI18n()` returns `{ locale, languages, setLocale, t }` and re-renders when the locale changes. Use it inside components.
+- `useI18n()` returns `{ locale, preference, languages, setLocale, t }` and re-renders when either value changes. `locale` is the resolved language, `preference` is what the user picked.
+- `setLocale('zh-CN')` stores a concrete language; `setLocale(SYSTEM_PREFERENCE)` stores `system` and resolves to the browser language. While the preference is `system`, the provider listens to `languagechange` and follows the browser.
 - `t(key, params)` interpolates `{name}` placeholders: `t('i18n_home.app_count', { count: 3 })`.
 - Non-component code may import the module level `t`; it always reads the current locale, but it does not trigger a re-render, so rendered text must come from the hook.
-- `I18nProvider` is mounted in `src/routes/__root.tsx`. The chosen locale is stored in `localStorage` under `godoxy.locale`, falls back to the browser languages, and keeps `<html lang>` in sync.
-- The switcher lives only in Settings, in the appearance section. It applies immediately; the login page has no switcher and simply follows the stored preference.
+- `I18nProvider` is mounted in `src/routes/__root.tsx`. The preference is stored in `localStorage` under `godoxy.locale` as `system` or a locale id, falls back to the browser languages, and keeps `<html lang>` in sync.
+- The switcher lives only in Settings, in the appearance section. It lists "follow system" first and then every locale; the login page has no switcher and simply follows the stored preference.
 - Unknown keys return the key itself, so a missing translation is visible instead of blank.
+
+## Tests
+
+37 tests cover the i18n layer:
+
+- the engine: `document` (parsing, sorting, round-trip), `validate` (every rule and its severity), `catalog` (fallback merge, aliases, duplicate ids), `runtime` (lookup, interpolation, preferences);
+- React: the provider following a stored preference, the switcher labels, and one translated page component;
+- the tooling: `scripts/i18n/cli.test.ts` drives `check`, `sync` and `sort` against a fixture directory, and covers argument parsing plus the text and JSON reporters.
+
+```bash
+bun test                                   # whole suite
+bun test src/components/i18n scripts/i18n  # i18n and tooling only
+```
+
+The tooling resolves its paths per call, so the tests point it at a fixture through `GODOXY_I18N_ROOT` instead of the real locale files.
 
 ## Workflows
 
@@ -196,5 +212,6 @@ Translate after an English change:
 ## Out of scope
 
 - The documentation site (`/docs`, MDX content and fumadocs own strings) stays English.
-- JSON schema descriptions under `src/types/godoxy/` are generated from the backend and are not translated.
+- JSON schema titles and descriptions under `src/types/godoxy/` are generated from the backend and are not translated, so config editor field labels that come from the schema stay English.
+- The rules cheatsheet in the playground (`src/generated/rules-cheatsheet.json`) is generated data and has no keys yet.
 - Test files, code samples, data values, CSS classes and API field names are not translated.

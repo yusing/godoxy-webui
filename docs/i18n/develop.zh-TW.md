@@ -96,7 +96,7 @@ bun run i18n:full    # check + sync + sort
 輸出預設為每則訊息一行:
 
 ```text
-[info][i18n:check]keys.json: 15 groups, 667 keys
+[info][i18n:check]keys.json: 15 groups, 677 keys
 [warn][i18n:check]zh-CN.ini: missing key "home.category_all"
 [error][i18n:check]keys.json: duplicate group "common"
 ```
@@ -161,12 +161,28 @@ export function SaveButton() {
 }
 ```
 
-- `useI18n()` 回傳 `{ locale, languages, setLocale, t }`,並在語言變更時重新渲染。請在元件內使用它。
+- `useI18n()` 回傳 `{ locale, preference, languages, setLocale, t }`,兩者任一變更都會重新渲染。`locale` 是解析後的語言,`preference` 是使用者選擇的值。
+- `setLocale('zh-CN')` 儲存具體語言;`setLocale(SYSTEM_PREFERENCE)` 儲存 `system` 並解析為瀏覽器語言。偏好為 `system` 時,provider 會監聽 `languagechange` 跟隨瀏覽器。
 - `t(key, params)` 會插值 `{name}` 佔位符: `t('i18n_home.app_count', { count: 3 })`。
 - 非元件的程式碼可以匯入模組層級的 `t`;它總是讀取目前的語言,但不會觸發重新渲染,因此要渲染的文字必須來自 hook。
-- `I18nProvider` 掛載於 `src/routes/__root.tsx`。所選語言儲存在 `localStorage` 的 `godoxy.locale` 之下,找不到時兜底到瀏覽器語言,並讓 `<html lang>` 保持同步。
-- 語言切換器只出現在設定頁的外觀分區,切換立即生效;登入頁不提供切換器,直接沿用已儲存的偏好。
+- `I18nProvider` 掛載於 `src/routes/__root.tsx`。偏好儲存在 `localStorage` 的 `godoxy.locale` 之下,值為 `system` 或語系 id,找不到時兜底到瀏覽器語言,並讓 `<html lang>` 保持同步。
+- 語言切換器只出現在設定頁的外觀分區,第一項是「跟隨系統」,其後是各語言;登入頁不提供切換器,直接沿用已儲存的偏好。
 - 未知的鍵會回傳鍵本身,因此缺少翻譯時會顯示出來,而不是一片空白。
+
+## 測試
+
+37 個測試涵蓋 i18n 層:
+
+- 引擎: `document`(解析、排序、寫回往返)、`validate`(每條規則與其等級)、`catalog`(備援合併、別名、重複 id)、`runtime`(查找、插值、偏好);
+- React: provider 跟隨已儲存的偏好、切換器的標籤,以及一個已翻譯的頁面元件;
+- 工具鏈: `scripts/i18n/cli.test.ts` 以臨時 fixture 驅動 `check`、`sync`、`sort`,並涵蓋參數解析與文字/JSON 輸出。
+
+```bash
+bun test                                   # whole suite
+bun test src/components/i18n scripts/i18n  # i18n and tooling only
+```
+
+工具鏈的路徑依呼叫解析,因此測試以 `GODOXY_I18N_ROOT` 指向 fixture,而不是真實的語言檔案。
 
 ## 工作流程
 
@@ -196,5 +212,6 @@ export function SaveButton() {
 ## 不在範圍內
 
 - 文件網站 (`/docs`、MDX 內容與 fumadocs 自有的字串) 維持英文。
-- `src/types/godoxy/` 下的 JSON schema 描述由後端產生,不進行翻譯。
+- `src/types/godoxy/` 下的 JSON schema 標題與描述由後端產生,不進行翻譯,因此設定編輯器中由 schema 衍生的欄位標籤仍是英文。
+- 測試區的規則速查表 (`src/generated/rules-cheatsheet.json`) 屬於產生資料,目前沒有對應的鍵。
 - 測試檔案、程式碼範例、資料值、CSS 類別與 API 欄位名稱不進行翻譯。

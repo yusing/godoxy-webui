@@ -96,7 +96,7 @@ bun run i18n:full    # check + sync + sort
 输出默认每条消息一行:
 
 ```text
-[info][i18n:check]keys.json: 15 groups, 667 keys
+[info][i18n:check]keys.json: 15 groups, 677 keys
 [warn][i18n:check]zh-CN.ini: missing key "home.category_all"
 [error][i18n:check]keys.json: duplicate group "common"
 ```
@@ -161,12 +161,28 @@ export function SaveButton() {
 }
 ```
 
-- `useI18n()` 返回 `{ locale, languages, setLocale, t }`,并在语言变化时重新渲染。请在组件内使用它。
+- `useI18n()` 返回 `{ locale, preference, languages, setLocale, t }`,两者任一变化都会重新渲染。`locale` 是解析后的语言,`preference` 是用户选择的值。
+- `setLocale('zh-CN')` 保存具体语言;`setLocale(SYSTEM_PREFERENCE)` 保存 `system` 并解析为浏览器语言。偏好为 `system` 时,provider 会监听 `languagechange` 跟随浏览器。
 - `t(key, params)` 会插值 `{name}` 占位符: `t('i18n_home.app_count', { count: 3 })`。
 - 非组件代码可以导入模块级 `t`;它始终读取当前语言,但不会触发重新渲染,因此渲染出的文本必须来自 hook。
-- `I18nProvider` 挂载在 `src/routes/__root.tsx`。所选语言保存在 `localStorage` 的 `godoxy.locale` 下,缺失时兜底到浏览器语言,并保持 `<html lang>` 同步。
-- 语言切换器只出现在设置页的外观分区,切换立即生效;登录页不提供切换器,直接沿用已保存的偏好。
+- `I18nProvider` 挂载在 `src/routes/__root.tsx`。偏好保存在 `localStorage` 的 `godoxy.locale` 下,值为 `system` 或语言 id,缺失时兜底到浏览器语言,并保持 `<html lang>` 同步。
+- 语言切换器只出现在设置页的外观分区,第一项是「跟随系统」,其后是各语言;登录页不提供切换器,直接沿用已保存的偏好。
 - 未知的键会返回键本身,因此缺失的翻译是可见的,而不是空白。
+
+## 测试
+
+37 个测试覆盖 i18n 层:
+
+- 引擎: `document`(解析、排序、写回往返)、`validate`(每条规则及其级别)、`catalog`(兜底合并、别名、重复 id)、`runtime`(查找、插值、偏好);
+- React: provider 跟随已保存的偏好、切换器的标签,以及一个已翻译的页面组件;
+- 工具链: `scripts/i18n/cli.test.ts` 用临时 fixture 驱动 `check`、`sync`、`sort`,并覆盖参数解析与文本/JSON 输出。
+
+```bash
+bun test                                   # whole suite
+bun test src/components/i18n scripts/i18n  # i18n and tooling only
+```
+
+工具链的路径按调用解析,因此测试通过 `GODOXY_I18N_ROOT` 指向 fixture,而不是真实的语言文件。
 
 ## 工作流程
 
@@ -196,5 +212,6 @@ export function SaveButton() {
 ## 不在范围内
 
 - 文档站点 (`/docs`、MDX 内容以及 fumadocs 自有的字符串)保持英文。
-- `src/types/godoxy/` 下的 JSON schema 描述由后端生成,不进行翻译。
+- `src/types/godoxy/` 下的 JSON schema 标题与描述由后端生成,不进行翻译,因此配置编辑器里由 schema 派生的字段标签仍是英文。
+- 演练场的规则速查表 (`src/generated/rules-cheatsheet.json`) 属于生成数据,目前没有对应键。
 - 测试文件、代码示例、数据值、CSS 类和 API 字段名不进行翻译。
