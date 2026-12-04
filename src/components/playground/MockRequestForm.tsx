@@ -35,13 +35,20 @@ export default function MockRequestForm() {
       <FieldLegend>{t('playground.request.title')}</FieldLegend>
       <FieldGroup>
         <div className="grid grid-cols-2 gap-4">
-          <StoreSelectField state={store.mockRequest.method} options={HTTP_METHODS} />
-          <StoreInputField state={store.mockRequest.path} />
+          <StoreSelectField
+            state={store.mockRequest.method}
+            title={t('playground.results.method')}
+            options={HTTP_METHODS}
+          />
+          <StoreInputField state={store.mockRequest.path} title={t('playground.results.path')} />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <StoreInputField state={store.mockRequest.host} />
-          <StoreInputField state={store.mockRequest.remoteIP} />
+          <StoreInputField state={store.mockRequest.host} title={t('playground.results.host')} />
+          <StoreInputField
+            state={store.mockRequest.remoteIP}
+            title={t('playground.request.remoteIp')}
+          />
         </div>
 
         <RenderWithUpdate state={store.mockRequest.headers}>
@@ -93,6 +100,7 @@ export default function MockRequestForm() {
           className="border rounded-md"
           readOnly={false}
           state={store.mockRequest.body}
+          title={t('playground.results.body')}
           language="json"
           extensions={[json()]}
         />

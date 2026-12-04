@@ -2,6 +2,7 @@ import { isEqual } from 'juststore'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-use'
 import { CSRF_HEADER_NAME, getCSRFToken, getCSRFWebSocketProtocol } from '@/lib/csrf'
+import { i18n } from '@/i18n'
 import { logger } from '@/lib/logger'
 import { ReadyState, useWebSocket } from '@/lib/react-use-websocket'
 import {
@@ -112,9 +113,13 @@ export function useWebSocketApi<TMessage, TSubscription = any>({
         handleErrorRef.current?.(null)
       } else if (event.code === 1006) {
         // Abnormal closure (likely network issue or server disconnect)
-        handleErrorRef.current?.('Connection lost unexpectedly')
+        handleErrorRef.current?.(i18n.t('common.connectionLostUnexpectedly'))
       } else {
-        handleErrorRef.current?.(`Connection closed: ${event.reason || 'Unknown reason'}`)
+        handleErrorRef.current?.(
+          i18n.t('common.connectionClosed', {
+            reason: event.reason || i18n.t('common.unknownReason'),
+          })
+        )
       }
 
       if (shouldProbeSessionAfterWebSocketClose(shouldConnect, event.code)) {

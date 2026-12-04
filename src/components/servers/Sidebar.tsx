@@ -91,6 +91,7 @@ function ServerList({ agentList, selected }: { agentList: readonly string[]; sel
 }
 
 function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolean }) {
+  const { t } = useTranslation()
   const mainDisplayName = store.config.display_name.use()
   const agentKey = agent || 'GoDoxy'
   const displayName = agent || mainDisplayName || 'GoDoxy'
@@ -155,35 +156,35 @@ function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolea
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Up"
+            label={t('servers.sidebar.up')}
             value={upload}
             icon={ArrowUp}
             iconTone="var(--ds-text-running)"
             valueClassName="text-(--ds-text-running)"
           />
           <SidebarMetric
-            label="Mem"
+            label={t('servers.sidebar.mem')}
             value={memory}
             icon={Activity}
             iconTone="var(--ds-net-bg)"
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Down"
+            label={t('servers.sidebar.down')}
             value={download}
             icon={ArrowDown}
             iconTone="var(--ds-text-net)"
             valueClassName="text-(--ds-text-net)"
           />
           <SidebarMetric
-            label="Disk"
+            label={t('servers.sidebar.disk')}
             value={disk}
             icon={HardDrive}
             iconTone="var(--ds-mem-percent-bg)"
             valueClassName="text-foreground"
           />
           <SidebarMetric
-            label="Temp"
+            label={t('servers.sidebar.temp')}
             value={temperatureValue}
             icon={Thermometer}
             iconTone="var(--ds-status-stopped-bg)"
@@ -209,6 +210,7 @@ function ServerItem({ agent, isSelected }: { agent?: string; isSelected?: boolea
 }
 
 function CpuTemperatureToggle() {
+  const { t } = useTranslation()
   const [temperatureUnit, setTemperatureUnit] = store.temperatureUnit.useState()
 
   const UNIT_OPTIONS = [
@@ -218,7 +220,7 @@ function CpuTemperatureToggle() {
 
   return (
     <fieldset
-      aria-label="Temperature unit"
+      aria-label={t('servers.sidebar.temperatureUnit')}
       className="inline-flex h-8 items-center rounded-lg border border-border/70 bg-card/60 supports-backdrop-filter:bg-card/45 p-1"
     >
       {UNIT_OPTIONS.map(opt => (

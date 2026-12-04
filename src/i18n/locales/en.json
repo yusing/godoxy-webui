@@ -31,7 +31,12 @@
     "notSet": "Not set",
     "enabled": "Enabled",
     "disabled": "Disabled",
-    "step": "Step {{index}}"
+    "step": "Step {{index}}",
+    "toggleSidebar": "Toggle Sidebar",
+    "duplicate": "Duplicate",
+    "connectionLostUnexpectedly": "Connection lost unexpectedly",
+    "connectionClosed": "Connection closed: {{reason}}",
+    "unknownReason": "Unknown reason"
   },
   "nav": {
     "apps": "Apps",
@@ -355,7 +360,9 @@
       "notifyConfig": "Notify Config",
       "noNotificationProviders": "No notification providers configured",
       "allowList": "Allow List",
-      "denyList": "Deny List"
+      "denyList": "Deny List",
+      "allow": "Allow",
+      "deny": "Deny"
     },
     "defaultValues": {
       "healthCheck": "Health Check"
@@ -390,7 +397,17 @@
     "autocert": {
       "renew": "Renew",
       "renewLog": "Renew Log",
-      "waitingForLogs": "Waiting for logs..."
+      "waitingForLogs": "Waiting for logs...",
+      "currentCertificate": "Current certificate",
+      "noCertificates": "No certificates",
+      "noCertificateInfo": "No certificate info",
+      "loadError": "Could not load certificates",
+      "errorWithMessage": "Error: {{message}}",
+      "extraCertificates": "Extra certificates",
+      "extraCertificateN": "Extra certificate {{index}}",
+      "removeExtraCertificateN": "Remove extra certificate {{index}}",
+      "inboundMtlsProfiles": "Inbound mTLS Profiles",
+      "inboundMtlsProfilesDesc": "Named client-certificate trust profiles that can use the system CA store and additional PEM CA files."
     },
     "routeFiles": {
       "routeList": "Route List",
@@ -398,7 +415,36 @@
       "newRoute": "New Route:",
       "readonlyPreview": "Read-only Preview",
       "aliasRequired": "Alias is required",
-      "expectingRoutesObjects": "Expecting routes objects"
+      "expectingRoutesObjects": "Expecting routes objects",
+      "routeTypeReverseProxy": "Reverse Proxy",
+      "routeTypeFileServer": "File Server",
+      "routeTypeStream": "Stream",
+      "templateSuffix": "{{type}} Template",
+      "private": "Private",
+      "privateCustomTip": "Custom CIDR whitelist — adjust in route settings",
+      "privateRemoveTip": "Remove default CIDR whitelist",
+      "privateAddTip": "Add default CIDR whitelist",
+      "healthcheck": "Healthcheck",
+      "noHealthcheckTip": "No health check",
+      "dashboard": "Dashboard",
+      "showOnDashboardTip": "Show on dashboard",
+      "sections": {
+        "general": "General",
+        "fileServer": "File Server",
+        "httpConfig": "HTTP Config",
+        "sslConfig": "SSL Config",
+        "inboundMtls": "Inbound mTLS",
+        "healthcheck": "Healthcheck",
+        "proxmox": "Proxmox",
+        "idlewatcher": "Idlewatcher",
+        "middlewares": "Middlewares",
+        "rules": "Rules"
+      }
+    },
+    "middlewareCompose": {
+      "addStep": "Add middleware step",
+      "entryName": "Compose entry name",
+      "entryNameDesc": "Key for this middleware chain in the compose file; the tab and list header use this name."
     }
   },
   "playground": {
@@ -423,7 +469,8 @@
       "paramValue": "Parameter value",
       "cookies": "Cookies",
       "cookieName": "Cookie name",
-      "cookieValue": "Cookie value"
+      "cookieValue": "Cookie value",
+      "remoteIp": "Remote IP"
     },
     "response": {
       "title": "Mock Response",
@@ -470,13 +517,20 @@
       "itemsCount": "{{count}} items",
       "searchPlaceholder": "Search matchers, commands, variables...",
       "alias": "alias",
-      "action": "action"
+      "action": "action",
+      "sections": "Sections"
     }
   },
   "servers": {
     "sidebar": {
       "title": "Servers",
-      "controls": "Controls"
+      "controls": "Controls",
+      "up": "Up",
+      "down": "Down",
+      "mem": "Mem",
+      "disk": "Disk",
+      "temp": "Temp",
+      "temperatureUnit": "Temperature unit"
     },
     "addAgent": {
       "button": "Add agent",
@@ -501,7 +555,9 @@
       "adding": "Adding…",
       "addAgent": "Add Agent",
       "copiedToClipboard": "Copied to clipboard",
-      "agentAdded": "Agent added"
+      "agentAdded": "Agent added",
+      "name": "Name",
+      "port": "Port"
     },
     "content": {
       "tcpStream": "TCP Stream",

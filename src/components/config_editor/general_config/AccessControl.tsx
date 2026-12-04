@@ -22,7 +22,14 @@ export default function AccessControlConfigContent() {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <StoreRadioField state={acl.default.withDefault('allow')} options={['allow', 'deny']} />
+            <StoreRadioField
+              state={acl.default.withDefault('allow')}
+              title={t('common.default')}
+              options={[
+                { value: 'allow', label: t('config.accessControl.allow') },
+                { value: 'deny', label: t('config.accessControl.deny') },
+              ]}
+            />
             <StoreCheckboxField
               state={acl.allow_local.withDefault(true)}
               title={t('config.accessControl.allowLocal')}

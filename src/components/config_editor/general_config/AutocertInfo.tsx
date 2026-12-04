@@ -10,6 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DataList, DataListRow } from '@/components/ui/data-list'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { useTranslation } from '@/i18n'
 import type { CertInfo } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { formatTimestamp } from '@/lib/format'
@@ -41,6 +42,7 @@ function EmptyStateView({ title, description }: EmptyState) {
 }
 
 export default function AutocertInfo() {
+  const { t } = useTranslation()
   const {
     value: certInfo,
     error,
@@ -68,22 +70,22 @@ export default function AutocertInfo() {
   const emptyState: EmptyState | null = !certInfo
     ? error
       ? {
-          title: 'Could not load certificates',
-          description: `Error: ${error.message}`,
+          title: t('config.autocert.loadError'),
+          description: t('config.autocert.errorWithMessage', { message: error.message }),
         }
       : {
-          title: 'No certificate info',
+          title: t('config.autocert.noCertificateInfo'),
         }
     : certInfo.length === 0
       ? {
-          title: 'No certificates',
+          title: t('config.autocert.noCertificates'),
         }
       : null
 
   return (
     <Card className="overflow-visible">
       <CardHeader className="flex items-center justify-between gap-4">
-        <CardTitle>Current certificate</CardTitle>
+        <CardTitle>{t('config.autocert.currentCertificate')}</CardTitle>
         <Suspense>
           <AutocertRenewDialogButton />
         </Suspense>

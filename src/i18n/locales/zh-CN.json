@@ -31,7 +31,12 @@
     "notSet": "未设置",
     "enabled": "已启用",
     "disabled": "已禁用",
-    "step": "步骤 {{index}}"
+    "step": "步骤 {{index}}",
+    "toggleSidebar": "切换侧边栏",
+    "duplicate": "复制",
+    "connectionLostUnexpectedly": "连接意外断开",
+    "connectionClosed": "连接已关闭：{{reason}}",
+    "unknownReason": "未知原因"
   },
   "nav": {
     "apps": "应用",
@@ -355,7 +360,9 @@
       "notifyConfig": "通知配置",
       "noNotificationProviders": "未配置通知提供者",
       "allowList": "允许列表",
-      "denyList": "拒绝列表"
+      "denyList": "拒绝列表",
+      "allow": "允许",
+      "deny": "拒绝"
     },
     "defaultValues": {
       "healthCheck": "健康检查"
@@ -390,7 +397,17 @@
     "autocert": {
       "renew": "续期",
       "renewLog": "续期日志",
-      "waitingForLogs": "等待日志输出..."
+      "waitingForLogs": "等待日志输出...",
+      "currentCertificate": "当前证书",
+      "noCertificates": "暂无证书",
+      "noCertificateInfo": "无证书信息",
+      "loadError": "无法加载证书",
+      "errorWithMessage": "错误：{{message}}",
+      "extraCertificates": "额外证书",
+      "extraCertificateN": "额外证书 {{index}}",
+      "removeExtraCertificateN": "移除额外证书 {{index}}",
+      "inboundMtlsProfiles": "入站 mTLS 配置文件",
+      "inboundMtlsProfilesDesc": "可使用系统 CA 存储和额外 PEM CA 文件的命名客户端证书信任配置。"
     },
     "routeFiles": {
       "routeList": "路由列表",
@@ -398,7 +415,36 @@
       "newRoute": "新建路由：",
       "readonlyPreview": "只读预览",
       "aliasRequired": "别名为必填项",
-      "expectingRoutesObjects": "预期为路由对象"
+      "expectingRoutesObjects": "预期为路由对象",
+      "routeTypeReverseProxy": "反向代理",
+      "routeTypeFileServer": "文件服务器",
+      "routeTypeStream": "流转发",
+      "templateSuffix": "{{type}} 模板",
+      "private": "私有",
+      "privateCustomTip": "自定义 CIDR 白名单 — 请在路由设置中调整",
+      "privateRemoveTip": "移除默认 CIDR 白名单",
+      "privateAddTip": "添加默认 CIDR 白名单",
+      "healthcheck": "健康检查",
+      "noHealthcheckTip": "禁用健康检查",
+      "dashboard": "仪表板",
+      "showOnDashboardTip": "在仪表板中显示",
+      "sections": {
+        "general": "常规",
+        "fileServer": "文件服务器",
+        "httpConfig": "HTTP 配置",
+        "sslConfig": "SSL 配置",
+        "inboundMtls": "入站 mTLS",
+        "healthcheck": "健康检查",
+        "proxmox": "Proxmox",
+        "idlewatcher": "空闲休眠",
+        "middlewares": "中间件",
+        "rules": "规则"
+      }
+    },
+    "middlewareCompose": {
+      "addStep": "添加中间件步骤",
+      "entryName": "组合条目名称",
+      "entryNameDesc": "此中间件链在组合文件中的键名；标签页和列表标题均使用此名称。"
     }
   },
   "playground": {
@@ -423,7 +469,8 @@
       "paramValue": "参数值",
       "cookies": "Cookies",
       "cookieName": "Cookie 名称",
-      "cookieValue": "Cookie 值"
+      "cookieValue": "Cookie 值",
+      "remoteIp": "客户端 IP"
     },
     "response": {
       "title": "模拟响应",
@@ -470,13 +517,20 @@
       "itemsCount": "{{count}} 项",
       "searchPlaceholder": "搜索规则名称、示例、变量...",
       "alias": "别名",
-      "action": "动作"
+      "action": "动作",
+      "sections": "分类"
     }
   },
   "servers": {
     "sidebar": {
       "title": "服务器",
-      "controls": "控制"
+      "controls": "控制",
+      "up": "上行",
+      "down": "下行",
+      "mem": "内存",
+      "disk": "磁盘",
+      "temp": "温度",
+      "temperatureUnit": "温度单位"
     },
     "addAgent": {
       "button": "添加代理",
@@ -501,7 +555,9 @@
       "adding": "正在添加…",
       "addAgent": "添加代理",
       "copiedToClipboard": "已复制到剪贴板",
-      "agentAdded": "代理已添加"
+      "agentAdded": "代理已添加",
+      "name": "名称",
+      "port": "端口"
     },
     "content": {
       "tcpStream": "TCP 流",

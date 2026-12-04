@@ -187,7 +187,7 @@ export default function QuickReferenceCard() {
           >
             <div className="p-3">
               <div className="mb-2 text-[11px] font-semibold tracking-[0.22em] text-muted-foreground uppercase">
-                Sections
+                {t('playground.quickRef.sections')}
               </div>
               <nav className="space-y-1.5">
                 {filteredSections.length > 0 ? (
