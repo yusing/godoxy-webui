@@ -39,7 +39,8 @@ export function createThemeController(options: ThemeControllerOptions = {}) {
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null
 
-  let systemPrefersDark = $state<boolean>(mq?.matches ?? false)
+  const initialSystemDark = mq?.matches ?? false
+  let systemPrefersDark = $state<boolean>(initialSystemDark)
 
   const docEl =
     options.documentElement !== undefined
@@ -63,7 +64,7 @@ export function createThemeController(options: ThemeControllerOptions = {}) {
 
   mq?.addEventListener('change', onMediaChange)
 
-  const initialResolved = resolveTheme(pref.value, systemPrefersDark)
+  const initialResolved = resolveTheme(pref.value, initialSystemDark)
   applyToDom(initialResolved)
 
   return {

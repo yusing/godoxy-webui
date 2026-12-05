@@ -6,22 +6,70 @@
   },
   "nav": {
     "home": "Home",
+    "apps": "Apps",
     "routes": "Routes",
     "servers": "Servers",
     "config": "Config",
     "playground": "Playground",
-    "settings": "Settings"
+    "settings": "Settings",
+    "docs": "Docs",
+    "primary": "Primary navigation",
+    "openMenu": "Open navigation menu"
   },
   "status": {
     "connected": "Connected",
-    "reconnecting": "Reconnecting",
-    "offline": "Offline"
+    "reconnecting": "Reconnecting...",
+    "offline": "Offline",
+    "connectedHint": "WebSocket connected",
+    "reconnectHint": "Click to reconnect WebSockets"
   },
   "auth": {
     "loginTitle": "Sign in to GoDoxy",
+    "loginDescription": "Enter your credentials to access the GoDoxy console.",
     "username": "Username",
     "password": "Password",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "requiredFields": "Username and password are required.",
+    "invalidCredentials": "Invalid username or password."
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "system": "System"
+  },
+  "commandPalette": {
+    "title": "Command Palette",
+    "trigger": "Open command palette",
+    "placeholder": "Search pages, routes, servers, config, or actions...",
+    "empty": "No matching commands.",
+    "groups": {
+      "pages": "Pages",
+      "routes": "Routes",
+      "servers": "Servers",
+      "config": "Configuration",
+      "actions": "Quick Actions"
+    },
+    "actions": {
+      "themeLight": "Switch theme to Light",
+      "themeDark": "Switch theme to Dark",
+      "themeSystem": "Switch theme to System",
+      "reconnectWs": "Reconnect WebSockets"
+    }
+  },
+  "error": {
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you requested does not exist.",
+    "unexpectedTitle": "Something went wrong",
+    "unexpectedDescription": "An unexpected error occurred while loading this page."
+  },
+  "dashboard": {
+    "placeholderDescription": "App shell ready. Use the navigation bar or press ⌘K to jump between views."
   },
   "dirtyGuard": {
     "title": "Unsaved changes",
@@ -40,3 +88,4 @@
     "unknown": "Unknown"
   }
 }
+

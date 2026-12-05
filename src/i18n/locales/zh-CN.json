@@ -6,22 +6,70 @@
   },
   "nav": {
     "home": "首页",
+    "apps": "应用",
     "routes": "路由",
     "servers": "服务器",
     "config": "配置",
     "playground": "规则演练场",
-    "settings": "设置"
+    "settings": "设置",
+    "docs": "文档",
+    "primary": "主导航",
+    "openMenu": "打开导航菜单"
   },
   "status": {
     "connected": "已连接",
-    "reconnecting": "正在重连",
-    "offline": "已离线"
+    "reconnecting": "正在重连...",
+    "offline": "已离线",
+    "connectedHint": "WebSocket 已连接",
+    "reconnectHint": "点击重新连接 WebSocket"
   },
   "auth": {
     "loginTitle": "登录 GoDoxy",
+    "loginDescription": "输入凭据以访问 GoDoxy 控制台。",
     "username": "用户名",
     "password": "密码",
-    "signIn": "登录"
+    "signIn": "登录",
+    "signingIn": "正在登录...",
+    "requiredFields": "请输入用户名和密码。",
+    "invalidCredentials": "用户名或密码无效。"
+  },
+  "theme": {
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
+  "language": {
+    "label": "语言",
+    "system": "跟随系统"
+  },
+  "commandPalette": {
+    "title": "命令面板",
+    "trigger": "打开命令面板",
+    "placeholder": "搜索页面、路由、服务器、配置或快捷操作...",
+    "empty": "未找到匹配的命令。",
+    "groups": {
+      "pages": "页面",
+      "routes": "路由",
+      "servers": "服务器",
+      "config": "配置",
+      "actions": "快捷操作"
+    },
+    "actions": {
+      "themeLight": "切换为浅色主题",
+      "themeDark": "切换为深色主题",
+      "themeSystem": "主题跟随系统",
+      "reconnectWs": "重新连接 WebSocket"
+    }
+  },
+  "error": {
+    "notFoundTitle": "页面未找到",
+    "notFoundDescription": "您请求的页面不存在。",
+    "unexpectedTitle": "发生错误",
+    "unexpectedDescription": "加载此页面时发生意外错误。"
+  },
+  "dashboard": {
+    "placeholderDescription": "应用外壳已就绪。使用导航栏或按 ⌘K 在各视图之间快速切换。"
   },
   "dirtyGuard": {
     "title": "未保存的更改",
@@ -40,3 +88,4 @@
     "unknown": "未知"
   }
 }
+

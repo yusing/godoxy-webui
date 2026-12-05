@@ -1,0 +1,417 @@
+<script lang="ts">
+  import { page } from '$app/state'
+  import {
+    Check,
+    ExternalLink,
+    Globe,
+    LogOut,
+    Menu,
+    Monitor,
+    Moon,
+    RefreshCw,
+    Search,
+    Sun,
+  } from '@lucide/svelte'
+  import { onMount } from 'svelte'
+  import { i18n } from '@/i18n/index.svelte'
+  import { api } from '@/lib/api-client'
+  import { languageController } from '@/lib/language.svelte'
+  import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
+  import { performOIDCSafeLogout } from '@/lib/session-recovery'
+  import { themeController } from '@/lib/theme.svelte'
+  import { Button, DropdownMenu, DropdownMenuPrimitive, Sheet, Tooltip } from '@/lib/ui'
+  import { cn } from '@/lib/utils'
+  import { wsManager } from '@/lib/ws-manager.svelte'
+
+  interface Props {
+    onOpenCommandPalette: () => void
+  }
+
+  let { onOpenCommandPalette }: Props = $props()
+
+  let version = $state<string>('')
+  let mobileMenuOpen = $state(false)
+  let loggingOut = $state(false)
+
+  const isDev = import.meta.env.DEV
+
+  const navItems = $derived([
+    { href: '/', label: i18n.t('nav.apps'), exact: true, external: false },
+    { href: '/config', label: i18n.t('nav.config'), exact: false, external: false },
+    { href: '/routes', label: i18n.t('nav.routes'), exact: false, external: false },
+    { href: '/playground', label: i18n.t('nav.playground'), exact: false, external: false },
+    { href: '/servers', label: i18n.t('nav.servers'), exact: false, external: false },
+    { href: '/settings', label: i18n.t('nav.settings'), exact: false, external: false },
+    { href: '/docs', label: i18n.t('nav.docs'), exact: false, external: true },
+  ])
+
+  const languageOptions: { value: UILanguage; label: string }[] = [
+    { value: 'system', label: 'System' },
+    { value: 'en', label: 'English' },
+    { value: 'zh-CN', label: '简体中文' },
+    { value: 'zh-TW', label: '繁體中文' },
+  ]
+
+  const themeOptions = $derived<{ value: UITheme; label: string }[]>([
+    { value: 'light', label: i18n.t('theme.light') },
+    { value: 'dark', label: i18n.t('theme.dark') },
+    { value: 'system', label: i18n.t('theme.system') },
+  ])
+
+  function isNavActive(href: string, exact: boolean): boolean {
+    const pathname = page.url.pathname
+    if (exact) return pathname === href
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
+
+  const wsStatus = $derived(wsManager.status)
+  const wsPillStyles = $derived.by(() => {
+    switch (wsStatus) {
+      case 'connected':
+        return {
+          dot: 'bg-tone-running',
+          pill: 'border-tone-running/25 bg-tone-running/10 text-tone-running',
+          label: i18n.t('status.connected'),
+        }
+      case 'reconnecting':
+        return {
+          dot: 'bg-tone-napping animate-pulse',
+          pill: 'border-tone-napping/30 bg-tone-napping/10 text-tone-napping hover:bg-tone-napping/20 cursor-pointer',
+          label: i18n.t('status.reconnecting'),
+        }
+      default:
+        return {
+          dot: 'bg-tone-stopped',
+          pill: 'border-tone-stopped/30 bg-tone-stopped/10 text-tone-stopped hover:bg-tone-stopped/20 cursor-pointer',
+          label: i18n.t('status.offline'),
+        }
+    }
+  })
+
+  onMount(() => {
+    let cancelled = false
+    void api.version
+      .version({ format: 'text' })
+      .then((res) => {
+        if (!cancelled && typeof res.data === 'string') {
+          version = res.data.trim().replace(/^"|"$/g, '')
+        }
+      })
+      .catch(() => {
+        // version badge is optional when unauthenticated or offline
+      })
+    return () => {
+      cancelled = true
+    }
+  })
+
+  async function handleLogoutSubmit(event: SubmitEvent) {
+    event.preventDefault()
+    if (loggingOut) return
+    const form = event.currentTarget as HTMLFormElement | null
+    if (!form) return
+    loggingOut = true
+    try {
+      const ok = await performOIDCSafeLogout(form)
+      if (!ok) {
+        loggingOut = false
+      }
+    } catch {
+      loggingOut = false
+    }
+  }
+</script>
+
+<header
+  class="sticky top-0 z-40 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm sm:px-4"
+>
+  <!-- Left: Mobile menu trigger + Brand + Version -->
+  <div class="flex min-w-0 items-center gap-2">
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="md:hidden"
+      aria-label={i18n.t('nav.openMenu')}
+      onclick={() => {
+        mobileMenuOpen = true
+      }}
+    >
+      <Menu class="h-4 w-4" />
+    </Button>
+
+    <a
+      href="https://github.com/yusing/godoxy"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex items-center gap-2 rounded-md px-1 py-0.5 text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
+    >
+      <img src="/icon0.svg" alt="" width="20" height="20" class="h-5 w-5 shrink-0" />
+      <span class="truncate">{isDev ? 'GoDoxy (dev)' : i18n.t('app.title')}</span>
+    </a>
+
+    {#if version}
+      <!-- eslint-disable svelte/no-navigation-without-resolve -->
+      <a
+        href="/releases"
+        class="hidden rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground tabular-nums transition-colors hover:border-primary/40 hover:text-foreground sm:inline-flex"
+      >
+        {version}
+      </a>
+      <!-- eslint-enable svelte/no-navigation-without-resolve -->
+    {/if}
+  </div>
+
+  <!-- Center: Desktop navigation -->
+  <!-- eslint-disable svelte/no-navigation-without-resolve -->
+  <nav aria-label={i18n.t('nav.primary')} class="hidden items-center gap-0.5 md:flex">
+    {#each navItems as item (item.href)}
+      {#if item.external}
+        <a
+          href={item.href}
+          data-sveltekit-reload
+          class="inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        >
+          <span>{item.label}</span>
+          <ExternalLink class="h-3 w-3 opacity-60" />
+        </a>
+      {:else}
+        {@const active = isNavActive(item.href, item.exact)}
+        <a
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          class={cn(
+            'inline-flex h-8 items-center rounded-md px-2.5 text-xs font-medium transition-colors',
+            active
+              ? 'bg-secondary text-secondary-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          )}
+        >
+          {item.label}
+        </a>
+      {/if}
+    {/each}
+  </nav>
+  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+  <!-- Right: WS Pill, Command Palette, Language, Theme, Logout -->
+  <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+    <Tooltip
+      text={wsStatus === 'connected'
+        ? i18n.t('status.connectedHint')
+        : i18n.t('status.reconnectHint')}
+    >
+      {#snippet children({ props })}
+        <button
+          {...props}
+          type="button"
+          onclick={() => {
+            if (wsStatus !== 'connected') {
+              wsManager.reconnectAll()
+            }
+          }}
+          class={cn(
+            'inline-flex h-7 items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium transition-colors',
+            wsPillStyles.pill
+          )}
+        >
+          <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', wsPillStyles.dot)}></span>
+          <span class="hidden lg:inline">{wsPillStyles.label}</span>
+          {#if wsStatus !== 'connected'}
+            <RefreshCw class="h-3 w-3" />
+          {/if}
+        </button>
+      {/snippet}
+    </Tooltip>
+
+    <Button
+      variant="outline"
+      size="sm"
+      class="h-8 gap-1.5 px-2 text-muted-foreground hover:text-foreground"
+      aria-label={i18n.t('commandPalette.trigger')}
+      onclick={onOpenCommandPalette}
+    >
+      <Search class="h-3.5 w-3.5" />
+      <kbd
+        class="hidden rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px] leading-none sm:inline-block"
+      >
+        ⌘K
+      </kbd>
+    </Button>
+
+    <!-- Language Switcher -->
+    <DropdownMenu>
+      {#snippet trigger({ props })}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon-sm"
+          aria-label={i18n.t('language.label')}
+          class="hidden sm:inline-flex"
+        >
+          <Globe class="h-4 w-4" />
+        </Button>
+      {/snippet}
+      {#each languageOptions as opt (opt.value)}
+        <DropdownMenuPrimitive.Item
+          onSelect={() => {
+            languageController.setLanguage(opt.value)
+          }}
+          class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none select-none cursor-pointer data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+        >
+          <span>{opt.value === 'system' ? i18n.t('language.system') : opt.label}</span>
+          {#if languageController.preference === opt.value}
+            <Check class="h-3.5 w-3.5 text-primary" />
+          {/if}
+        </DropdownMenuPrimitive.Item>
+      {/each}
+    </DropdownMenu>
+
+    <!-- Theme Toggle -->
+    <DropdownMenu>
+      {#snippet trigger({ props })}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon-sm"
+          aria-label={i18n.t('theme.label')}
+          class="hidden sm:inline-flex"
+        >
+          {#if themeController.resolvedTheme === 'dark'}
+            <Moon class="h-4 w-4" />
+          {:else}
+            <Sun class="h-4 w-4" />
+          {/if}
+        </Button>
+      {/snippet}
+      {#each themeOptions as opt (opt.value)}
+        <DropdownMenuPrimitive.Item
+          onSelect={() => {
+            themeController.setTheme(opt.value)
+          }}
+          class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none select-none cursor-pointer data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+        >
+          <span class="inline-flex items-center gap-2">
+            {#if opt.value === 'light'}
+              <Sun class="h-3.5 w-3.5" />
+            {:else if opt.value === 'dark'}
+              <Moon class="h-3.5 w-3.5" />
+            {:else}
+              <Monitor class="h-3.5 w-3.5" />
+            {/if}
+            {opt.label}
+          </span>
+          {#if themeController.preference === opt.value}
+            <Check class="h-3.5 w-3.5 text-primary" />
+          {/if}
+        </DropdownMenuPrimitive.Item>
+      {/each}
+    </DropdownMenu>
+
+    <!-- OIDC-Safe Logout Form (single button with aria-label="Logout" in en) -->
+    <form method="post" action="/api/v1/auth/logout" onsubmit={handleLogoutSubmit}>
+      <input type="hidden" name="csrf_token" value="" />
+      <Tooltip text={i18n.t('app.logout')}>
+        {#snippet children({ props })}
+          <Button
+            {...props}
+            type="submit"
+            variant="ghost"
+            size="icon-sm"
+            disabled={loggingOut}
+            aria-label={i18n.t('app.logout')}
+          >
+            <LogOut class="h-4 w-4" />
+          </Button>
+        {/snippet}
+      </Tooltip>
+    </form>
+  </div>
+</header>
+
+<!-- Mobile Navigation Sheet -->
+<Sheet bind:open={mobileMenuOpen} side="left" title={i18n.t('app.title')}>
+  <!-- eslint-disable svelte/no-navigation-without-resolve -->
+  <div class="flex flex-col gap-4">
+    {#if version}
+      <a
+        href="/releases"
+        onclick={() => {
+          mobileMenuOpen = false
+        }}
+        class="inline-flex w-fit rounded-full border border-border bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground tabular-nums"
+      >
+        {version}
+      </a>
+    {/if}
+
+    <nav aria-label={i18n.t('nav.primary')} class="flex flex-col gap-1">
+      {#each navItems as item (item.href)}
+        {#if item.external}
+          <a
+            href={item.href}
+            data-sveltekit-reload
+            class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <span>{item.label}</span>
+            <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+          </a>
+        {:else}
+          {@const active = isNavActive(item.href, item.exact)}
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            onclick={() => {
+              mobileMenuOpen = false
+            }}
+            class={cn(
+              'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
+              active
+                ? 'bg-secondary text-secondary-foreground'
+                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            )}
+          >
+            {item.label}
+          </a>
+        {/if}
+      {/each}
+    </nav>
+  <!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+    <div class="space-y-3 border-t border-border pt-3">
+      <div class="space-y-1.5">
+        <div class="text-xs font-medium text-muted-foreground">{i18n.t('language.label')}</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          {#each languageOptions as opt (opt.value)}
+            <Button
+              variant={languageController.preference === opt.value ? 'secondary' : 'outline'}
+              size="xs"
+              onclick={() => {
+                languageController.setLanguage(opt.value)
+              }}
+            >
+              {opt.value === 'system' ? i18n.t('language.system') : opt.label}
+            </Button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-medium text-muted-foreground">{i18n.t('theme.label')}</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          {#each themeOptions as opt (opt.value)}
+            <Button
+              variant={themeController.preference === opt.value ? 'secondary' : 'outline'}
+              size="xs"
+              onclick={() => {
+                themeController.setTheme(opt.value)
+              }}
+            >
+              {opt.label}
+            </Button>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </div>
+</Sheet>
+

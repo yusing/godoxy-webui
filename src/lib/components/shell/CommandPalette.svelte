@@ -1,0 +1,299 @@
+<script lang="ts">
+  import { goto } from '$app/navigation'
+  import {
+    BookOpen,
+    FileCode2,
+    Globe,
+    LayoutGrid,
+    Monitor,
+    Moon,
+    Play,
+    RefreshCw,
+    Route,
+    Server,
+    Settings,
+    Sliders,
+    Sun,
+  } from '@lucide/svelte'
+  import { i18n } from '@/i18n/index.svelte'
+  import { api } from '@/lib/api-client'
+  import { languageController } from '@/lib/language.svelte'
+  import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
+  import { themeController } from '@/lib/theme.svelte'
+  import { Command, CommandDialog } from '@/lib/ui'
+  import { wsManager } from '@/lib/ws-manager.svelte'
+  import { shouldIgnoreGlobalShortcut } from './shortcuts'
+
+  interface Props {
+    open?: boolean
+  }
+
+  let { open = $bindable(false) }: Props = $props()
+
+  let query = $state('')
+  let routeAliases = $state<string[]>([])
+  let agentNames = $state<string[]>([])
+  let configFiles = $state<{ type: 'config' | 'provider' | 'middleware'; filename: string }[]>([])
+  let loadedOnce = $state(false)
+
+  const configSections = [
+    'autocert',
+    'entrypoint',
+    'providers',
+    'homepage',
+    'acl',
+    'maxmind',
+    'notification',
+    'match_domains',
+    'webui',
+  ] as const
+
+  async function loadDynamicEntries() {
+    const [routesRes, agentsRes, filesRes] = await Promise.allSettled([
+      api.route.list(),
+      api.agent.list(),
+      api.file.list(),
+    ])
+
+    if (routesRes.status === 'fulfilled' && Array.isArray(routesRes.value.data)) {
+      routeAliases = routesRes.value.data
+        .map((r) => r.alias)
+        .filter((a): a is string => typeof a === 'string' && a.length > 0)
+        .toSorted()
+    }
+
+    if (agentsRes.status === 'fulfilled' && Array.isArray(agentsRes.value.data)) {
+      agentNames = agentsRes.value.data
+        .map((a) => a.name)
+        .filter((n): n is string => typeof n === 'string' && n.length > 0)
+        .toSorted()
+    }
+
+    if (filesRes.status === 'fulfilled' && filesRes.value.data) {
+      const data = filesRes.value.data
+      const next: { type: 'config' | 'provider' | 'middleware'; filename: string }[] = []
+      for (const filename of data.config ?? []) {
+        next.push({ type: 'config', filename })
+      }
+      for (const filename of data.provider ?? []) {
+        next.push({ type: 'provider', filename })
+      }
+      for (const filename of data.middleware ?? []) {
+        next.push({ type: 'middleware', filename })
+      }
+      configFiles = next
+    }
+  }
+
+  $effect(() => {
+    if (open && !loadedOnce) {
+      loadedOnce = true
+      void loadDynamicEntries()
+    }
+    if (!open) {
+      query = ''
+    }
+  })
+
+  function handleGlobalKeyDown(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (shouldIgnoreGlobalShortcut(event.target)) return
+      event.preventDefault()
+      open = !open
+    }
+  }
+
+  $effect(() => {
+    if (typeof window === 'undefined') return
+    window.addEventListener('keydown', handleGlobalKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKeyDown)
+    }
+  })
+
+  function navigate(path: string) {
+    open = false
+    // eslint-disable-next-line svelte/no-navigation-without-resolve
+    void goto(path)
+  }
+
+  function openExternal(path: string) {
+    open = false
+    if (typeof window !== 'undefined') {
+      window.location.assign(path)
+    }
+  }
+
+  function applyTheme(next: UITheme) {
+    themeController.setTheme(next)
+    open = false
+  }
+
+  function applyLanguage(next: UILanguage) {
+    languageController.setLanguage(next)
+    open = false
+  }
+
+  const itemClass =
+    'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground outline-none select-none cursor-pointer data-[selected]:bg-accent data-[selected]:text-accent-foreground'
+  const headingClass =
+    'px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'
+</script>
+
+<CommandDialog
+  bind:open
+  bind:value={query}
+  title={i18n.t('commandPalette.title')}
+  placeholder={i18n.t('commandPalette.placeholder')}
+  emptyText={i18n.t('commandPalette.empty')}
+>
+  <Command.Group>
+    <Command.GroupHeading class={headingClass}>
+      {i18n.t('commandPalette.groups.pages')}
+    </Command.GroupHeading>
+    <Command.GroupItems>
+      <Command.Item value="apps home dashboard" onSelect={() => navigate('/')} class={itemClass}>
+        <LayoutGrid class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.apps')}</span>
+      </Command.Item>
+      <Command.Item value="routes proxy containers" onSelect={() => navigate('/routes')} class={itemClass}>
+        <Route class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.routes')}</span>
+      </Command.Item>
+      <Command.Item value="servers agents metrics" onSelect={() => navigate('/servers')} class={itemClass}>
+        <Server class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.servers')}</span>
+      </Command.Item>
+      <Command.Item value="config yaml editor" onSelect={() => navigate('/config')} class={itemClass}>
+        <FileCode2 class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.config')}</span>
+      </Command.Item>
+      <Command.Item value="playground rules test" onSelect={() => navigate('/playground')} class={itemClass}>
+        <Play class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.playground')}</span>
+      </Command.Item>
+      <Command.Item value="settings preferences" onSelect={() => navigate('/settings')} class={itemClass}>
+        <Settings class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.settings')}</span>
+      </Command.Item>
+      <Command.Item value="docs documentation wiki" onSelect={() => openExternal('/docs')} class={itemClass}>
+        <BookOpen class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('nav.docs')}</span>
+      </Command.Item>
+    </Command.GroupItems>
+  </Command.Group>
+
+  {#if routeAliases.length > 0}
+    <Command.Group>
+      <Command.GroupHeading class={headingClass}>
+        {i18n.t('commandPalette.groups.routes')}
+      </Command.GroupHeading>
+      <Command.GroupItems>
+        {#each routeAliases as alias (alias)}
+          <Command.Item
+            value="route {alias}"
+            onSelect={() => navigate(`/routes/${encodeURIComponent(alias)}`)}
+            class={itemClass}
+          >
+            <Route class="h-4 w-4 text-muted-foreground" />
+            <span class="truncate font-mono text-xs">{alias}</span>
+          </Command.Item>
+        {/each}
+      </Command.GroupItems>
+    </Command.Group>
+  {/if}
+
+  {#if agentNames.length > 0}
+    <Command.Group>
+      <Command.GroupHeading class={headingClass}>
+        {i18n.t('commandPalette.groups.servers')}
+      </Command.GroupHeading>
+      <Command.GroupItems>
+        {#each agentNames as agent (agent)}
+          <Command.Item
+            value="server agent {agent}"
+            onSelect={() => navigate(`/servers/${encodeURIComponent(agent)}`)}
+            class={itemClass}
+          >
+            <Server class="h-4 w-4 text-muted-foreground" />
+            <span class="truncate font-mono text-xs">{agent}</span>
+          </Command.Item>
+        {/each}
+      </Command.GroupItems>
+    </Command.Group>
+  {/if}
+
+  <Command.Group>
+    <Command.GroupHeading class={headingClass}>
+      {i18n.t('commandPalette.groups.config')}
+    </Command.GroupHeading>
+    <Command.GroupItems>
+      {#each configFiles as file (`${file.type}:${file.filename}`)}
+        <Command.Item
+          value="config file {file.type} {file.filename}"
+          onSelect={() =>
+            navigate(`/config/${file.type}/${encodeURIComponent(file.filename)}`)}
+          class={itemClass}
+        >
+          <FileCode2 class="h-4 w-4 text-muted-foreground" />
+          <span class="truncate font-mono text-xs">{file.filename}</span>
+          <span class="ml-auto text-[11px] text-muted-foreground">{file.type}</span>
+        </Command.Item>
+      {/each}
+      {#each configSections as section (section)}
+        <Command.Item
+          value="config section {section}"
+          onSelect={() => navigate(`/config/config/config.yml?section=${section}`)}
+          class={itemClass}
+        >
+          <Sliders class="h-4 w-4 text-muted-foreground" />
+          <span class="truncate font-mono text-xs">config.yml · {section}</span>
+        </Command.Item>
+      {/each}
+    </Command.GroupItems>
+  </Command.Group>
+
+  <Command.Group>
+    <Command.GroupHeading class={headingClass}>
+      {i18n.t('commandPalette.groups.actions')}
+    </Command.GroupHeading>
+    <Command.GroupItems>
+      <Command.Item value="theme light mode" onSelect={() => applyTheme('light')} class={itemClass}>
+        <Sun class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('commandPalette.actions.themeLight')}</span>
+      </Command.Item>
+      <Command.Item value="theme dark mode" onSelect={() => applyTheme('dark')} class={itemClass}>
+        <Moon class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('commandPalette.actions.themeDark')}</span>
+      </Command.Item>
+      <Command.Item value="theme system auto" onSelect={() => applyTheme('system')} class={itemClass}>
+        <Monitor class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('commandPalette.actions.themeSystem')}</span>
+      </Command.Item>
+      <Command.Item value="language english en" onSelect={() => applyLanguage('en')} class={itemClass}>
+        <Globe class="h-4 w-4 text-muted-foreground" />
+        <span>English</span>
+      </Command.Item>
+      <Command.Item value="language simplified chinese zh-CN" onSelect={() => applyLanguage('zh-CN')} class={itemClass}>
+        <Globe class="h-4 w-4 text-muted-foreground" />
+        <span>简体中文</span>
+      </Command.Item>
+      <Command.Item value="language traditional chinese zh-TW" onSelect={() => applyLanguage('zh-TW')} class={itemClass}>
+        <Globe class="h-4 w-4 text-muted-foreground" />
+        <span>繁體中文</span>
+      </Command.Item>
+      <Command.Item
+        value="reconnect websockets refresh connection"
+        onSelect={() => {
+          wsManager.reconnectAll()
+          open = false
+        }}
+        class={itemClass}
+      >
+        <RefreshCw class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('commandPalette.actions.reconnectWs')}</span>
+      </Command.Item>
+    </Command.GroupItems>
+  </Command.Group>
+</CommandDialog>
+

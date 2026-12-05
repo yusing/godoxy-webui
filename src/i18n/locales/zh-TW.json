@@ -6,22 +6,70 @@
   },
   "nav": {
     "home": "首頁",
+    "apps": "應用程式",
     "routes": "路由",
     "servers": "伺服器",
     "config": "設定",
     "playground": "規則演練場",
-    "settings": "偏好設定"
+    "settings": "偏好設定",
+    "docs": "文件",
+    "primary": "主導覽",
+    "openMenu": "開啟導覽選單"
   },
   "status": {
     "connected": "已連線",
-    "reconnecting": "重新連線中",
-    "offline": "已離線"
+    "reconnecting": "重新連線中...",
+    "offline": "已離線",
+    "connectedHint": "WebSocket 已連線",
+    "reconnectHint": "點擊重新連線 WebSocket"
   },
   "auth": {
     "loginTitle": "登入 GoDoxy",
+    "loginDescription": "請輸入帳號與密碼以存取 GoDoxy 主控台。",
     "username": "使用者名稱",
     "password": "密碼",
-    "signIn": "登入"
+    "signIn": "登入",
+    "signingIn": "登入中...",
+    "requiredFields": "請輸入使用者名稱與密碼。",
+    "invalidCredentials": "使用者名稱或密碼無效。"
+  },
+  "theme": {
+    "label": "佈景主題",
+    "light": "淺色",
+    "dark": "深色",
+    "system": "跟隨系統"
+  },
+  "language": {
+    "label": "語言",
+    "system": "跟隨系統"
+  },
+  "commandPalette": {
+    "title": "命令面板",
+    "trigger": "開啟命令面板",
+    "placeholder": "搜尋頁面、路由、伺服器、設定或快速動作...",
+    "empty": "找不到相符的命令。",
+    "groups": {
+      "pages": "頁面",
+      "routes": "路由",
+      "servers": "伺服器",
+      "config": "組態設定",
+      "actions": "快速動作"
+    },
+    "actions": {
+      "themeLight": "切換為淺色主題",
+      "themeDark": "切換為深色主題",
+      "themeSystem": "主題跟隨系統",
+      "reconnectWs": "重新連線 WebSocket"
+    }
+  },
+  "error": {
+    "notFoundTitle": "找不到頁面",
+    "notFoundDescription": "您請求的頁面不存在。",
+    "unexpectedTitle": "發生錯誤",
+    "unexpectedDescription": "載入此頁面時發生未預期的錯誤。"
+  },
+  "dashboard": {
+    "placeholderDescription": "應用程式外殼已就緒。請使用導覽列或按 ⌘K 快速切換檢視。"
   },
   "dirtyGuard": {
     "title": "未儲存的變更",
@@ -40,3 +88,4 @@
     "unknown": "未知"
   }
 }
+
