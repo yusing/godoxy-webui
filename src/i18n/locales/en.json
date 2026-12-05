@@ -102,6 +102,80 @@
       "title": "Events",
       "empty": "No recent events",
       "collapse": "Collapse events drawer"
+    },
+    "categories": {
+      "all": "All",
+      "favorites": "Favorites",
+      "hidden": "Hidden",
+      "more": "More categories...",
+      "noMatch": "No matching categories",
+      "uncategorized": "Uncategorized"
+    },
+    "search": {
+      "placeholder": "Search apps...",
+      "clear": "Clear search",
+      "engineTitle": "Select web search engine",
+      "webFallback": "Search {{engine}} for \"{{query}}\""
+    },
+    "empty": {
+      "noMatches": "No apps match your search.",
+      "noApps": "No apps in this category."
+    },
+    "sleepCountdown": "Idle sleep countdown",
+    "hints": {
+      "search": "Search",
+      "navigate": "Navigate",
+      "categories": "Categories",
+      "open": "Open",
+      "clear": "Clear",
+      "dismiss": "Dismiss keyboard hints"
+    },
+    "actions": {
+      "more": "App actions",
+      "edit": "Edit",
+      "moveTo": "Move to",
+      "newCategory": "New Category...",
+      "hide": "Hide",
+      "unhide": "Unhide",
+      "favorite": "Favorite",
+      "removeFavorite": "Remove Favorite",
+      "details": "Details",
+      "start": "Start",
+      "stop": "Stop",
+      "restart": "Restart",
+      "startSuccess": "Container started",
+      "stopSuccess": "Container stopped",
+      "restartSuccess": "Container restarted",
+      "startFailed": "Failed to start container",
+      "stopFailed": "Failed to stop container",
+      "restartFailed": "Failed to restart container",
+      "movedCategory": "Moved to {{category}}",
+      "hidden": "App hidden",
+      "unhidden": "App shown",
+      "favorited": "Added to favorites",
+      "unfavorited": "Removed from favorites"
+    },
+    "edit": {
+      "title": "Edit App",
+      "name": "Display Name",
+      "category": "Category",
+      "categoryPlaceholder": "e.g. Media, Monitoring",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional short description",
+      "icon": "Icon",
+      "iconPlaceholder": "Search icons or paste URL / @selfhst/...",
+      "clearIcon": "Clear icon",
+      "invalidIconUrl": "Enter an http(s):// URL, /path, or @selfhst|@walkxcode|@target/...(.svg|.webp|.png).",
+      "catalogResults": "Icon catalog",
+      "save": "Save",
+      "saved": "App updated",
+      "saveFailed": "Failed to save app"
+    },
+    "newCategory": {
+      "title": "Move to New Category",
+      "label": "Category Name",
+      "placeholder": "Enter category name",
+      "confirm": "Move"
     }
   }
 }

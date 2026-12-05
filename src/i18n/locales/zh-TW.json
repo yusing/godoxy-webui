@@ -102,6 +102,80 @@
       "title": "事件",
       "empty": "目前沒有近期事件",
       "collapse": "收合事件抽屜"
+    },
+    "categories": {
+      "all": "全部",
+      "favorites": "收藏",
+      "hidden": "已隱藏",
+      "more": "更多分類...",
+      "noMatch": "沒有相符的分類",
+      "uncategorized": "未分類"
+    },
+    "search": {
+      "placeholder": "搜尋應用程式...",
+      "clear": "清除搜尋",
+      "engineTitle": "選擇網頁搜尋引擎",
+      "webFallback": "在 {{engine}} 中搜尋「{{query}}」"
+    },
+    "empty": {
+      "noMatches": "找不到相符的應用程式。",
+      "noApps": "此分類下目前沒有應用程式。"
+    },
+    "sleepCountdown": "休眠倒數",
+    "hints": {
+      "search": "搜尋",
+      "navigate": "導覽",
+      "categories": "切換分類",
+      "open": "開啟",
+      "clear": "清除",
+      "dismiss": "隱藏快捷鍵提示"
+    },
+    "actions": {
+      "more": "應用程式動作",
+      "edit": "編輯",
+      "moveTo": "移動至",
+      "newCategory": "新增分類...",
+      "hide": "隱藏",
+      "unhide": "取消隱藏",
+      "favorite": "收藏",
+      "removeFavorite": "移除收藏",
+      "details": "詳細資訊",
+      "start": "啟動",
+      "stop": "停止",
+      "restart": "重新啟動",
+      "startSuccess": "容器已啟動",
+      "stopSuccess": "容器已停止",
+      "restartSuccess": "容器已重新啟動",
+      "startFailed": "啟動容器失敗",
+      "stopFailed": "停止容器失敗",
+      "restartFailed": "重新啟動容器失敗",
+      "movedCategory": "已移動至 {{category}}",
+      "hidden": "已隱藏應用程式",
+      "unhidden": "已顯示應用程式",
+      "favorited": "已加入收藏",
+      "unfavorited": "已從收藏移除"
+    },
+    "edit": {
+      "title": "編輯應用程式",
+      "name": "顯示名稱",
+      "category": "分類",
+      "categoryPlaceholder": "例如：媒體、監控",
+      "description": "描述",
+      "descriptionPlaceholder": "選填簡短描述",
+      "icon": "圖示",
+      "iconPlaceholder": "搜尋圖示或貼上 URL / @selfhst/...",
+      "clearIcon": "清除圖示",
+      "invalidIconUrl": "請輸入 http(s):// URL、/路徑 或 @selfhst|@walkxcode|@target/...(.svg|.webp|.png)。",
+      "catalogResults": "圖示目錄",
+      "save": "儲存",
+      "saved": "應用程式已更新",
+      "saveFailed": "儲存應用程式失敗"
+    },
+    "newCategory": {
+      "title": "移動至新分類",
+      "label": "分類名稱",
+      "placeholder": "輸入分類名稱",
+      "confirm": "移動"
     }
   }
 }
