@@ -1,0 +1,16 @@
+node_modules
+.svelte-kit
+.DS_Store
+dist
+*.local
+.env
+tsconfig.tsbuildinfo
+
+# generated schemas
+src/types/godoxy/*.schema.deref.json
+
+# AI / editor
+CLAUDE.md
+.kilocode/
+.claude/
+.cursor/
