@@ -421,6 +421,22 @@
       "phase": "阶段",
       "terminates": "终止链"
     }
+  },
+  "form": {
+    "add": "添加",
+    "addItem": "添加项目",
+    "addItemPlaceholder": "输入值...",
+    "removeItem": "删除项目",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "emptyList": "尚未配置任何项目。",
+    "selectPlaceholder": "请选择...",
+    "noneOption": "（未设置）",
+    "defaultOption": "默认 ({{value}})",
+    "emptyOption": "（空）",
+    "keyPlaceholder": "键",
+    "valuePlaceholder": "值",
+    "showSecret": "显示内容",
+    "hideSecret": "隐藏内容"
   }
 }
-

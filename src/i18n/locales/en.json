@@ -421,6 +421,22 @@
       "phase": "Phase",
       "terminates": "Terminates"
     }
+  },
+  "form": {
+    "add": "Add",
+    "addItem": "Add item",
+    "addItemPlaceholder": "Enter value...",
+    "removeItem": "Remove item",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "emptyList": "No items configured.",
+    "selectPlaceholder": "Select...",
+    "noneOption": "(Not set)",
+    "defaultOption": "Default ({{value}})",
+    "emptyOption": "(Empty)",
+    "keyPlaceholder": "Key",
+    "valuePlaceholder": "Value",
+    "showSecret": "Show value",
+    "hideSecret": "Hide value"
   }
 }
-

@@ -421,6 +421,22 @@
       "phase": "階段",
       "terminates": "終止鏈"
     }
+  },
+  "form": {
+    "add": "新增",
+    "addItem": "新增項目",
+    "addItemPlaceholder": "輸入值...",
+    "removeItem": "移除項目",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "emptyList": "尚未設定任何項目。",
+    "selectPlaceholder": "請選擇...",
+    "noneOption": "（未設定）",
+    "defaultOption": "預設 ({{value}})",
+    "emptyOption": "（空）",
+    "keyPlaceholder": "鍵",
+    "valuePlaceholder": "值",
+    "showSecret": "顯示內容",
+    "hideSecret": "隱藏內容"
   }
 }
-
