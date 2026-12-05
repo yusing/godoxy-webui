@@ -86,6 +86,23 @@
     "napping": "Napping",
     "starting": "Starting",
     "unknown": "Unknown"
+  },
+  "home": {
+    "stats": {
+      "ariaLabel": "System statistics",
+      "uptime": "Uptime",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "network": "Network",
+      "upload": "Up",
+      "download": "Down"
+    },
+    "events": {
+      "title": "Events",
+      "empty": "No recent events",
+      "collapse": "Collapse events drawer"
+    }
   }
 }
 

@@ -86,6 +86,23 @@
     "napping": "休眠中",
     "starting": "啟動中",
     "unknown": "未知"
+  },
+  "home": {
+    "stats": {
+      "ariaLabel": "系統統計",
+      "uptime": "運作時間",
+      "cpu": "處理器",
+      "memory": "記憶體",
+      "disk": "磁碟",
+      "network": "網路",
+      "upload": "上傳",
+      "download": "下載"
+    },
+    "events": {
+      "title": "事件",
+      "empty": "目前沒有近期事件",
+      "collapse": "收合事件抽屜"
+    }
   }
 }
 
