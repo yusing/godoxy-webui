@@ -56,7 +56,7 @@
       alt={name || alias || ''}
       width={size}
       height={size}
-      loading="lazy"
+      loading="eager"
       decoding="async"
       class="h-full w-full object-contain"
       onerror={() => {

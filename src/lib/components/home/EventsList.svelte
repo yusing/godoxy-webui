@@ -262,7 +262,7 @@
                     ev.timestamp > 1e12 ? ev.timestamp : ev.timestamp * 1000
                   ).toISOString()}
                 >
-                  {formatRelTime(ev.timestamp, nowTick)}
+                  {formatRelTime(ev.timestamp, nowTick, i18n.locale)}
                 </time>
               </div>
             </li>

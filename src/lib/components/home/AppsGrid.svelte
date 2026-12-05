@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Component } from 'svelte'
+  import { type Component, untrack } from 'svelte'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
   import { replaceState } from '$app/navigation'
   import { page } from '$app/state'
-  import { ExternalLink, Globe, Search, X } from '@lucide/svelte'
+  import { ExternalLink, Search, X } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { HealthInfoWithoutDetail, HealthMap, HomepageCategory, HomepageItem } from '@/lib/api'
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
@@ -30,6 +30,7 @@
   const CAT_ALL = 'all'
   const CAT_FAVORITES = 'favorites'
   const CAT_HIDDEN = 'hidden'
+  const RESERVED_CATEGORIES = new Set([CAT_ALL, CAT_FAVORITES, CAT_HIDDEN])
 
   const sortMethodPref = createPref('home.sortMethod')
   const homeUiPref = createPref('home.ui')
@@ -69,13 +70,18 @@
   let newCategoryTarget = $state<HomepageItem | null>(null)
   let newCategoryName = $state('')
   let movingCategory = $state(false)
+  let urlSyncTimer: ReturnType<typeof setTimeout> | null = null
 
   // Keep state synced when URL changes externally (back/forward)
   $effect(() => {
-    const urlCat = page.url.searchParams.get('cat') || CAT_ALL
-    const urlQ = page.url.searchParams.get('q') || ''
-    if (urlCat !== activeCategory) activeCategory = urlCat
-    if (urlQ !== query) query = urlQ
+    const search = page.url.search
+    const params = new URLSearchParams(search)
+    const urlCat = params.get('cat') || CAT_ALL
+    const urlQ = params.get('q') || ''
+    untrack(() => {
+      if (urlCat !== activeCategory) activeCategory = urlCat
+      if (urlQ !== query && !urlSyncTimer) query = urlQ
+    })
   })
 
   function syncUrl(nextCat: string, nextQ: string) {
@@ -105,13 +111,22 @@
       favIndicatorDot = false
     }
     activeIndex = -1
+    if (urlSyncTimer) {
+      clearTimeout(urlSyncTimer)
+      urlSyncTimer = null
+    }
     syncUrl(next, query)
   }
 
   function setQuery(next: string) {
     query = next
     activeIndex = next.trim() ? 0 : -1
-    syncUrl(activeCategory, next)
+    if (urlSyncTimer) clearTimeout(urlSyncTimer)
+    const cat = activeCategory
+    urlSyncTimer = setTimeout(() => {
+      urlSyncTimer = null
+      syncUrl(cat, next)
+    }, 150)
   }
 
   // Subscribe to /homepage/items?sort_method=... and /health
@@ -141,6 +156,10 @@
     })
     return () => {
       subHealth.unsubscribe()
+      if (urlSyncTimer) {
+        clearTimeout(urlSyncTimer)
+        urlSyncTimer = null
+      }
       sortMethodPref.destroy()
       homeUiPref.destroy()
       searchEnginePref.destroy()
@@ -181,14 +200,24 @@
   })
 
   const visibleItems = $derived(allItems.filter((item) => item.show))
-  const favoriteItems = $derived(allItems.filter((item) => item.show && item.favorite))
+  const favoriteItems = $derived.by<HomepageItem[]>(() => {
+    const favCatAliases = new SvelteSet<string>()
+    for (const cat of rawCategories) {
+      if (cat.name?.trim().toLowerCase() === CAT_FAVORITES) {
+        for (const item of cat.items ?? []) {
+          favCatAliases.add(item.alias)
+        }
+      }
+    }
+    return allItems.filter((item) => item.show && (item.favorite || favCatAliases.has(item.alias)))
+  })
   const hiddenItems = $derived(allItems.filter((item) => !item.show))
 
   const userCategoryNames = $derived.by<string[]>(() => {
     const names = new SvelteSet<string>()
     for (const cat of rawCategories) {
       const trimmed = cat.name?.trim()
-      if (trimmed && cat.items?.some((i) => i.show)) {
+      if (trimmed && !RESERVED_CATEGORIES.has(trimmed.toLowerCase()) && cat.items?.some((i) => i.show)) {
         names.add(trimmed)
       }
     }
@@ -203,11 +232,9 @@
 
   const allCategoryEntries = $derived.by<CategoryTabEntry[]>(() => {
     const list: CategoryTabEntry[] = [
+      { id: CAT_FAVORITES, label: i18n.t('home.categories.favorites'), iconKey: 'favorites' },
       { id: CAT_ALL, label: i18n.t('home.categories.all'), iconKey: 'all' },
     ]
-    if (favoriteItems.length > 0 || activeCategory === CAT_FAVORITES) {
-      list.push({ id: CAT_FAVORITES, label: i18n.t('home.categories.favorites'), iconKey: 'favorites' })
-    }
     for (const name of userCategoryNames) {
       list.push({ id: name, label: name, iconKey: name })
     }
@@ -222,14 +249,6 @@
   const overflowOptions = $derived(
     overflowTabs.map((t) => ({ value: t.id, label: t.label }))
   )
-
-  // Fallback from Favorites to All when no favorites exist
-  $effect(() => {
-    if (!loaded) return
-    if (activeCategory === CAT_FAVORITES && favoriteItems.length === 0) {
-      setCategory(CAT_ALL)
-    }
-  })
 
   const categoryFilteredItems = $derived.by<HomepageItem[]>(() => {
     if (activeCategory === CAT_ALL) return visibleItems
@@ -521,16 +540,42 @@
               {...props}
               type="button"
               title={i18n.t('home.search.engineTitle')}
-              class="absolute left-2 inline-flex h-6 w-6 items-center justify-center rounded-sm text-primary hover:bg-accent cursor-pointer"
+              class="absolute left-1.5 inline-flex h-6 w-6 items-center justify-center rounded-sm hover:bg-accent cursor-pointer"
             >
-              <Globe class="h-3.5 w-3.5" />
+              {#if searchEnginePref.value === 'google'}
+                <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+              {:else}
+                <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                  <circle cx="12" cy="12" r="11" fill="#DE5833" />
+                  <path fill="#FFF" d="M9.6 6.2c-2.2.2-3.7 1.8-3.5 4.2.1 1.8.8 4.4 1.3 6.4.4 1.3 1.7 2.1 3.2 2.1 2.2 0 4.5-1.2 4.7-3.4.1-1.1-.4-1.7-1.1-2 .8-.4 2.1-.6 3.1-.3.8.2 1.4-.3 1.3-1-.2-1-1.6-1.7-3.2-1.7-.3-2.5-2.4-4.5-5.8-4.3z" />
+                  <circle cx="9.2" cy="10.4" r="1" fill="#2A5B84" />
+                  <circle cx="12.2" cy="10.1" r="1" fill="#2A5B84" />
+                  <path fill="#F4B400" d="M13.5 11.7c1.6-.2 3.8.2 4.2 1.2.2.6-.5 1.1-1.7 1.1-1.4 0-2.7-.5-3-1.2-.2-.5 0-1 .5-1.1z" />
+                  <path fill="#65BC46" d="M8.6 15.8l2.5 1.1 2.5-1.1-.7 2.2-1.8-.9-1.8.9z" />
+                </svg>
+              {/if}
             </button>
           {/snippet}
           <DropdownMenuPrimitive.Item
             onSelect={() => setSearchEngine('duckduckgo')}
             class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none cursor-pointer data-[highlighted]:bg-accent"
           >
-            <span>DuckDuckGo</span>
+            <span class="inline-flex items-center gap-2">
+              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="11" fill="#DE5833" />
+                <path fill="#FFF" d="M9.6 6.2c-2.2.2-3.7 1.8-3.5 4.2.1 1.8.8 4.4 1.3 6.4.4 1.3 1.7 2.1 3.2 2.1 2.2 0 4.5-1.2 4.7-3.4.1-1.1-.4-1.7-1.1-2 .8-.4 2.1-.6 3.1-.3.8.2 1.4-.3 1.3-1-.2-1-1.6-1.7-3.2-1.7-.3-2.5-2.4-4.5-5.8-4.3z" />
+                <circle cx="9.2" cy="10.4" r="1" fill="#2A5B84" />
+                <circle cx="12.2" cy="10.1" r="1" fill="#2A5B84" />
+                <path fill="#F4B400" d="M13.5 11.7c1.6-.2 3.8.2 4.2 1.2.2.6-.5 1.1-1.7 1.1-1.4 0-2.7-.5-3-1.2-.2-.5 0-1 .5-1.1z" />
+                <path fill="#65BC46" d="M8.6 15.8l2.5 1.1 2.5-1.1-.7 2.2-1.8-.9-1.8.9z" />
+              </svg>
+              <span>DuckDuckGo</span>
+            </span>
             {#if searchEnginePref.value === 'duckduckgo'}
               <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
             {/if}
@@ -539,7 +584,15 @@
             onSelect={() => setSearchEngine('google')}
             class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none cursor-pointer data-[highlighted]:bg-accent"
           >
-            <span>Google</span>
+            <span class="inline-flex items-center gap-2">
+              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+              </svg>
+              <span>Google</span>
+            </span>
             {#if searchEnginePref.value === 'google'}
               <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
             {/if}
@@ -557,7 +610,7 @@
         oninput={(e) => setQuery(e.currentTarget.value)}
         placeholder={i18n.t('home.search.placeholder')}
         aria-label={i18n.t('home.search.placeholder')}
-        class="h-9 pr-8 pl-8 text-xs"
+        class={cn('h-9 pl-8 text-xs', query ? 'pr-8' : 'pr-11')}
       />
 
       {#if query}
@@ -569,6 +622,13 @@
         >
           <X class="h-3.5 w-3.5" />
         </button>
+      {:else}
+        <kbd
+          aria-hidden="true"
+          class="pointer-events-none absolute right-2 inline-flex items-center rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground"
+        >
+          A-Z
+        </kbd>
       {/if}
     </div>
   </div>
@@ -686,26 +746,62 @@
 
   <!-- Dismissible keyboard hints bar on >= lg -->
   {#if viewport.isLg && homeUiPref.value.showKeyboardHints}
-    <div
-      class="pointer-events-auto absolute right-0 bottom-0 left-0 flex items-center justify-between gap-3 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-[11px] text-muted-foreground shadow-sm backdrop-blur-sm"
-    >
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span><kbd class="rounded border border-border bg-muted px-1 font-mono">A-Z</kbd> {i18n.t('home.hints.search')}</span>
-        <span><kbd class="rounded border border-border bg-muted px-1 font-mono">↑↓←→</kbd> {i18n.t('home.hints.navigate')}</span>
-        <span><kbd class="rounded border border-border bg-muted px-1 font-mono">Alt+←→</kbd> {i18n.t('home.hints.categories')}</span>
-        <span><kbd class="rounded border border-border bg-muted px-1 font-mono">Enter</kbd> {i18n.t('home.hints.open')}</span>
-        <span><kbd class="rounded border border-border bg-muted px-1 font-mono">Esc</kbd> {i18n.t('home.hints.clear')}</span>
-      </div>
-      <button
-        type="button"
-        aria-label={i18n.t('home.hints.dismiss')}
-        onclick={() => {
-          homeUiPref.value = { ...homeUiPref.value, showKeyboardHints: false }
-        }}
-        class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+    <div class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+      <div
+        class="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-border/70 bg-card/85 px-3.5 py-1.5 text-[11px] text-muted-foreground shadow-lg backdrop-blur-md"
       >
-        <X class="h-3.5 w-3.5" />
-      </button>
+        <span class="inline-flex items-center gap-1">
+          <span class="inline-flex items-center gap-0.5">
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">↑</kbd>
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">↓</kbd>
+          </span>
+          <span>{i18n.t('home.hints.navigate')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="inline-flex items-center gap-1">
+          <span class="inline-flex items-center gap-0.5">
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">←</kbd>
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">→</kbd>
+          </span>
+          <span>{i18n.t('home.hints.navigate')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">Enter</kbd>
+          <span>{i18n.t('home.hints.open')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">Esc</kbd>
+          <span>{i18n.t('home.hints.clear')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">Alt</kbd>
+          <span class="text-muted-foreground/70">+</span>
+          <span class="inline-flex items-center gap-0.5">
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">←</kbd>
+            <kbd class="rounded border border-border/80 bg-muted/70 px-1 py-0.5 font-mono text-[10px] text-foreground">→</kbd>
+          </span>
+          <span>{i18n.t('home.hints.categories')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">A-Z</kbd>
+          <span>{i18n.t('home.hints.search')}</span>
+        </span>
+        <span class="h-3 w-px bg-border/60" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-label={i18n.t('home.hints.dismiss')}
+          onclick={() => {
+            homeUiPref.value = { ...homeUiPref.value, showKeyboardHints: false }
+          }}
+          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+        >
+          <X class="h-3 w-3" />
+        </button>
+      </div>
     </div>
   {/if}
 </section>
