@@ -1,4 +1,5 @@
 import { capitalCase } from 'change-case'
+import { translateSchemaText } from '@/i18n'
 import { getUnionSchemas, isToggleType, isUnionType, type JSONSchema } from '@/types/schema'
 
 export {
@@ -185,9 +186,11 @@ function getEffectiveValueSchema(
 }
 
 /** Primary label: matches schema getTitle / StoreFieldInput. */
-function getLabel(schema: JSONSchema | undefined, field: string): string {
+function getLabel(schema: JSONSchema | undefined, field: string, _language?: string): string {
   if (!schema) return field
-  return schema.title ?? schema.description ?? capitalCase(field)
+  if (schema.title) return translateSchemaText(schema['x-i18n-title'], schema.title)
+  if (schema.description) return translateSchemaText(schema['x-i18n-desc'], schema.description)
+  return capitalCase(field)
 }
 
 /** Secondary line: preserve the configuration key when its label is different. */

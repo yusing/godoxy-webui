@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import {
   getAllowedValues,
   getInputType,
@@ -52,6 +53,8 @@ function FieldInput<T>({
   readonly = false,
 }: Readonly<FieldInputProps<T>>) {
   'use memo'
+  const { t, i18n: activeI18n } = useTranslation()
+  const activeLanguage = activeI18n.language
 
   const allowedValues = useMemo(
     () => getAllowedValues(schema, fieldKey)?.filter(e => e !== ''),
@@ -60,7 +63,7 @@ function FieldInput<T>({
   const required = useMemo(() => getRequired(schema).includes(fieldKey), [schema, fieldKey])
 
   const vSchema = schema?.properties?.[fieldKey]
-  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey])
+  const title = getTitle(schema, fieldKey, activeLanguage)
   const checkboxId = useId()
 
   const canAct = allowDelete && !required && !readonly
@@ -79,7 +82,7 @@ function FieldInput<T>({
             <Input
               readOnly={readonly}
               value={fieldKey}
-              placeholder={placeholder?.key ?? 'Key'}
+              placeholder={placeholder?.key ?? t('common.key')}
               onChange={({ target: { value } }) => onKeyChange(value, fieldValue)}
               className="text-xs"
             />
@@ -123,7 +126,7 @@ function FieldInput<T>({
           ) : allowedValues && allowedValues.length > 1 ? (
             <Select readOnly={readonly} value={stringify(fieldValue)} onValueChange={onChange}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={placeholder?.value ?? 'Value'} />
+                <SelectValue placeholder={placeholder?.value ?? t('common.value')} />
               </SelectTrigger>
               <SelectContent>
                 {allowedValues.map(item => (
@@ -138,7 +141,7 @@ function FieldInput<T>({
               readOnly={readonly}
               value={stringify(fieldValue)}
               type={getInputType(vSchema?.type)}
-              placeholder={placeholder?.value ?? 'Value'}
+              placeholder={placeholder?.value ?? t('common.value')}
               onChange={({ target: { value } }) => onChange(value)}
             />
           ) : null}

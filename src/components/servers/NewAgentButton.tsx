@@ -193,6 +193,7 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
         <FieldGroup className="gap-4">
           <StoreFormInputField
             state={form.name}
+            title={t('servers.addAgent.name')}
             orientation="horizontal"
             labelProps={{ className: minWidth }}
           />
@@ -204,6 +205,7 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
           />
           <StoreFormInputField
             state={form.port}
+            title={t('servers.addAgent.port')}
             type="number"
             orientation="horizontal"
             labelProps={{ className: minWidth }}

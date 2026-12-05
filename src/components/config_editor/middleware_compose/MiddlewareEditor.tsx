@@ -4,6 +4,7 @@ import { NamedListInput } from '@/components/form/NamedListInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from '@/i18n'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { type MiddlewareCompose, MiddlewareComposeSchema } from '@/types/godoxy'
 import type { MiddlewareFileRef } from '@/types/godoxy/middlewares/middlewares'
@@ -18,6 +19,7 @@ export function MiddlewareEditor({
   data: MiddlewareCompose.EntrypointMiddlewares
   onChange: (v: MiddlewareCompose.EntrypointMiddlewares) => void
 }) {
+  const { t } = useTranslation()
   const workingValue = useMemo(
     () =>
       data.map(item => ({
@@ -30,7 +32,7 @@ export function MiddlewareEditor({
     <NamedListInput
       label={label}
       card={false}
-      addButtonLabel="Add middleware step"
+      addButtonLabel={t('config.middlewareCompose.addStep')}
       nameField="use"
       keyField="use"
       schema={MiddlewareComposeSchema.definitions.MiddlewareComposeItem}
@@ -47,6 +49,7 @@ export function MiddlewareComposeEditor({
   data: MiddlewareCompose.MiddlewareCompose
   onChange: (v: MiddlewareCompose.MiddlewareCompose) => void
 }) {
+  const { t } = useTranslation()
   const [selectedTab, setSelectedTab] = React.useState<number | undefined>(
     Object.keys(data).length > 0 ? 0 : undefined
   )
@@ -110,10 +113,9 @@ export function MiddlewareComposeEditor({
         <TabsContent key={k} value={String(index)} className="mt-4 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <div className="space-y-1">
-              <Label className="text-foreground">Compose entry name</Label>
+              <Label className="text-foreground">{t('config.middlewareCompose.entryName')}</Label>
               <p className="text-xs text-muted-foreground">
-                Key for this middleware chain in the compose file; the tab and list header use this
-                name.
+                {t('config.middlewareCompose.entryNameDesc')}
               </p>
             </div>
             <Input

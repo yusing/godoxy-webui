@@ -3,6 +3,7 @@ import { StoreFormCheckboxField } from '@/components/store/Checkbox'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormMultiSelectField } from '@/components/store/MultiSelect'
 import { FieldGroup } from '@/components/ui/field'
+import { useTranslation } from '@/i18n'
 import type { Routes } from '@/types/godoxy'
 
 type RouteSSLConfigSectionProps = {
@@ -29,37 +30,38 @@ const options = [
 ] as const
 
 export default function RouteSSLConfigSection({ form }: RouteSSLConfigSectionProps) {
+  const { t } = useTranslation()
   return (
     <FieldGroup className="gap-4">
       <StoreFormCheckboxField
         state={form.no_tls_verify}
-        title="No TLS Verify"
-        description="Skip TLS certificate verification"
+        title={t('config.routeFiles.fields.noTlsVerify')}
+        description={t('config.routeFiles.fields.noTlsVerifyDesc')}
       />
       <Conditional state={form.no_tls_verify} on={noTLSVerify => noTLSVerify !== true}>
         <StoreFormInputField
           state={form.ssl_server_name}
-          title="SSL Server Name"
-          description="Server name to use for Server Name Indication (SNI)"
+          title={t('config.routeFiles.fields.sslServerName')}
+          description={t('config.routeFiles.fields.sslServerNameDesc')}
         />
         <StoreFormInputField
           state={form.ssl_trusted_certificate}
-          title="SSL Trusted Certificate"
-          description="Path to the trusted CA certificates bundle file"
+          title={t('config.routeFiles.fields.sslTrustedCertificate')}
+          description={t('config.routeFiles.fields.sslTrustedCertificateDesc')}
         />
         <StoreFormInputField
           state={form.ssl_certificate}
-          title="SSL Certificate"
-          description="Path to the client certificate file"
+          title={t('config.routeFiles.fields.sslCertificate')}
+          description={t('config.routeFiles.fields.sslCertificateDesc')}
         />
         <StoreFormInputField
           state={form.ssl_certificate_key}
-          title="SSL Certificate Key"
-          description="Path to the client key file"
+          title={t('config.routeFiles.fields.sslCertificateKey')}
+          description={t('config.routeFiles.fields.sslCertificateKeyDesc')}
         />
         <StoreFormMultiSelectField
           state={form.ssl_protocols.ensureArray()}
-          title="SSL Protocols"
+          title={t('config.routeFiles.fields.sslProtocols')}
           options={options}
           placeholder="TLS 1.3"
         />

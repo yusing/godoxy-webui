@@ -31,7 +31,14 @@
     "notSet": "未設定",
     "enabled": "已啟用",
     "disabled": "已停用",
-    "step": "步驟 {{index}}"
+    "step": "步驟 {{index}}",
+    "toggleSidebar": "切換側邊欄",
+    "duplicate": "複製",
+    "connectionLostUnexpectedly": "連線意外中斷",
+    "connectionClosed": "連線已關閉：{{reason}}",
+    "unknownReason": "未知原因",
+    "key": "鍵",
+    "value": "值"
   },
   "nav": {
     "apps": "應用程式",
@@ -355,7 +362,9 @@
       "notifyConfig": "通知設定",
       "noNotificationProviders": "尚未設定通知提供者",
       "allowList": "允許清單",
-      "denyList": "拒絕清單"
+      "denyList": "拒絕清單",
+      "allow": "允許",
+      "deny": "拒絕"
     },
     "defaultValues": {
       "healthCheck": "健康檢查"
@@ -390,7 +399,25 @@
     "autocert": {
       "renew": "續期",
       "renewLog": "續期日誌",
-      "waitingForLogs": "等待日誌輸出..."
+      "waitingForLogs": "等待日誌輸出...",
+      "currentCertificate": "目前憑證",
+      "noCertificates": "暫無憑證",
+      "noCertificateInfo": "無憑證資訊",
+      "loadError": "無法載入憑證",
+      "errorWithMessage": "錯誤：{{message}}",
+      "extraCertificates": "額外憑證",
+      "extraCertificateN": "額外憑證 {{index}}",
+      "removeExtraCertificateN": "移除額外憑證 {{index}}",
+      "inboundMtlsProfiles": "入站 mTLS 設定檔",
+      "inboundMtlsProfilesDesc": "可使用系統 CA 存放區與額外 PEM CA 檔案的命名用戶端憑證信任設定檔。",
+      "provider": "供應商",
+      "expiresAt": "到期時間 {{date}}",
+      "subject": "主旨",
+      "issuer": "簽發者",
+      "registration": "簽發時間",
+      "expiry": "到期時間",
+      "dnsNameN": "DNS 名稱 {{index}}",
+      "emailAddresses": "電子郵件地址"
     },
     "routeFiles": {
       "routeList": "路由清單",
@@ -398,7 +425,118 @@
       "newRoute": "新增路由：",
       "readonlyPreview": "唯讀預覽",
       "aliasRequired": "別名為必填項目",
-      "expectingRoutesObjects": "預期為路由物件"
+      "expectingRoutesObjects": "預期為路由物件",
+      "routeTypeReverseProxy": "反向代理",
+      "routeTypeFileServer": "檔案伺服器",
+      "routeTypeStream": "串流轉發",
+      "templateSuffix": "{{type}} 範本",
+      "private": "私有",
+      "privateCustomTip": "自訂 CIDR 白名單 — 請在路由設定中調整",
+      "privateRemoveTip": "移除預設 CIDR 白名單",
+      "privateAddTip": "新增預設 CIDR 白名單",
+      "healthcheck": "健康檢查",
+      "noHealthcheckTip": "停用健康檢查",
+      "dashboard": "儀表板",
+      "showOnDashboardTip": "在儀表板中顯示",
+      "sections": {
+        "general": "一般",
+        "fileServer": "檔案伺服器",
+        "httpConfig": "HTTP 設定",
+        "sslConfig": "SSL 設定",
+        "inboundMtls": "入站 mTLS",
+        "healthcheck": "健康檢查",
+        "proxmox": "Proxmox",
+        "idlewatcher": "閒置休眠",
+        "middlewares": "中介軟體",
+        "rules": "規則"
+      },
+      "sectionDescs": {
+        "general": "基本路由設定",
+        "fileServer": "從目錄提供靜態檔案服務",
+        "httpConfig": "設定 HTTP 相關項目",
+        "sslConfig": "設定 SSL 相關項目",
+        "inboundMtls": "設定此路由入站 HTTPS 流量的用戶端憑證驗證",
+        "healthcheck": "監控路由健康狀態",
+        "proxmox": "從 Proxmox 節點串流日誌，並整合閒置休眠",
+        "idlewatcher": "閒置時自動停止並按需啟動資源"
+      },
+      "fields": {
+        "root": "根目錄",
+        "spa": "SPA",
+        "spaDesc": "單頁應用 (SPA) 模式，類似 nginx 的 <0>try_files</0> 指令。",
+        "index": "入口檔案",
+        "scheme": "協定",
+        "alias": "別名",
+        "aliasPlaceholder": "app 或 app.example.com",
+        "relayProxyProtocol": "轉送 PROXY Protocol 標頭",
+        "tlsTermination": "TLS 終止（HTTPS 監聽）",
+        "tlsTerminationDesc": "在 HTTPS 上使用自動憑證終止 TLS，並以明文轉發至上游。關閉則使用 SNI 透傳。",
+        "bindHost": "繫結主機",
+        "listenPort": "監聽連接埠",
+        "proxyHost": "上游主機",
+        "proxyPort": "上游連接埠",
+        "loading": "載入中...",
+        "selectAgent": "選擇代理",
+        "noAgentsFound": "找不到代理",
+        "none": "無",
+        "version": "版本：",
+        "runtime": "執行階段：",
+        "responseHeaderTimeout": "回應標頭逾時",
+        "durationFormatDesc": "時長格式：30s、5m、1h 等。",
+        "maxConnsPerHost": "每主機最大連線數",
+        "maxConnsPerHostDesc": "並行上游連線數的可選上限。留空則使用 Go 預設行為。",
+        "disableCompression": "停用壓縮",
+        "loadBalanceMode": "負載平衡模式",
+        "routeGroup": "路由群組",
+        "routeGroupDesc": "關聯至用於負載平衡的路由群組",
+        "disable": "停用",
+        "path": "路徑",
+        "useGet": "使用 GET",
+        "interval": "檢查間隔",
+        "timeout": "逾時時間",
+        "retries": "重試次數",
+        "useDefaultSilenceWindows": "使用預設靜默時段",
+        "silenceWindows": "靜默時段",
+        "silenceWindowsDesc": "每日本地時間靜默時段（HH:MM-HH:MM），期間不發送服務離線告警。留空表示一律允許告警。",
+        "idleTimeout": "閒置逾時",
+        "idleTimeoutDesc": "停止前的無活動時長",
+        "wakeTimeout": "喚醒逾時",
+        "wakeTimeoutDesc": "等待啟動的逾時時間",
+        "stopTimeout": "停止逾時",
+        "stopTimeoutDesc": "等待停止的逾時時間",
+        "stopMethod": "停止方式",
+        "stopSignal": "停止訊號",
+        "startEndpoint": "喚醒端點",
+        "startEndpointDesc": "用於喚醒資源的路徑",
+        "noLoadingPage": "停用載入頁面",
+        "noLoadingPageDesc": "喚醒時停用載入等待頁面",
+        "dependsOn": "相依路由",
+        "dependsOnDesc": "啟動前需等待的路由（以逗號分隔）",
+        "inboundMtlsProfile": "入站 mTLS 設定檔",
+        "inboundMtlsProfileDesc": "此 HTTP 路由的可選命名用戶端憑證信任設定檔。",
+        "node": "節點",
+        "vmid": "VMID",
+        "services": "服務",
+        "servicesDesc": "服務名稱（以逗號分隔）",
+        "logFiles": "日誌檔案",
+        "logFilesDesc": "日誌檔案路徑（每行一個）",
+        "noTlsVerify": "略過 TLS 驗證",
+        "noTlsVerifyDesc": "略過 TLS 憑證驗證",
+        "sslServerName": "SSL 伺服器名稱",
+        "sslServerNameDesc": "用於伺服器名稱指示 (SNI) 的主機名稱",
+        "sslTrustedCertificate": "SSL 受信任憑證",
+        "sslTrustedCertificateDesc": "受信任 CA 憑證套件檔案路徑",
+        "sslCertificate": "SSL 憑證",
+        "sslCertificateDesc": "用戶端憑證檔案路徑",
+        "sslCertificateKey": "SSL 憑證金鑰",
+        "sslCertificateKeyDesc": "用戶端金鑰檔案路徑",
+        "sslProtocols": "SSL 協定"
+      }
+    },
+    "middlewareCompose": {
+      "addStep": "新增中介軟體步驟",
+      "entryName": "組合項目名稱",
+      "entryNameDesc": "此中介軟體鏈在組合檔案中的鍵名；分頁與清單標題皆使用此名稱。"
     }
   },
   "playground": {
@@ -423,7 +561,8 @@
       "paramValue": "參數值",
       "cookies": "Cookies",
       "cookieName": "Cookie 名稱",
-      "cookieValue": "Cookie 值"
+      "cookieValue": "Cookie 值",
+      "remoteIp": "用戶端 IP"
     },
     "response": {
       "title": "模擬回應",
@@ -470,13 +609,20 @@
       "itemsCount": "{{count}} 個項目",
       "searchPlaceholder": "搜尋規則名稱、範例、變數...",
       "alias": "別名",
-      "action": "動作"
+      "action": "動作",
+      "sections": "分類"
     }
   },
   "servers": {
     "sidebar": {
       "title": "伺服器",
-      "controls": "控制項"
+      "controls": "控制項",
+      "up": "上行",
+      "down": "下行",
+      "mem": "記憶體",
+      "disk": "磁碟",
+      "temp": "溫度",
+      "temperatureUnit": "溫度單位"
     },
     "addAgent": {
       "button": "新增代理",
@@ -501,7 +647,9 @@
       "adding": "正在新增…",
       "addAgent": "新增代理",
       "copiedToClipboard": "已複製到剪貼簿",
-      "agentAdded": "已新增代理節點"
+      "agentAdded": "已新增代理節點",
+      "name": "名稱",
+      "port": "連接埠"
     },
     "content": {
       "tcpStream": "TCP 串流",

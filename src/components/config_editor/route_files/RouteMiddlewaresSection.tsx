@@ -1,6 +1,7 @@
 import type { FormState } from 'juststore'
 import { useCallback, useMemo } from 'react'
 import { NamedListInput } from '@/components/form/NamedListInput'
+import { useTranslation } from '@/i18n'
 import type { MiddlewareCompose, Middlewares } from '@/types/godoxy'
 import { MiddlewareComposeSchema } from '@/types/godoxy'
 import { middlewareUseToSnakeCase } from '../middleware_compose/utils'
@@ -10,6 +11,7 @@ type RouteMiddlewaresSectionProps = {
 }
 
 export function RouteMiddlewaresSection({ state }: RouteMiddlewaresSectionProps) {
+  const { t } = useTranslation()
   const [value, setValue] = state.useState()
 
   const workingValue: MiddlewareCompose.EntrypointMiddlewares = useMemo(() => {
@@ -38,7 +40,7 @@ export function RouteMiddlewaresSection({ state }: RouteMiddlewaresSectionProps)
       label=""
       card={false}
       grid={false}
-      addButtonLabel="Add middleware step"
+      addButtonLabel={t('config.middlewareCompose.addStep')}
       nameField="use"
       keyField="use"
       schema={MiddlewareComposeSchema.definitions.MiddlewareComposeItem}

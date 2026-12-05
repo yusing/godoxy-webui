@@ -1,6 +1,7 @@
 import { Conditional, type FieldPath, type FieldValues, type ObjectState } from 'juststore'
 import { Activity, type ReactNode, useMemo } from 'react'
 import { getDefaultValue, getPropertySchema, type JSONSchema } from '@/types/schema'
+import { useTranslation } from '@/i18n'
 import { Badge } from '../ui/badge'
 import { Separator } from '../ui/separator'
 import { FormContainer } from './FormContainer'
@@ -289,7 +290,7 @@ function StoreObjectInput<T extends FieldValues>({
       }
       badge={
         <Conditional state={state} on={value => !value || Object.keys(value).length === 0}>
-          <Badge variant="secondary">Not set</Badge>
+          <StoreNotSetBadge />
         </Conditional>
       }
     >
@@ -375,7 +376,8 @@ function StoreMapInputItem<T extends FieldValues>({
     [schema, fieldKey]
   )
 
-  const nestedLabel = getLabel(effectiveSchema, fieldKey)
+  const { i18n: activeI18n } = useTranslation('schema')
+  const nestedLabel = getLabel(effectiveSchema, fieldKey, activeI18n.language)
   const nestedDescription = getDescription(effectiveSchema, fieldKey)
   const frameProps = {
     canRenameKey,
@@ -481,4 +483,9 @@ function ComplexSeparator() {
   return (
     <Separator className="my-3 [.record-entry--complex:first-child_&]:hidden [.record-entry--complex~.record-entry--complex_&]:hidden" />
   )
+}
+
+function StoreNotSetBadge() {
+  const { t } = useTranslation()
+  return <Badge variant="secondary">{t('common.notSet')}</Badge>
 }

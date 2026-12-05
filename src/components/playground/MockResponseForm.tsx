@@ -25,7 +25,12 @@ export default function MockResponseForm() {
     <FieldSet>
       <FieldLegend>{t('playground.response.title')}</FieldLegend>
       <FieldGroup>
-        <StoreInputField state={store.mockResponse.statusCode} type="number" placeholder="200" />
+        <StoreInputField
+          state={store.mockResponse.statusCode}
+          title={t('playground.results.statusCode')}
+          type="number"
+          placeholder="200"
+        />
 
         <RenderWithUpdate state={store.mockResponse.headers}>
           {(value, update) => (
@@ -46,6 +51,7 @@ export default function MockResponseForm() {
           className="border rounded-md"
           readOnly={false}
           state={store.mockResponse.body}
+          title={t('playground.results.body')}
           language="json"
           extensions={[json()]}
         />

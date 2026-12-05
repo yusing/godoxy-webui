@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import {
   getAllowedValues,
   getDefaultValue,
@@ -33,6 +34,7 @@ import { isNullishOrEmptyFieldValue, stringify } from './utils'
 type StoreFieldInputProps<T extends FieldValues> = {
   state: ObjectState<T>
   fieldKey: FieldPath<T>
+  label?: string
   schema: JSONSchema | undefined
   placeholder?: { key?: string; value?: string }
   allowKeyChange: boolean
@@ -53,6 +55,7 @@ function childWithDefault<T>(child: State<T>, vSchema: JSONSchema | undefined) {
 export function StoreFieldInput<T extends FieldValues>({
   state,
   fieldKey,
+  label,
   schema,
   placeholder,
   allowKeyChange = true,
@@ -63,6 +66,8 @@ export function StoreFieldInput<T extends FieldValues>({
   onKeyChange,
 }: Readonly<StoreFieldInputProps<T>>) {
   'use memo'
+  const { t, i18n: activeI18n } = useTranslation()
+  const activeLanguage = activeI18n.language
   const vSchema = schema?.properties?.[fieldKey]
   const child = childWithDefault(state[fieldKey], vSchema)
 
@@ -72,7 +77,7 @@ export function StoreFieldInput<T extends FieldValues>({
   )
   const required = useMemo(() => getRequired(schema).includes(fieldKey), [schema, fieldKey])
 
-  const title = useMemo(() => getTitle(schema, fieldKey), [schema, fieldKey])
+  const title = label ?? getTitle(schema, fieldKey, activeLanguage)
   const checkboxId = useId()
 
   useEffect(() => {
@@ -97,7 +102,7 @@ export function StoreFieldInput<T extends FieldValues>({
             <Input
               readOnly={readonly}
               value={fieldKey}
-              placeholder={placeholder?.key ?? 'Key'}
+              placeholder={placeholder?.key ?? t('common.key')}
               onChange={({ target: { value } }) => {
                 state.rename(fieldKey, value)
                 onKeyChange?.(value)
@@ -151,7 +156,7 @@ export function StoreFieldInput<T extends FieldValues>({
                   onValueChange={v => update(v as T[typeof fieldKey])}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder={placeholder?.value ?? 'Value'} />
+                    <SelectValue placeholder={placeholder?.value ?? t('common.value')} />
                   </SelectTrigger>
                   <SelectContent>
                     {allowedValues.map(item => (
@@ -170,7 +175,7 @@ export function StoreFieldInput<T extends FieldValues>({
                   readOnly={readonly}
                   value={stringify(value) ?? ''}
                   type={getInputType(vSchema?.type)}
-                  placeholder={placeholder?.value ?? 'Value'}
+                  placeholder={placeholder?.value ?? t('common.value')}
                   onChange={({ target }) => update(target.value as T[typeof fieldKey])}
                 />
               )}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { AppIcon } from '@/components/AppIcon'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from '@/i18n'
 import type { Route as RouteResponse } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import type { Routes } from '@/types/godoxy'
@@ -41,6 +42,7 @@ export default function RouteDisplay({
   onDuplicate: () => void
   onDelete: () => void
 }) {
+  const { t } = useTranslation()
   const listeningAddress = utils.getListeningAddress(route, details)
   const proxyAddress = utils.getProxyAddressOrRoot(route, details)
 
@@ -50,6 +52,13 @@ export default function RouteDisplay({
       : proxyAddress
 
   const [, iconFg] = utils.getIconColorsByScheme(route.scheme)
+  const routeType = utils.getRouteType(route.scheme)
+  const routeTypeLabel =
+    routeType === 'File Server'
+      ? t('config.routeFiles.routeTypeFileServer')
+      : routeType === 'Stream'
+        ? t('config.routeFiles.routeTypeStream')
+        : t('config.routeFiles.routeTypeReverseProxy')
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -73,18 +82,30 @@ export default function RouteDisplay({
               {alias}
             </h3>
             <p className="text-muted-foreground mt-0.5 text-[0.6875rem] leading-snug">
-              {utils.getRouteType(route.scheme) + (alias.startsWith('x-') ? ' Template' : '')}
+              {alias.startsWith('x-')
+                ? t('config.routeFiles.templateSuffix', { type: routeTypeLabel })
+                : routeTypeLabel}
             </p>
           </div>
         </div>
         <div className={cn(routeCardActionVisibility, 'gap-0.5')}>
-          <Button title="Edit" variant="outline" size="icon-sm" onClick={onEdit}>
+          <Button title={t('common.edit')} variant="outline" size="icon-sm" onClick={onEdit}>
             <SquarePen className="size-3.5" />
           </Button>
-          <Button title="Duplicate" variant="outline" size="icon-sm" onClick={onDuplicate}>
+          <Button
+            title={t('common.duplicate')}
+            variant="outline"
+            size="icon-sm"
+            onClick={onDuplicate}
+          >
             <Copy className="size-3.5" />
           </Button>
-          <Button title="Delete" size="icon-sm" variant="destructive" onClick={onDelete}>
+          <Button
+            title={t('common.delete')}
+            size="icon-sm"
+            variant="destructive"
+            onClick={onDelete}
+          >
             <Trash2 className="size-3.5" />
           </Button>
         </div>
@@ -184,6 +205,7 @@ function QuickSettings({ alias }: { alias: string }) {
 }
 
 function LANOnlyToggle({ alias }: { alias: string }) {
+  const { t } = useTranslation()
   const isReverseProxy = store.useCompute(
     `configObject.${alias}.scheme`,
     s => utils.getRouteType(s) === 'Reverse Proxy'
@@ -213,14 +235,14 @@ function LANOnlyToggle({ alias }: { alias: string }) {
   }
 
   const tip = hasCustom
-    ? 'Custom CIDR whitelist — adjust in route settings'
+    ? t('config.routeFiles.privateCustomTip')
     : matchesDefault
-      ? 'Remove default CIDR whitelist'
-      : 'Add default CIDR whitelist'
+      ? t('config.routeFiles.privateRemoveTip')
+      : t('config.routeFiles.privateAddTip')
 
   return (
     <QuickSettingChip
-      label="Private"
+      label={t('config.routeFiles.private')}
       title={tip}
       icon={Network}
       mode="checkbox"
@@ -233,14 +255,15 @@ function LANOnlyToggle({ alias }: { alias: string }) {
 }
 
 function HealthCheckToggle({ alias }: { alias: string }) {
+  const { t } = useTranslation()
   const state = store.state(`configObject.${alias}.healthcheck.disable`).withDefault(false)
 
   return (
     <RenderWithUpdate state={state}>
       {(value, update) => (
         <QuickSettingChip
-          label="Healthcheck"
-          title="No health check"
+          label={t('config.routeFiles.healthcheck')}
+          title={t('config.routeFiles.noHealthcheckTip')}
           icon={Activity}
           active={!value}
           onClick={() => update(!value)}
@@ -251,6 +274,7 @@ function HealthCheckToggle({ alias }: { alias: string }) {
 }
 
 function ShowOnDashboardToggle({ alias }: { alias: string }) {
+  const { t } = useTranslation()
   const isReverseProxy = store.useCompute(
     `configObject.${alias}.scheme`,
     s => utils.getRouteType(s) === 'Reverse Proxy'
@@ -268,8 +292,8 @@ function ShowOnDashboardToggle({ alias }: { alias: string }) {
     <RenderWithUpdate state={showState}>
       {(value, update) => (
         <QuickSettingChip
-          label="Dashboard"
-          title="Show on dashboard"
+          label={t('config.routeFiles.dashboard')}
+          title={t('config.routeFiles.showOnDashboardTip')}
           icon={LayoutDashboard}
           active={Boolean(value)}
           onClick={() => update(!value)}

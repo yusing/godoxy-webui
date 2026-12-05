@@ -1,4 +1,5 @@
 import { capitalCase } from 'change-case'
+import { translateSchemaText } from '@/i18n'
 
 export {
   getAllowedValues,
@@ -23,6 +24,9 @@ type PrimitiveType = string | number | boolean
 type JSONSchema = {
   title?: string
   description?: string
+  'x-i18n'?: string
+  'x-i18n-title'?: string
+  'x-i18n-desc'?: string
   // biome-ignore lint/suspicious/noExplicitAny: examples are not typed
   examples?: any[]
   type?: PropertyType | PropertyType[]
@@ -197,11 +201,15 @@ function getAllowedValues(
   return undefined
 }
 
-function getTitle(schema: JSONSchema | undefined, field: string): string | undefined {
+function getTitle(
+  schema: JSONSchema | undefined,
+  field: string,
+  _language?: string
+): string | undefined {
   const vSchema = schema?.properties?.[field]
   if (!vSchema) return undefined
-  if (vSchema.title) return vSchema.title
-  if (vSchema.description) return vSchema.description
+  if (vSchema.title) return translateSchemaText(vSchema['x-i18n-title'], vSchema.title)
+  if (vSchema.description) return translateSchemaText(vSchema['x-i18n-desc'], vSchema.description)
   return capitalCase(field)
 }
 

@@ -31,7 +31,14 @@
     "notSet": "Not set",
     "enabled": "Enabled",
     "disabled": "Disabled",
-    "step": "Step {{index}}"
+    "step": "Step {{index}}",
+    "toggleSidebar": "Toggle Sidebar",
+    "duplicate": "Duplicate",
+    "connectionLostUnexpectedly": "Connection lost unexpectedly",
+    "connectionClosed": "Connection closed: {{reason}}",
+    "unknownReason": "Unknown reason",
+    "key": "Key",
+    "value": "Value"
   },
   "nav": {
     "apps": "Apps",
@@ -355,7 +362,9 @@
       "notifyConfig": "Notify Config",
       "noNotificationProviders": "No notification providers configured",
       "allowList": "Allow List",
-      "denyList": "Deny List"
+      "denyList": "Deny List",
+      "allow": "Allow",
+      "deny": "Deny"
     },
     "defaultValues": {
       "healthCheck": "Health Check"
@@ -390,7 +399,25 @@
     "autocert": {
       "renew": "Renew",
       "renewLog": "Renew Log",
-      "waitingForLogs": "Waiting for logs..."
+      "waitingForLogs": "Waiting for logs...",
+      "currentCertificate": "Current certificate",
+      "noCertificates": "No certificates",
+      "noCertificateInfo": "No certificate info",
+      "loadError": "Could not load certificates",
+      "errorWithMessage": "Error: {{message}}",
+      "extraCertificates": "Extra certificates",
+      "extraCertificateN": "Extra certificate {{index}}",
+      "removeExtraCertificateN": "Remove extra certificate {{index}}",
+      "inboundMtlsProfiles": "Inbound mTLS Profiles",
+      "inboundMtlsProfilesDesc": "Named client-certificate trust profiles that can use the system CA store and additional PEM CA files.",
+      "provider": "Provider",
+      "expiresAt": "Expires {{date}}",
+      "subject": "Subject",
+      "issuer": "Issuer",
+      "registration": "Registration",
+      "expiry": "Expiry",
+      "dnsNameN": "DNS name {{index}}",
+      "emailAddresses": "Email addresses"
     },
     "routeFiles": {
       "routeList": "Route List",
@@ -398,7 +425,118 @@
       "newRoute": "New Route:",
       "readonlyPreview": "Read-only Preview",
       "aliasRequired": "Alias is required",
-      "expectingRoutesObjects": "Expecting routes objects"
+      "expectingRoutesObjects": "Expecting routes objects",
+      "routeTypeReverseProxy": "Reverse Proxy",
+      "routeTypeFileServer": "File Server",
+      "routeTypeStream": "Stream",
+      "templateSuffix": "{{type}} Template",
+      "private": "Private",
+      "privateCustomTip": "Custom CIDR whitelist — adjust in route settings",
+      "privateRemoveTip": "Remove default CIDR whitelist",
+      "privateAddTip": "Add default CIDR whitelist",
+      "healthcheck": "Healthcheck",
+      "noHealthcheckTip": "No health check",
+      "dashboard": "Dashboard",
+      "showOnDashboardTip": "Show on dashboard",
+      "sections": {
+        "general": "General",
+        "fileServer": "File Server",
+        "httpConfig": "HTTP Config",
+        "sslConfig": "SSL Config",
+        "inboundMtls": "Inbound mTLS",
+        "healthcheck": "Healthcheck",
+        "proxmox": "Proxmox",
+        "idlewatcher": "Idlewatcher",
+        "middlewares": "Middlewares",
+        "rules": "Rules"
+      },
+      "sectionDescs": {
+        "general": "Basic route settings",
+        "fileServer": "Serve static files from a directory",
+        "httpConfig": "Configure HTTP-specific settings",
+        "sslConfig": "Configure SSL-specific settings",
+        "inboundMtls": "Configure client-certificate validation for incoming HTTPS traffic on this route",
+        "healthcheck": "Monitor the health of the route",
+        "proxmox": "Stream logs from Proxmox nodes, idlewatcher integration",
+        "idlewatcher": "Automatically stop and start resources when idle"
+      },
+      "fields": {
+        "root": "Root",
+        "spa": "SPA",
+        "spaDesc": "Serve Single Page Applications (SPA) mode. Similar to nginx <0>try_files</0> directive.",
+        "index": "Index",
+        "scheme": "Scheme",
+        "alias": "Alias",
+        "aliasPlaceholder": "app or app.example.com",
+        "relayProxyProtocol": "Relay PROXY Protocol Header",
+        "tlsTermination": "TLS termination (HTTPS listener)",
+        "tlsTerminationDesc": "Terminate TLS with autocert on HTTPS, proxy plaintext upstream. Off = SNI passthrough.",
+        "bindHost": "Bind Host",
+        "listenPort": "Listen Port",
+        "proxyHost": "Proxy Host",
+        "proxyPort": "Proxy Port",
+        "loading": "Loading...",
+        "selectAgent": "Select Agent",
+        "noAgentsFound": "No agents found",
+        "none": "None",
+        "version": "Version:",
+        "runtime": "Runtime:",
+        "responseHeaderTimeout": "Response Header Timeout",
+        "durationFormatDesc": "Duration format: 30s, 5m, 1h, etc.",
+        "maxConnsPerHost": "Max Connections Per Host",
+        "maxConnsPerHostDesc": "Optional cap for concurrent upstream connections. Leave empty for Go's default behavior.",
+        "disableCompression": "Disable Compression",
+        "loadBalanceMode": "Load Balance Mode",
+        "routeGroup": "Route Group",
+        "routeGroupDesc": "Link to a route group for load balancing",
+        "disable": "Disable",
+        "path": "Path",
+        "useGet": "Use GET",
+        "interval": "Interval",
+        "timeout": "Timeout",
+        "retries": "Retries",
+        "useDefaultSilenceWindows": "Use default silence windows",
+        "silenceWindows": "Silence windows",
+        "silenceWindowsDesc": "Daily local-time windows (HH:MM-HH:MM) without service down alerts. Leave empty to allow alerts at all times.",
+        "idleTimeout": "Idle Timeout",
+        "idleTimeoutDesc": "Duration of inactivity before stopping",
+        "wakeTimeout": "Wake Timeout",
+        "wakeTimeoutDesc": "Time to wait for start",
+        "stopTimeout": "Stop Timeout",
+        "stopTimeoutDesc": "Time to wait for stop",
+        "stopMethod": "Stop Method",
+        "stopSignal": "Stop Signal",
+        "startEndpoint": "Start Endpoint",
+        "startEndpointDesc": "Path to wake the resource",
+        "noLoadingPage": "No Loading Page",
+        "noLoadingPageDesc": "Disable loading page when waking up",
+        "dependsOn": "Depends On",
+        "dependsOnDesc": "Routes to wait for before starting (comma separated)",
+        "inboundMtlsProfile": "Inbound mTLS Profile",
+        "inboundMtlsProfileDesc": "Optional named client-certificate trust profile for this HTTP-based route.",
+        "node": "Node",
+        "vmid": "VMID",
+        "services": "Services",
+        "servicesDesc": "Service names (comma-separated)",
+        "logFiles": "Log Files",
+        "logFilesDesc": "Log file paths (newline-separated)",
+        "noTlsVerify": "No TLS Verify",
+        "noTlsVerifyDesc": "Skip TLS certificate verification",
+        "sslServerName": "SSL Server Name",
+        "sslServerNameDesc": "Server name to use for Server Name Indication (SNI)",
+        "sslTrustedCertificate": "SSL Trusted Certificate",
+        "sslTrustedCertificateDesc": "Path to the trusted CA certificates bundle file",
+        "sslCertificate": "SSL Certificate",
+        "sslCertificateDesc": "Path to the client certificate file",
+        "sslCertificateKey": "SSL Certificate Key",
+        "sslCertificateKeyDesc": "Path to the client key file",
+        "sslProtocols": "SSL Protocols"
+      }
+    },
+    "middlewareCompose": {
+      "addStep": "Add middleware step",
+      "entryName": "Compose entry name",
+      "entryNameDesc": "Key for this middleware chain in the compose file; the tab and list header use this name."
     }
   },
   "playground": {
@@ -423,7 +561,8 @@
       "paramValue": "Parameter value",
       "cookies": "Cookies",
       "cookieName": "Cookie name",
-      "cookieValue": "Cookie value"
+      "cookieValue": "Cookie value",
+      "remoteIp": "Remote IP"
     },
     "response": {
       "title": "Mock Response",
@@ -470,13 +609,20 @@
       "itemsCount": "{{count}} items",
       "searchPlaceholder": "Search matchers, commands, variables...",
       "alias": "alias",
-      "action": "action"
+      "action": "action",
+      "sections": "Sections"
     }
   },
   "servers": {
     "sidebar": {
       "title": "Servers",
-      "controls": "Controls"
+      "controls": "Controls",
+      "up": "Up",
+      "down": "Down",
+      "mem": "Mem",
+      "disk": "Disk",
+      "temp": "Temp",
+      "temperatureUnit": "Temperature unit"
     },
     "addAgent": {
       "button": "Add agent",
@@ -501,7 +647,9 @@
       "adding": "Adding…",
       "addAgent": "Add Agent",
       "copiedToClipboard": "Copied to clipboard",
-      "agentAdded": "Agent added"
+      "agentAdded": "Agent added",
+      "name": "Name",
+      "port": "Port"
     },
     "content": {
       "tcpStream": "TCP Stream",

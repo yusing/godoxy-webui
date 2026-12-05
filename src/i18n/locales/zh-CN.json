@@ -31,7 +31,14 @@
     "notSet": "未设置",
     "enabled": "已启用",
     "disabled": "已禁用",
-    "step": "步骤 {{index}}"
+    "step": "步骤 {{index}}",
+    "toggleSidebar": "切换侧边栏",
+    "duplicate": "复制",
+    "connectionLostUnexpectedly": "连接意外断开",
+    "connectionClosed": "连接已关闭：{{reason}}",
+    "unknownReason": "未知原因",
+    "key": "键",
+    "value": "值"
   },
   "nav": {
     "apps": "应用",
@@ -355,7 +362,9 @@
       "notifyConfig": "通知配置",
       "noNotificationProviders": "未配置通知提供者",
       "allowList": "允许列表",
-      "denyList": "拒绝列表"
+      "denyList": "拒绝列表",
+      "allow": "允许",
+      "deny": "拒绝"
     },
     "defaultValues": {
       "healthCheck": "健康检查"
@@ -390,7 +399,25 @@
     "autocert": {
       "renew": "续期",
       "renewLog": "续期日志",
-      "waitingForLogs": "等待日志输出..."
+      "waitingForLogs": "等待日志输出...",
+      "currentCertificate": "当前证书",
+      "noCertificates": "暂无证书",
+      "noCertificateInfo": "无证书信息",
+      "loadError": "无法加载证书",
+      "errorWithMessage": "错误：{{message}}",
+      "extraCertificates": "额外证书",
+      "extraCertificateN": "额外证书 {{index}}",
+      "removeExtraCertificateN": "移除额外证书 {{index}}",
+      "inboundMtlsProfiles": "入站 mTLS 配置文件",
+      "inboundMtlsProfilesDesc": "可使用系统 CA 存储和额外 PEM CA 文件的命名客户端证书信任配置。",
+      "provider": "提供商",
+      "expiresAt": "到期时间 {{date}}",
+      "subject": "主题",
+      "issuer": "颁发者",
+      "registration": "签发时间",
+      "expiry": "到期时间",
+      "dnsNameN": "DNS 名称 {{index}}",
+      "emailAddresses": "邮箱地址"
     },
     "routeFiles": {
       "routeList": "路由列表",
@@ -398,7 +425,118 @@
       "newRoute": "新建路由：",
       "readonlyPreview": "只读预览",
       "aliasRequired": "别名为必填项",
-      "expectingRoutesObjects": "预期为路由对象"
+      "expectingRoutesObjects": "预期为路由对象",
+      "routeTypeReverseProxy": "反向代理",
+      "routeTypeFileServer": "文件服务器",
+      "routeTypeStream": "流转发",
+      "templateSuffix": "{{type}} 模板",
+      "private": "私有",
+      "privateCustomTip": "自定义 CIDR 白名单 — 请在路由设置中调整",
+      "privateRemoveTip": "移除默认 CIDR 白名单",
+      "privateAddTip": "添加默认 CIDR 白名单",
+      "healthcheck": "健康检查",
+      "noHealthcheckTip": "禁用健康检查",
+      "dashboard": "仪表板",
+      "showOnDashboardTip": "在仪表板中显示",
+      "sections": {
+        "general": "常规",
+        "fileServer": "文件服务器",
+        "httpConfig": "HTTP 配置",
+        "sslConfig": "SSL 配置",
+        "inboundMtls": "入站 mTLS",
+        "healthcheck": "健康检查",
+        "proxmox": "Proxmox",
+        "idlewatcher": "空闲休眠",
+        "middlewares": "中间件",
+        "rules": "规则"
+      },
+      "sectionDescs": {
+        "general": "基本路由设置",
+        "fileServer": "从目录提供静态文件服务",
+        "httpConfig": "配置 HTTP 相关设置",
+        "sslConfig": "配置 SSL 相关设置",
+        "inboundMtls": "配置此路由入站 HTTPS 流量的客户端证书验证",
+        "healthcheck": "监控路由健康状态",
+        "proxmox": "从 Proxmox 节点流式传输日志，并集成空闲休眠",
+        "idlewatcher": "空闲时自动停止并按需启动资源"
+      },
+      "fields": {
+        "root": "根目录",
+        "spa": "SPA",
+        "spaDesc": "单页应用 (SPA) 模式，类似 nginx 的 <0>try_files</0> 指令。",
+        "index": "入口文件",
+        "scheme": "协议",
+        "alias": "别名",
+        "aliasPlaceholder": "app 或 app.example.com",
+        "relayProxyProtocol": "透传 PROXY Protocol 请求头",
+        "tlsTermination": "TLS 终止（HTTPS 监听）",
+        "tlsTerminationDesc": "在 HTTPS 上使用自动证书终止 TLS，并明文转发至上游。关闭则使用 SNI 透传。",
+        "bindHost": "绑定主机",
+        "listenPort": "监听端口",
+        "proxyHost": "上游主机",
+        "proxyPort": "上游端口",
+        "loading": "加载中...",
+        "selectAgent": "选择代理",
+        "noAgentsFound": "未找到代理",
+        "none": "无",
+        "version": "版本：",
+        "runtime": "运行时：",
+        "responseHeaderTimeout": "响应头超时",
+        "durationFormatDesc": "时长格式：30s、5m、1h 等。",
+        "maxConnsPerHost": "每主机最大连接数",
+        "maxConnsPerHostDesc": "并发上游连接数的可选上限。留空则使用 Go 默认行为。",
+        "disableCompression": "禁用压缩",
+        "loadBalanceMode": "负载均衡模式",
+        "routeGroup": "路由组",
+        "routeGroupDesc": "关联到用于负载均衡的路由组",
+        "disable": "禁用",
+        "path": "路径",
+        "useGet": "使用 GET",
+        "interval": "检查间隔",
+        "timeout": "超时时间",
+        "retries": "重试次数",
+        "useDefaultSilenceWindows": "使用默认静默窗口",
+        "silenceWindows": "静默窗口",
+        "silenceWindowsDesc": "每日本地时间静默窗口（HH:MM-HH:MM），期间不发送服务离线告警。留空表示始终允许告警。",
+        "idleTimeout": "空闲超时",
+        "idleTimeoutDesc": "停止前的无活动时长",
+        "wakeTimeout": "唤醒超时",
+        "wakeTimeoutDesc": "等待启动的超时时间",
+        "stopTimeout": "停止超时",
+        "stopTimeoutDesc": "等待停止的超时时间",
+        "stopMethod": "停止方式",
+        "stopSignal": "停止信号",
+        "startEndpoint": "唤醒端点",
+        "startEndpointDesc": "用于唤醒资源的路径",
+        "noLoadingPage": "禁用加载页",
+        "noLoadingPageDesc": "唤醒时禁用加载等待页面",
+        "dependsOn": "依赖路由",
+        "dependsOnDesc": "启动前需要等待的路由（逗号分隔）",
+        "inboundMtlsProfile": "入站 mTLS 配置文件",
+        "inboundMtlsProfileDesc": "此 HTTP 路由的可选命名客户端证书信任配置。",
+        "node": "节点",
+        "vmid": "VMID",
+        "services": "服务",
+        "servicesDesc": "服务名称（逗号分隔）",
+        "logFiles": "日志文件",
+        "logFilesDesc": "日志文件路径（每行一个）",
+        "noTlsVerify": "跳过 TLS 验证",
+        "noTlsVerifyDesc": "跳过 TLS 证书校验",
+        "sslServerName": "SSL 服务器名称",
+        "sslServerNameDesc": "用于服务器名称指示 (SNI) 的主机名",
+        "sslTrustedCertificate": "SSL 受信任证书",
+        "sslTrustedCertificateDesc": "受信任 CA 证书包文件路径",
+        "sslCertificate": "SSL 证书",
+        "sslCertificateDesc": "客户端证书文件路径",
+        "sslCertificateKey": "SSL 证书密钥",
+        "sslCertificateKeyDesc": "客户端密钥文件路径",
+        "sslProtocols": "SSL 协议"
+      }
+    },
+    "middlewareCompose": {
+      "addStep": "添加中间件步骤",
+      "entryName": "组合条目名称",
+      "entryNameDesc": "此中间件链在组合文件中的键名；标签页和列表标题均使用此名称。"
     }
   },
   "playground": {
@@ -423,7 +561,8 @@
       "paramValue": "参数值",
       "cookies": "Cookies",
       "cookieName": "Cookie 名称",
-      "cookieValue": "Cookie 值"
+      "cookieValue": "Cookie 值",
+      "remoteIp": "客户端 IP"
     },
     "response": {
       "title": "模拟响应",
@@ -470,13 +609,20 @@
       "itemsCount": "{{count}} 项",
       "searchPlaceholder": "搜索规则名称、示例、变量...",
       "alias": "别名",
-      "action": "动作"
+      "action": "动作",
+      "sections": "分类"
     }
   },
   "servers": {
     "sidebar": {
       "title": "服务器",
-      "controls": "控制"
+      "controls": "控制",
+      "up": "上行",
+      "down": "下行",
+      "mem": "内存",
+      "disk": "磁盘",
+      "temp": "温度",
+      "temperatureUnit": "温度单位"
     },
     "addAgent": {
       "button": "添加代理",
@@ -501,7 +647,9 @@
       "adding": "正在添加…",
       "addAgent": "添加代理",
       "copiedToClipboard": "已复制到剪贴板",
-      "agentAdded": "代理已添加"
+      "agentAdded": "代理已添加",
+      "name": "名称",
+      "port": "端口"
     },
     "content": {
       "tcpStream": "TCP 流",

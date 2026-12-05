@@ -10,6 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DataList, DataListRow } from '@/components/ui/data-list'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { useTranslation } from '@/i18n'
 import type { CertInfo } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { formatTimestamp } from '@/lib/format'
@@ -41,6 +42,7 @@ function EmptyStateView({ title, description }: EmptyState) {
 }
 
 export default function AutocertInfo() {
+  const { t } = useTranslation()
   const {
     value: certInfo,
     error,
@@ -68,22 +70,22 @@ export default function AutocertInfo() {
   const emptyState: EmptyState | null = !certInfo
     ? error
       ? {
-          title: 'Could not load certificates',
-          description: `Error: ${error.message}`,
+          title: t('config.autocert.loadError'),
+          description: t('config.autocert.errorWithMessage', { message: error.message }),
         }
       : {
-          title: 'No certificate info',
+          title: t('config.autocert.noCertificateInfo'),
         }
     : certInfo.length === 0
       ? {
-          title: 'No certificates',
+          title: t('config.autocert.noCertificates'),
         }
       : null
 
   return (
     <Card className="overflow-visible">
       <CardHeader className="flex items-center justify-between gap-4">
-        <CardTitle>Current certificate</CardTitle>
+        <CardTitle>{t('config.autocert.currentCertificate')}</CardTitle>
         <Suspense>
           <AutocertRenewDialogButton />
         </Suspense>
@@ -117,6 +119,7 @@ export default function AutocertInfo() {
 }
 
 function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
+  const { t } = useTranslation()
   const primaryDns =
     Array.isArray(cert.dns_names) && cert.dns_names.length > 0 ? cert.dns_names[0] : null
 
@@ -137,7 +140,7 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
               <span className="mx-1.5 text-border">·</span>
             </>
           ) : null}
-          Expires {formatTimestamp(cert.not_after)}
+          {t('config.autocert.expiresAt', { date: formatTimestamp(cert.not_after) })}
         </span>
       </div>
     </AccordionTrigger>
@@ -145,18 +148,32 @@ function CertAccordionTrigger({ cert }: { cert: CertInfo }) {
 }
 
 function CertInfoItem({ certInfo }: { certInfo: CertInfo }) {
+  const { t } = useTranslation()
   return (
     <DataList>
-      <DataListRow label="Subject" value={certInfo.subject} />
-      <DataListRow label="Issuer" value={certInfo.issuer} />
-      <DataListRow label="Registration" value={formatTimestamp(certInfo.not_before)} />
-      <DataListRow label="Expiry" value={formatTimestamp(certInfo.not_after)} />
+      <DataListRow label={t('config.autocert.subject')} value={certInfo.subject} />
+      <DataListRow label={t('config.autocert.issuer')} value={certInfo.issuer} />
+      <DataListRow
+        label={t('config.autocert.registration')}
+        value={formatTimestamp(certInfo.not_before)}
+      />
+      <DataListRow
+        label={t('config.autocert.expiry')}
+        value={formatTimestamp(certInfo.not_after)}
+      />
       {Array.isArray(certInfo.dns_names) &&
         certInfo.dns_names.map((name, i) => (
-          <DataListRow key={name} label={`DNS name ${i + 1}`} value={name} />
+          <DataListRow
+            key={name}
+            label={t('config.autocert.dnsNameN', { index: i + 1 })}
+            value={name}
+          />
         ))}
       {Array.isArray(certInfo.email_addresses) && certInfo.email_addresses.length > 0 && (
-        <DataListRow label="Email addresses" value={certInfo.email_addresses.join(', ')} />
+        <DataListRow
+          label={t('config.autocert.emailAddresses')}
+          value={certInfo.email_addresses.join(', ')}
+        />
       )}
     </DataList>
   )
