@@ -5,6 +5,7 @@ const ANSI_DIM_START = '\x1b[2m'
 const ANSI_DIM_END = '\x1b[22m'
 
 // Matches leading ANSI SGR escape sequences
+// eslint-disable-next-line no-control-regex
 const LEADING_ANSI_RE = /^((?:\x1b\[[0-9;]*m)+)/
 
 // Docker ISO-8601 timestamp: 2026-12-05T19:01:53.123456789Z or with timezone offset
