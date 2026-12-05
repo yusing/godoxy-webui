@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { useWebSocketApi } from '@/hooks/websocket'
+import { useTranslation } from '@/i18n'
 import type { Route } from '@/lib/api'
 import type { Routes } from '@/types/godoxy'
 import { ConfigHeaderTitle } from '../ConfigHeaderActions'
@@ -12,6 +13,7 @@ import RouteDisplay from './RouteDisplay'
 import RouteEditFormDialogContent from './RouteEditFormDialog'
 
 export default function RouteList() {
+  const { t } = useTranslation()
   const [config, setConfig] = routesConfigStore.useState('configObject')
   const routes = useMemo(() => (config && typeof config === 'object' ? config : {}), [config])
 
@@ -37,7 +39,7 @@ export default function RouteList() {
     <>
       <ConfigHeaderTitle>
         <span className="inline-flex items-center gap-2 sm:gap-3 flex-wrap min-w-0 text-xl font-bold">
-          <span>Route List</span>
+          <span>{t('config.routeFiles.routeList')}</span>
           <RoutesSidebarSearchBox
             itemListRootClass="config-route-list"
             className="px-0 py-0 w-full min-w-0 sm:w-56 sm:max-w-xs text-base font-normal"
@@ -81,6 +83,7 @@ function RouteCardContent({
   onDuplicate: (key: string) => void
   onDelete: (key: string) => void
 }) {
+  const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
 
   return (
@@ -91,7 +94,9 @@ function RouteCardContent({
           route={route}
           formatTitle={_alias => (
             <div className="flex items-center gap-2">
-              <Label className="text-muted-foreground">Editing Route: </Label>
+              <Label className="text-muted-foreground">
+                {t('config.routeFiles.editingRoute')}{' '}
+              </Label>
               <span className="font-semibold">{_alias}</span>
             </div>
           )}

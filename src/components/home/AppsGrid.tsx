@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { CustomCombobox } from '@/components/ui/custom-combobox'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { translateCategoryName, useTranslation } from '@/i18n'
 import { useWebSocketApi } from '@/hooks/websocket'
 import type { HealthMap, HomepageCategory } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ import ArrowNavigation from './ArrowNavigation'
 import Searchbox from './Searchbox'
 import { store } from './store'
 export default function AppGrid() {
+  const { t } = useTranslation()
   const [activeCategoryValue, setActiveCategory] = store.navigation.activeCategory.useState()
 
   const categoryNames = store.homepageCategories.useCompute(categories =>
@@ -85,7 +87,7 @@ export default function AppGrid() {
                     className="size-4"
                   />
                   <span className="hidden sm:inline-flex items-center gap-1">
-                    {category}
+                    {translateCategoryName(category, t)}
                     {category === 'Favorites' && <FavoritesTabIndicator />}
                   </span>
                 </TabsTrigger>
@@ -95,14 +97,15 @@ export default function AppGrid() {
                   triggerClassName="bg-transparent! rounded-sm"
                   value={overflowTabs.find(c => c === activeCategory)}
                   items={overflowTabs}
+                  itemToStringLabel={c => translateCategoryName(c, t)}
                   itemToIcon={c => (
                     <CategoryIcon
                       category={c.toLowerCase().replace(/\s+/g, '-')}
                       className="size-3 sm:size-4"
                     />
                   )}
-                  placeholder="More"
-                  emptyMessage="No more categories"
+                  placeholder={t('home.tabs.more')}
+                  emptyMessage={t('home.tabs.noMoreCategories')}
                   onValueChange={value => setActiveCategory(value ?? 'All')}
                 />
               )}
@@ -146,6 +149,7 @@ export default function AppGrid() {
 }
 
 function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; className?: string }) {
+  const { t } = useTranslation()
   return (
     <div
       className={cn(
@@ -165,7 +169,7 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowDown />
         </Kbd>
-        <span>Move</span>
+        <span>{t('home.keyboardHints.move')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>
@@ -174,15 +178,15 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowRight />
         </Kbd>
-        <span>Move</span>
+        <span>{t('home.keyboardHints.move')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Enter</Kbd>
-        <span>Open</span>
+        <span>{t('home.keyboardHints.open')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Esc</Kbd>
-        <span>Reset</span>
+        <span>{t('home.keyboardHints.reset')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>Alt</Kbd>
@@ -193,17 +197,17 @@ function KeyboardHints({ onDismiss, className }: { onDismiss: () => void; classN
         <Kbd>
           <ArrowRight />
         </Kbd>
-        <span>Switch category</span>
+        <span>{t('home.keyboardHints.switchCategory')}</span>
       </KbdGroup>
       <KbdGroup>
         <Kbd>A-Z</Kbd>
-        <span>Search</span>
+        <span>{t('home.keyboardHints.search')}</span>
       </KbdGroup>
       <Button
         size="icon-sm"
         variant="ghost"
         onClick={onDismiss}
-        aria-label="Dismiss keyboard hints"
+        aria-label={t('home.keyboardHints.dismiss')}
       >
         <X className="text-muted-foreground" />
       </Button>

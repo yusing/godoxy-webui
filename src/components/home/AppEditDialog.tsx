@@ -2,6 +2,7 @@ import { type ObjectState, Render, useForm } from 'juststore'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { StoreFormInputField } from '@/components/store/Input'
+import { useTranslation } from '@/i18n'
 import type { HomepageItem } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { toastError } from '@/lib/toast'
@@ -33,6 +34,7 @@ export default function AppEditDialog() {
 }
 
 function AppEditDialog_({ state }: { state: ObjectState<HomepageItem> }) {
+  const { t } = useTranslation()
   const app = state.use()
   const icon = state.icon.useCompute(_icon => {
     if (_icon) return _icon
@@ -68,11 +70,11 @@ function AppEditDialog_({ state }: { state: ObjectState<HomepageItem> }) {
         .then(() => {
           state.set(newItem)
           store.editingApp.reset()
-          toast.success('App saved successfully')
+          toast.success(t('home.editDialog.savedSuccess'))
         })
         .catch(toastError)
     },
-    [app.icon, state]
+    [app.icon, state, t]
   )
 
   return (
@@ -80,8 +82,8 @@ function AppEditDialog_({ state }: { state: ObjectState<HomepageItem> }) {
       <DialogOverlay className="backdrop-blur-xs" />
       <DialogContent className="min-w-[40vw] overflow-x-hidden">
         <DialogHeader>
-          <DialogTitle>Edit App</DialogTitle>
-          <DialogDescription>Make change to the app here. Click save to apply.</DialogDescription>
+          <DialogTitle>{t('home.editDialog.title')}</DialogTitle>
+          <DialogDescription>{t('home.editDialog.description')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 py-2">
           <div className="flex items-start gap-4">
@@ -91,18 +93,23 @@ function AppEditDialog_({ state }: { state: ObjectState<HomepageItem> }) {
               </Render>
             </div>
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <StoreFormInputField state={form.name} title="App name" />
-              <StoreFormInputField state={form.category} title="Category" />
+              <StoreFormInputField state={form.name} title={t('home.editDialog.appName')} />
+              <StoreFormInputField state={form.category} title={t('home.editDialog.category')} />
             </div>
           </div>
-          <StoreFormInputField state={form.description} title="Description" />
+          <StoreFormInputField
+            state={form.description}
+            title={t('home.editDialog.descriptionField')}
+          />
           <Field>
-            <FieldLabel>Icon</FieldLabel>
+            <FieldLabel>{t('home.editDialog.icon')}</FieldLabel>
             <IconSearchField state={form.icon} />
           </Field>
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit">Save</Button>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              {t('common.cancel')}
+            </DialogClose>
+            <Button type="submit">{t('common.save')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

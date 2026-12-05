@@ -14,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { blockRulesHighlightShiki } from '@/lib/codemirror/rules-block-shiki'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { CodeBlock } from '../CodeBlock'
 import { type GoDoxyError, GoDoxyErrorAlert } from '../GoDoxyError'
@@ -21,6 +22,7 @@ import { Field, FieldLabel, FieldLegend, FieldSet } from '../ui/field'
 import { store } from './store'
 
 export default function ResultsDisplay() {
+  const { t } = useTranslation()
   const response = store.playgroundResponse.use()
   const [animKey, setAnimKey] = useState(0)
 
@@ -35,10 +37,10 @@ export default function ResultsDisplay() {
     return (
       <Card className="flex flex-col h-full">
         <CardHeader>
-          <CardTitle>Results</CardTitle>
+          <CardTitle>{t('playground.results.title')}</CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex items-center justify-center text-muted-foreground">
-          Run the playground to see results
+          {t('playground.results.empty')}
         </CardContent>
       </Card>
     )
@@ -48,9 +50,11 @@ export default function ResultsDisplay() {
     <Card className="flex flex-col h-full overflow-hidden">
       <CardHeader className="shrink-0">
         <div className="flex items-center justify-between">
-          <CardTitle>Results</CardTitle>
+          <CardTitle>{t('playground.results.title')}</CardTitle>
           <Badge variant={response.upstreamCalled ? 'default' : 'secondary'}>
-            {response.upstreamCalled ? 'Upstream Called' : 'Upstream Not Called'}
+            {response.upstreamCalled
+              ? t('playground.results.upstreamCalled')
+              : t('playground.results.upstreamNotCalled')}
           </Badge>
         </div>
       </CardHeader>
@@ -64,21 +68,26 @@ export default function ResultsDisplay() {
             className="space-y-6 pr-4"
           >
             {response.executionError && (
-              <GoDoxyErrorAlert title="Execution Error" err={response.executionError} />
+              <GoDoxyErrorAlert
+                title={t('playground.results.executionError')}
+                err={response.executionError}
+              />
             )}
 
             <div>
-              <h3 className="text-lg font-semibold mb-2">Parsed Rules</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('playground.results.parsedRules')}</h3>
               <div className="border rounded-md">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-12">Valid</TableHead>
+                      <TableHead className="w-12">{t('playground.results.valid')}</TableHead>
                       <Render state={store.lang}>
-                        {lang => lang === 'yaml' && <TableHead>Name</TableHead>}
+                        {lang =>
+                          lang === 'yaml' && <TableHead>{t('playground.results.name')}</TableHead>
+                        }
                       </Render>
-                      <TableHead style={{ width: '35%' }}>On</TableHead>
-                      <TableHead style={{ width: '75%' }}>Do</TableHead>
+                      <TableHead style={{ width: '35%' }}>{t('playground.results.on')}</TableHead>
+                      <TableHead style={{ width: '75%' }}>{t('playground.results.do')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -109,7 +118,7 @@ export default function ResultsDisplay() {
                     {response.parsedRules.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center text-muted-foreground">
-                          No rules parsed
+                          {t('playground.results.noRulesParsed')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -119,7 +128,7 @@ export default function ResultsDisplay() {
               {response.parsedRules.some(r => r.validationError) && (
                 <div className="mt-2">
                   <GoDoxyErrorAlert
-                    title="Validation Errors"
+                    title={t('playground.results.validationErrors')}
                     err={{
                       extras: response.parsedRules
                         .filter(r => r.validationError)
@@ -132,11 +141,13 @@ export default function ResultsDisplay() {
 
             {response.matchedRules.length > 0 && (
               <div>
-                <h3 className="text-lg font-semibold mb-2">Matched Rules</h3>
+                <h3 className="text-lg font-semibold mb-2">
+                  {t('playground.results.matchedRules')}
+                </h3>
                 <div className="flex flex-wrap gap-2">
                   {response.matchedRules.map((name, index) => (
                     <Badge key={index} variant="default">
-                      {name || `Rule ${index + 1}`}
+                      {name || t('playground.results.ruleN', { index: index + 1 })}
                     </Badge>
                   ))}
                 </div>
@@ -147,43 +158,47 @@ export default function ResultsDisplay() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <FieldSet>
-                <FieldLegend className="text-lg font-semibold">Final Request</FieldLegend>
+                <FieldLegend className="text-lg font-semibold">
+                  {t('playground.results.finalRequest')}
+                </FieldLegend>
                 <Field>
-                  <FieldLabel>Method</FieldLabel>
+                  <FieldLabel>{t('playground.results.method')}</FieldLabel>
                   <CodeBlock value={response.finalRequest.method} lang="plaintext" />
                 </Field>
                 <Field>
-                  <FieldLabel>Path</FieldLabel>
+                  <FieldLabel>{t('playground.results.path')}</FieldLabel>
                   <CodeBlock value={response.finalRequest.path} lang="plaintext" />
                 </Field>
                 <Field>
-                  <FieldLabel>Host</FieldLabel>
+                  <FieldLabel>{t('playground.results.host')}</FieldLabel>
                   <CodeBlock value={response.finalRequest.host} lang="plaintext" />
                 </Field>
                 {Object.keys(response.finalRequest.headers).length > 0 && (
                   <Field>
-                    <FieldLabel>Headers</FieldLabel>
+                    <FieldLabel>{t('playground.results.headers')}</FieldLabel>
                     <YAMLCodeBlock value={expandURLValues(response.finalRequest.headers)} />
                   </Field>
                 )}
                 {Object.keys(response.finalRequest.query).length > 0 && (
                   <Field>
-                    <FieldLabel>Query</FieldLabel>
+                    <FieldLabel>{t('playground.results.query')}</FieldLabel>
                     <YAMLCodeBlock value={expandURLValues(response.finalRequest.query)} />
                   </Field>
                 )}
                 {response.finalRequest.body && (
                   <Field>
-                    <FieldLabel>Body</FieldLabel>
+                    <FieldLabel>{t('playground.results.body')}</FieldLabel>
                     <JSONCodeBlock value={response.finalRequest.body} />
                   </Field>
                 )}
               </FieldSet>
 
               <FieldSet>
-                <FieldLegend className="text-lg font-semibold">Final Response</FieldLegend>
+                <FieldLegend className="text-lg font-semibold">
+                  {t('playground.results.finalResponse')}
+                </FieldLegend>
                 <Field>
-                  <FieldLabel>Status Code</FieldLabel>
+                  <FieldLabel>{t('playground.results.statusCode')}</FieldLabel>
                   <Badge
                     variant="outline"
                     className={cn(
@@ -200,13 +215,13 @@ export default function ResultsDisplay() {
                 </Field>
                 {Object.keys(response.finalResponse.headers).length > 0 && (
                   <Field>
-                    <FieldLabel>Headers</FieldLabel>
+                    <FieldLabel>{t('playground.results.headers')}</FieldLabel>
                     <YAMLCodeBlock value={expandURLValues(response.finalResponse.headers)} />
                   </Field>
                 )}
                 {response.finalResponse.body && (
                   <Field>
-                    <FieldLabel>Body</FieldLabel>
+                    <FieldLabel>{t('playground.results.body')}</FieldLabel>
                     <JSONCodeBlock value={response.finalResponse.body} />
                   </Field>
                 )}

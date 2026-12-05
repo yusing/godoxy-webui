@@ -6,6 +6,7 @@ import { StoreFormInputField, StoreFormPasswordField } from '@/components/store/
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup } from '@/components/ui/field'
+import { useTranslation } from '@/i18n'
 
 import { api, formatError } from '@/lib/api-client'
 import { siteConfig } from '@/site-config'
@@ -29,6 +30,7 @@ const formConfig: CreateFormOptions<FormValues> = {
 }
 
 function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const form = useForm<FormValues>(
@@ -55,16 +57,16 @@ function LoginPage() {
       <Card className="max-w-md w-full">
         <CardHeader>
           <CardTitle>{siteConfig.metadata.title}</CardTitle>
-          <CardDescription>{siteConfig.metadata.description}</CardDescription>
+          <CardDescription>{t('auth.description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={e => form.handleSubmit(submit)(e)}>
             <FieldGroup className="gap-4">
-              <StoreFormInputField state={form.username} />
-              <StoreFormPasswordField state={form.password} />
+              <StoreFormInputField state={form.username} title={t('auth.username')} />
+              <StoreFormPasswordField state={form.password} title={t('auth.password')} />
               <Field>
                 <Button type="submit" className="w-full">
-                  Login
+                  {t('auth.login')}
                 </Button>
               </Field>
             </FieldGroup>

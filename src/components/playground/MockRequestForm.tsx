@@ -3,6 +3,7 @@ import { RenderWithUpdate } from 'juststore'
 import { MapInput } from '@/components/form/MapInput'
 import { StoreInputField } from '@/components/store/Input'
 import { StoreSelectField } from '@/components/store/Select'
+import { useTranslation } from '@/i18n'
 import type { MockCookie } from '@/lib/api'
 import { HTTP_METHODS } from '@/types/godoxy/types'
 import { FieldGroup, FieldLegend, FieldSet } from '../ui/field'
@@ -28,9 +29,10 @@ const toArrayCookies = (cookies: Record<string, string>): MockCookie[] => {
 }
 
 export default function MockRequestForm() {
+  const { t } = useTranslation()
   return (
     <FieldSet>
-      <FieldLegend>Mock Request</FieldLegend>
+      <FieldLegend>{t('playground.request.title')}</FieldLegend>
       <FieldGroup>
         <div className="grid grid-cols-2 gap-4">
           <StoreSelectField state={store.mockRequest.method} options={HTTP_METHODS} />
@@ -45,9 +47,12 @@ export default function MockRequestForm() {
         <RenderWithUpdate state={store.mockRequest.headers}>
           {(value, update) => (
             <MapInput
-              label="Headers"
+              label={t('playground.request.headers')}
               card={false}
-              placeholder={{ key: 'Header name', value: 'Header value' }}
+              placeholder={{
+                key: t('playground.request.headerName'),
+                value: t('playground.request.headerValue'),
+              }}
               value={toSimpleRecord(value)}
               onChange={v => update(toArrayRecord(v))}
             />
@@ -57,9 +62,12 @@ export default function MockRequestForm() {
         <RenderWithUpdate state={store.mockRequest.query}>
           {(value, update) => (
             <MapInput
-              label="Query Parameters"
+              label={t('playground.request.queryParams')}
               card={false}
-              placeholder={{ key: 'Parameter name', value: 'Parameter value' }}
+              placeholder={{
+                key: t('playground.request.paramName'),
+                value: t('playground.request.paramValue'),
+              }}
               value={toSimpleRecord(value)}
               onChange={v => update(toArrayRecord(v))}
             />
@@ -69,9 +77,12 @@ export default function MockRequestForm() {
         <RenderWithUpdate state={store.mockRequest.cookies}>
           {(value, update) => (
             <MapInput
-              label="Cookies"
+              label={t('playground.request.cookies')}
               card={false}
-              placeholder={{ key: 'Cookie name', value: 'Cookie value' }}
+              placeholder={{
+                key: t('playground.request.cookieName'),
+                value: t('playground.request.cookieValue'),
+              }}
               value={toSimpleCookies(value)}
               onChange={v => update(toArrayCookies(v))}
             />

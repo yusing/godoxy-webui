@@ -2,6 +2,7 @@ import type { FieldPath } from 'juststore'
 import { Clock, Cpu, HardDrive, type LucideIcon, MemoryStick, Wifi } from 'lucide-react'
 import { Suspense } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useTranslation } from '@/i18n'
 import { formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import SystemStatsProvider from './SystemStatsProvider'
@@ -37,6 +38,7 @@ function SystemStatsMobile() {
 }
 
 function SystemStatsDesktop() {
+  const { t } = useTranslation()
   const hasSecondaryDisk = Boolean(store.systemInfo.secondaryPartitionUsageDesc.use())
 
   return (
@@ -50,7 +52,7 @@ function SystemStatsDesktop() {
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
-                {stat.label}
+                {t(stat.labelKey)}
               </CardTitle>
               <stat.icon className="size-3.5 text-muted-foreground sm:size-4" />
             </div>
@@ -94,8 +96,18 @@ function SystemStatsDesktop() {
 
 type StatProp = {
   hideOnMobile?: boolean
-  label: string
-  mobileLabel: string
+  labelKey:
+    | 'home.stats.uptime'
+    | 'home.stats.cpuUsage'
+    | 'home.stats.memory'
+    | 'home.stats.diskUsage'
+    | 'home.stats.network'
+  mobileLabelKey:
+    | 'home.stats.uptimeShort'
+    | 'home.stats.cpuShort'
+    | 'home.stats.memoryShort'
+    | 'home.stats.diskShort'
+    | 'home.stats.networkShort'
   icon: LucideIcon
   mobileValueMode?: 'percent' | 'description' | 'duration' | 'text' | 'networkSpeed'
   type: SystemStatValueType
@@ -108,6 +120,7 @@ type StatProp = {
 }
 
 function MobileStatRow({ stat }: { stat: StatProp }) {
+  const { t } = useTranslation()
   const value = store.systemInfo[stat.key].use()
 
   const displayValue = (() => {
@@ -127,7 +140,7 @@ function MobileStatRow({ stat }: { stat: StatProp }) {
     <div className="flex items-center justify-between gap-2 col-span-2">
       <div className="flex items-center gap-2 text-muted-foreground">
         <stat.icon className="size-4" />
-        <span className="text-sm">{stat.mobileLabel}</span>
+        <span className="text-sm">{t(stat.mobileLabelKey)}</span>
       </div>
       <span className="text-sm font-medium tabular-nums">{displayValue}</span>
     </div>
@@ -136,8 +149,8 @@ function MobileStatRow({ stat }: { stat: StatProp }) {
 
 const statsProps = [
   {
-    label: 'Uptime',
-    mobileLabel: 'Up',
+    labelKey: 'home.stats.uptime',
+    mobileLabelKey: 'home.stats.uptimeShort',
     icon: Clock,
     mobileValueMode: 'duration',
     type: 'duration',
@@ -146,8 +159,8 @@ const statsProps = [
     descriptionKey: undefined,
   },
   {
-    label: 'CPU Usage',
-    mobileLabel: 'CPU',
+    labelKey: 'home.stats.cpuUsage',
+    mobileLabelKey: 'home.stats.cpuShort',
     icon: Cpu,
     mobileValueMode: 'percent',
     type: 'progress',
@@ -156,8 +169,8 @@ const statsProps = [
     descriptionKey: undefined,
   },
   {
-    label: 'Memory',
-    mobileLabel: 'Mem',
+    labelKey: 'home.stats.memory',
+    mobileLabelKey: 'home.stats.memoryShort',
     icon: MemoryStick,
     mobileValueMode: 'description',
     type: 'progress',
@@ -166,8 +179,8 @@ const statsProps = [
     descriptionKey: 'memoryUsageDesc',
   },
   {
-    label: 'Disk Usage',
-    mobileLabel: 'Disk',
+    labelKey: 'home.stats.diskUsage',
+    mobileLabelKey: 'home.stats.diskShort',
     icon: HardDrive,
     mobileValueMode: 'percent',
     type: 'progress',
@@ -179,8 +192,8 @@ const statsProps = [
   },
   {
     hideOnMobile: true,
-    label: 'Network',
-    mobileLabel: 'Net',
+    labelKey: 'home.stats.network',
+    mobileLabelKey: 'home.stats.networkShort',
     icon: Wifi,
     mobileValueMode: 'networkSpeed',
     type: 'text',

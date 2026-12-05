@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { IndentedListBody } from '@/components/form/IndentedListBlock'
 
@@ -222,8 +223,11 @@ function FooterAddButton({
   label?: string
   addButtonLabel?: string
 }) {
-  const text = addButtonLabel ?? (label?.trim() ? label : null) ?? 'Add item'
-  const title = label?.trim() ? `Add item (${label.trim()})` : 'Add item'
+  const { t } = useTranslation()
+  const text = addButtonLabel ?? (label?.trim() ? label : null) ?? t('common.addItem')
+  const title = label?.trim()
+    ? t('common.addItemWithLabel', { label: label.trim() })
+    : t('common.addItem')
   return (
     <Button
       type="button"

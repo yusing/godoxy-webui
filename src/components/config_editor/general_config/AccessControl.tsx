@@ -6,41 +6,44 @@ import { StoreRadioField } from '@/components/store/Radio'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldGroup } from '@/components/ui/field'
 import { ACLSchema } from '@/types/godoxy'
+import { useTranslation } from '@/i18n'
 import { configStore } from '../store'
 
 const acl = configStore.configObject.acl
 const aclNotify = configStore.state('configObject.acl.notify').ensureObject()
 
 export default function AccessControlConfigContent() {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Behavior</CardTitle>
+          <CardTitle>{t('config.accessControl.behavior')}</CardTitle>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             <StoreRadioField state={acl.default.withDefault('allow')} options={['allow', 'deny']} />
             <StoreCheckboxField
               state={acl.allow_local.withDefault(true)}
-              title="Allow local access"
+              title={t('config.accessControl.allowLocal')}
             />
           </FieldGroup>
         </CardContent>
       </Card>
       <StoreMapInput
-        label="Log Config"
+        label={t('config.accessControl.logConfig')}
         schema={ACLSchema.definitions.ACLLogConfig}
         state={acl.log.ensureObject()}
       />
       <ACLNotifyConfig />
-      <StoreListInput label="Allow List" state={acl.allow.ensureArray()} />
-      <StoreListInput label="Deny List" state={acl.deny.ensureArray()} />
+      <StoreListInput label={t('config.accessControl.allowList')} state={acl.allow.ensureArray()} />
+      <StoreListInput label={t('config.accessControl.denyList')} state={acl.deny.ensureArray()} />
     </div>
   )
 }
 
 function ACLNotifyConfig() {
+  const { t } = useTranslation()
   const providerNames = configStore.configObject.providers.notification.useCompute(
     providers => providers?.map(provider => provider.name) ?? []
   )
@@ -57,13 +60,16 @@ function ACLNotifyConfig() {
 
   return (
     <StoreMapInput
-      label="Notify Config"
+      label={t('config.accessControl.notifyConfig')}
       schema={schema}
       state={aclNotify}
       readonly={providerNames.length === 0}
       placeholder={{
         key: 'to',
-        value: providerNames.length === 0 ? 'No notification providers configured' : undefined,
+        value:
+          providerNames.length === 0
+            ? t('config.accessControl.noNotificationProviders')
+            : undefined,
       }}
     />
   )

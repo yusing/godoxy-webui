@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { ElementType, ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { useTranslation } from '@/i18n'
 import { useFragment } from '@/hooks/fragment'
 import type { DiskUsageStat, GPUStat } from '@/lib/api'
 import { formatBytes, formatShortTime, formatTemperature } from '@/lib/format'
@@ -19,6 +20,7 @@ import { AddAgentDialogButton } from './NewAgentButton'
 import { store, useSensorsInfo } from './store'
 
 export default function ServersSidebar() {
+  const { t } = useTranslation()
   const mainDisplayName = store.config.display_name.use()
   const agentList = store.agents.keys.use()
   const selectedAgent = useFragment()
@@ -48,7 +50,7 @@ export default function ServersSidebar() {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden border-t border-border/60 px-2 pb-2 pt-2">
             <div className="flex shrink-0 items-center justify-between rounded-lg bg-card/40 px-2 py-1.5">
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Controls
+                {t('servers.sidebar.controls')}
               </span>
               <div className="flex items-center gap-2">
                 <CpuTemperatureToggle />
@@ -61,7 +63,7 @@ export default function ServersSidebar() {
       </div>
 
       <div className="hidden shrink-0 items-center justify-between border-b border-border/60 px-4 py-3 xl:flex">
-        <h2 className="text-lg font-semibold tracking-tight">Servers</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{t('servers.sidebar.title')}</h2>
         <div className="flex items-center gap-2">
           <CpuTemperatureToggle />
           <AddAgentDialogButton className="h-8 rounded-lg border-border/80 bg-card/50 px-2 text-xs hover:bg-card/80" />

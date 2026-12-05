@@ -1,6 +1,7 @@
 import { getOwnValue } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { t as translateGlobal, useTranslation } from '@/i18n'
 import type { Container, ContainerImage, ProxmoxNodeConfig } from '@/lib/api'
 import { store } from '../store'
 
@@ -18,14 +19,16 @@ function formatContainerName(
           <span className="md:whitespace-nowrap">
             {proxmox.vmname} ({proxmox.vmid})
           </span>
-          <span className="md:whitespace-nowrap">from {proxmox.node}</span>
+          <span className="md:whitespace-nowrap">
+            {translateGlobal('routes.logs.fromNode', { node: proxmox.node })}
+          </span>
         </>
       )
     } else {
-      return `Node ${proxmox.node}`
+      return translateGlobal('routes.logs.nodeLabel', { node: proxmox.node })
     }
   }
-  return 'Unknown'
+  return translateGlobal('common.unknown')
 }
 
 export function getLogSourceBadgeText(
@@ -41,10 +44,11 @@ export function getLogSourceBadgeText(
   if (proxmox?.services?.length) {
     return proxmox.services.join(',')
   }
-  return 'Services or files not set'
+  return translateGlobal('routes.logs.servicesOrFilesNotSet')
 }
 
 export default function LogsHeader({ routeKey }: { routeKey: string }) {
+  const { t } = useTranslation()
   const container = store.useCompute(
     'routeDetails',
     data => getOwnValue(data, routeKey)?.container,
@@ -78,7 +82,7 @@ export default function LogsHeader({ routeKey }: { routeKey: string }) {
           className={`w-2 h-2 rounded-full bg-${containerStatusColors[container?.state ?? proxmoxStatus ?? 'stopped']}-400`}
         />
         <AutoScrollSwitch />
-        <Label>Auto scroll</Label>
+        <Label>{t('routes.logs.autoScroll')}</Label>
       </div>
     </div>
   )

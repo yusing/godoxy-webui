@@ -5,6 +5,7 @@ import { useAsync } from 'react-use'
 import type { IconMetaSearch } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { AppIcon } from './AppIcon'
 import LoadingRing from './LoadingRing'
@@ -78,6 +79,7 @@ function IconSearchEmptyPane({
 }
 
 export default function IconSearchField({ state: iconState, className }: IconSearchFieldProps) {
+  const { t } = useTranslation()
   const state = useMemoryStore<IconSearchFieldState>({
     searchValue: asSearchValue(iconState.value),
     currentIcon: null,
@@ -92,7 +94,7 @@ export default function IconSearchField({ state: iconState, className }: IconSea
           return (
             <CommandInput
               inputGroupClassName="border-none!"
-              placeholder="Search icons... or paste an image URL"
+              placeholder={t('iconSearch.placeholder')}
               value={inputValue}
               onValueChange={v => {
                 setValue({
@@ -124,6 +126,7 @@ function IconItems({
   state: MemoryStore<IconSearchFieldState>
   iconState: FormState<string>
 }) {
+  const { t } = useTranslation()
   const currentIcon = state.currentIcon.use()
   const debouncedSearchValue = state.searchValue.useDebounce(300)
   useEffect(() => {
@@ -155,14 +158,14 @@ function IconItems({
         ) : error ? (
           <IconSearchEmptyPane
             icon={<AlertCircle className="size-4" />}
-            title="Couldn't load icons"
-            description="Something went wrong. Try again in a moment."
+            title={t('iconSearch.loadErrorTitle')}
+            description={t('iconSearch.loadErrorDesc')}
           />
         ) : (
           <IconSearchEmptyPane
             icon={<ImageOff className="size-4" />}
-            title="No icons found"
-            description="Try a different search term or paste an image URL."
+            title={t('iconSearch.emptyTitle')}
+            description={t('iconSearch.emptyDesc')}
           />
         )}
       </CommandEmpty>

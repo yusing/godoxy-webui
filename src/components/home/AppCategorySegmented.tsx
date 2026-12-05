@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react'
+import { translateCategoryName, useTranslation } from '@/i18n'
 import type { HomepageItem } from '@/lib/api'
 import AppItem from './AppItem'
 import { type ItemState, store } from './store'
 
-type Group = { name: string; apps: HomepageItem[] }
+type Group = { name: string; category: string; chunkSuffix?: string; apps: HomepageItem[] }
 type MergedGroup = Group | { groups: Group[] }
 
 const MAX_ITEMS_PER_GRID = 4
@@ -21,16 +22,21 @@ function collectGroups(items: HomepageItem[], itemState: Array<ItemState>) {
 }
 
 function splitIntoChunks(name: string, apps: HomepageItem[]): Group[] {
-  if (apps.length <= MAX_ITEMS_PER_GRID) return [{ name, apps }]
+  if (apps.length <= MAX_ITEMS_PER_GRID) return [{ name, category: name, apps }]
   const chunks: HomepageItem[][] = []
   for (let i = 0; i < apps.length; i += MAX_ITEMS_PER_GRID) {
     chunks.push(apps.slice(i, i + MAX_ITEMS_PER_GRID))
   }
   const totalChunks = chunks.length
-  return chunks.map((chunk, idx) => ({
-    name: totalChunks > 1 ? `${name} (${idx + 1}/${totalChunks})` : name,
-    apps: chunk,
-  }))
+  return chunks.map((chunk, idx) => {
+    const chunkSuffix = totalChunks > 1 ? ` (${idx + 1}/${totalChunks})` : undefined
+    return {
+      name: chunkSuffix ? `${name}${chunkSuffix}` : name,
+      category: name,
+      chunkSuffix,
+      apps: chunk,
+    }
+  })
 }
 
 function pairSmallGroups(groups: Group[]): MergedGroup[] {
@@ -57,6 +63,7 @@ type Props = {
 }
 
 export default function AppCategorySegmented({ categoryIndex, items, itemState }: Props) {
+  const { t } = useTranslation()
   const groupedItems = useMemo(() => {
     const baseGroups = collectGroups(items, itemState)
     if (!baseGroups.length) return []
@@ -109,7 +116,8 @@ export default function AppCategorySegmented({ categoryIndex, items, itemState }
               {group.groups.map(smallGroup => (
                 <div key={smallGroup.name} className="space-y-2 rounded-lg bg-card/80 p-3">
                   <div className="text-xs font-semibold text-muted-foreground tracking-wide">
-                    {smallGroup.name}
+                    {translateCategoryName(smallGroup.category, t)}
+                    {smallGroup.chunkSuffix}
                   </div>
                   <div className="flex flex-col gap-2">
                     {smallGroup.apps.map(app => {
@@ -132,7 +140,8 @@ export default function AppCategorySegmented({ categoryIndex, items, itemState }
         return (
           <div key={group.name} className="space-y-2 rounded-lg bg-card/80 p-3">
             <div className="text-xs font-semibold text-muted-foreground tracking-wide">
-              {group.name}
+              {translateCategoryName(group.category, t)}
+              {group.chunkSuffix}
             </div>
             <div className="flex flex-col gap-2">
               {group.apps.map(app => {

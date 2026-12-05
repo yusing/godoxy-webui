@@ -4,6 +4,7 @@ import Titlebar from '@/components/layout/Titlebar'
 import TitlebarController from '@/components/layout/TitlebarController'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { Toaster } from '@/components/ui/sonner'
+import { I18nProvider } from '@/i18n'
 import { registerBfcacheReload } from '@/lib/bfcache-reload'
 import { siteConfig } from '@/site-config'
 import docsCss from '../docs.css?url'
@@ -60,15 +61,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider>
-          <BfcacheRestoreGuard />
-          <main>
-            <Titlebar />
-            <TitlebarController />
-            <div id="main-content"> {children} </div>
-            <Toaster position="top-right" richColors closeButton theme="system" />
-          </main>
-        </ThemeProvider>
+        <I18nProvider>
+          <ThemeProvider>
+            <BfcacheRestoreGuard />
+            <main>
+              <Titlebar />
+              <TitlebarController />
+              <div id="main-content"> {children} </div>
+              <Toaster position="top-right" richColors closeButton theme="system" />
+            </main>
+          </ThemeProvider>
+        </I18nProvider>
         {/* <TanStackDevtools
           config={{
             position: 'bottom-right',

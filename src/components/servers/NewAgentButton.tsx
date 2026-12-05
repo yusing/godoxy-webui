@@ -23,6 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { Trans, useTranslation } from '@/i18n'
 import type { NewAgentRequest, NewAgentResponse } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { toastError } from '@/lib/toast'
@@ -35,15 +36,15 @@ import { FieldGroup } from '../ui/field'
 const agentTypes = [
   {
     type: 'docker',
-    label: 'Docker',
+    labelKey: 'servers.addAgent.docker',
     icon: <Docker colored />,
   },
   {
     type: 'system',
-    label: 'System',
+    labelKey: 'servers.addAgent.system',
     icon: <Linux />,
   },
-]
+] as const
 
 type VerifyAndStoreAgentParams = {
   request: Pick<NewAgentRequest, 'host' | 'port' | 'container_runtime'>
@@ -71,6 +72,7 @@ export async function verifyAndStoreAgent({
 const minWidth = 'min-w-[120px]'
 
 export function AddAgentDialogButton({ className }: { className?: string }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const form = useForm<NewAgentRequest>({
@@ -107,7 +109,7 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
       .create(req)
       .then(async res => {
         await navigator.clipboard.writeText(res.data.compose)
-        toast.success('Copied to clipboard')
+        toast.success(t('servers.addAgent.copiedToClipboard'))
         states.agent.set(res.data)
       })
       .catch(toastError)
@@ -125,7 +127,7 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
     })
       .then(res => {
         setOpen(false)
-        toast.success('Agent added', { description: res.message })
+        toast.success(t('servers.addAgent.agentAdded'), { description: res.message })
       })
       .catch(toastError)
       .finally(() => states.addLoading.set(false))
@@ -143,17 +145,17 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
     >
       <DialogTrigger render={<Button variant={'outline'} size="sm" className={className} />}>
         <Plus />
-        Add agent
+        {t('servers.addAgent.button')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <div className="flex flex-col gap-2">
-            <DialogTitle>Add New Agent</DialogTitle>
+            <DialogTitle>{t('servers.addAgent.title')}</DialogTitle>
             <RenderWithUpdate state={form.type}>
               {(agentType, setAgentType) => (
                 <>
                   <div className="grid grid-cols-2 mt-2 border rounded-md">
-                    {agentTypes.map(({ type, label, icon }) => (
+                    {agentTypes.map(({ type, labelKey, icon }) => (
                       <button
                         key={type}
                         type="button"
@@ -165,17 +167,23 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
                       >
                         <div className="flex items-center gap-2">
                           {icon}
-                          {label}
+                          {t(labelKey)}
                         </div>
                         {type === agentType && <Check className="size-4" />}
                       </button>
                     ))}
                   </div>
                   <DialogDescription>
-                    The agent must be running on the system to connect.
-                    <br /> Copy the{' '}
-                    {agentType === 'docker' ? <Code>compose.yml</Code> : 'shell command'} below to
-                    add the agent to the system.
+                    {t('servers.addAgent.descriptionLine1')}
+                    <br />
+                    {agentType === 'docker' ? (
+                      <Trans
+                        i18nKey="servers.addAgent.descriptionDocker"
+                        components={[<Code key="compose">{null}</Code>]}
+                      />
+                    ) : (
+                      t('servers.addAgent.descriptionShell')
+                    )}
                   </DialogDescription>
                 </>
               )}
@@ -190,7 +198,7 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
           />
           <StoreFormInputField
             state={form.host}
-            title="Host / IP"
+            title={t('servers.addAgent.hostIp')}
             orientation="horizontal"
             labelProps={{ className: minWidth }}
           />
@@ -202,41 +210,45 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
           />
           <StoreFormRadioField
             state={form.container_runtime}
-            title="Runtime"
+            title={t('servers.addAgent.runtime')}
             options={['docker', 'podman']}
             labelProps={{ className: minWidth }}
           />
           <StoreCheckboxField
             state={states.addToConfig}
-            title="Add to Config"
+            title={t('servers.addAgent.addToConfig')}
             descriptionVariant="tooltip"
             description={
               <div className="flex flex-col gap-1 text-nowrap">
                 <span>
-                  Add agent to <Code>config.yml</Code> under <Code>providers.agents</Code>.
+                  <Trans
+                    i18nKey="servers.addAgent.addToConfigDesc1"
+                    components={[<Code key="cfg">{null}</Code>, <Code key="agents">{null}</Code>]}
+                  />
                 </span>
-                <span>This will remove all comments from the config file</span>
+                <span>{t('servers.addAgent.addToConfigDesc2')}</span>
               </div>
             }
             labelProps={{ className: minWidth }}
           />
           <StoreCheckboxField
             state={states.explicitOnly}
-            title="Explicit Only"
+            title={t('servers.addAgent.explicitOnly')}
             descriptionVariant="tooltip"
             description={
-              <>
-                Only containers with GoDoxy labels <Code>proxy.*</Code> will be proxied
-              </>
+              <Trans
+                i18nKey="servers.addAgent.explicitOnlyDesc"
+                components={[<Code key="proxy">{null}</Code>]}
+              />
             }
             labelProps={{ className: minWidth }}
           />
           <Conditional state={form.type} on={type => type === 'docker'}>
             <StoreFormCheckboxField
               state={form.nightly}
-              title="Nightly"
+              title={t('servers.addAgent.nightly')}
               descriptionVariant="tooltip"
-              description="Nightly builds are less stable and may contain bugs"
+              description={t('servers.addAgent.nightlyDesc')}
               labelProps={{ className: minWidth }}
             />
           </Conditional>
@@ -251,11 +263,13 @@ export function AddAgentDialogButton({ className }: { className?: string }) {
                   onClick={form.handleSubmit(handleCopyCompose)}
                 >
                   {copyLoading
-                    ? 'Creating certificates…'
-                    : `Copy ${type === 'docker' ? 'docker compose' : 'shell command'}`}
+                    ? t('servers.addAgent.creatingCerts')
+                    : type === 'docker'
+                      ? t('servers.addAgent.copyDockerCompose')
+                      : t('servers.addAgent.copyShellCommand')}
                 </Button>
                 <Button disabled={!agent || addLoading} onClick={form.handleSubmit(handleAddAgent)}>
-                  {addLoading ? 'Adding…' : 'Add Agent'}
+                  {addLoading ? t('servers.addAgent.adding') : t('servers.addAgent.addAgent')}
                 </Button>
               </>
             )}

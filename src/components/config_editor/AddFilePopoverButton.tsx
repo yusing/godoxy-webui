@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormRadioField } from '@/components/store/Radio'
 import type { FileType } from '@/lib/api'
+import { t as translateGlobal, useTranslation } from '@/i18n'
 import { Button } from '../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Separator } from '../ui/separator'
@@ -19,7 +20,7 @@ type FormValues = {
 // Validation functions
 function validateFilename(value: string | undefined, state: FormStore<FormValues>) {
   if (!value || value.trim().length === 0) {
-    return 'Cannot be empty'
+    return translateGlobal('config.addFile.validation.empty')
   }
 
   const trimmedValue = value.trim()
@@ -27,19 +28,20 @@ function validateFilename(value: string | undefined, state: FormStore<FormValues
 
   // Check for invalid characters
   if (!/^[a-zA-Z0-9\-_]+$/.test(trimmedValue)) {
-    return 'Can only contain letters, numbers, hyphens, and underscores'
+    return translateGlobal('config.addFile.validation.invalidChars')
   }
 
   // Check if filename already exists for this type
   const existingFiles = configStore.files[state.type.value].value || []
   if (existingFiles.some(file => file.filename === fullFilename)) {
-    return 'File already exists'
+    return translateGlobal('config.addFile.validation.alreadyExists')
   }
 
   return undefined
 }
 
 export default function AddFilePopoverButton(props: React.ComponentProps<typeof Button>) {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
 
   const form = useForm<FormValues>(
@@ -64,9 +66,7 @@ export default function AddFilePopoverButton(props: React.ComponentProps<typeof 
           className="flex flex-col gap-2"
           onSubmit={form.handleSubmit(value => {
             if (
-              addConfigFile(value, () =>
-                window.confirm('Discard your unsaved configuration changes and create a new file?')
-              )
+              addConfigFile(value, () => window.confirm(t('config.addFile.discardCreateConfirm')))
             ) {
               setIsOpen(false)
             }
@@ -74,16 +74,21 @@ export default function AddFilePopoverButton(props: React.ComponentProps<typeof 
         >
           <StoreFormRadioField
             state={form.type}
-            title="File Type"
-            options={Object.values(fileTypeLabels).slice(1)} // exclude GoDoxy config type, config.yml is always created
+            title={t('config.addFile.fileType')}
+            options={Object.values(fileTypeLabels)
+              .slice(1)
+              .map(item => ({
+                ...item,
+                label: t(`config.fileTypes.${item.value}`, { defaultValue: item.label }),
+              }))} // exclude GoDoxy config type, config.yml is always created
             labelProps={{ className: 'text-xs' }}
           />
           <Separator />
           <StoreFormInputField
             autoFocus
             state={form.filename}
-            title="File name"
-            placeholder="my-provider"
+            title={t('config.addFile.fileName')}
+            placeholder={t('config.addFile.placeholder')}
             labelProps={{ className: 'text-xs' }}
             addons={[
               {

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group'
 
@@ -44,6 +45,7 @@ type CheatsheetDocument = {
 const quickReference = cheatsheet as CheatsheetDocument
 
 export default function QuickReferenceCard() {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const normalizedQuery = query.trim().toLowerCase()
   const scrollRootRef = useRef<HTMLDivElement>(null)
@@ -132,9 +134,9 @@ export default function QuickReferenceCard() {
     <Card size="sm" className="flex h-full min-h-0 flex-col overflow-hidden">
       <CardHeader className="gap-2 px-4">
         <div className="flex items-start justify-between gap-3">
-          <CardTitle>Quick Reference</CardTitle>
+          <CardTitle>{t('playground.quickRef.title')}</CardTitle>
           <Badge variant="outline" className="shrink-0">
-            {countEntries(filteredSections)} items
+            {t('playground.quickRef.itemsCount', { count: countEntries(filteredSections) })}
           </Badge>
         </div>
         <InputGroup>
@@ -144,7 +146,7 @@ export default function QuickReferenceCard() {
           <InputGroupInput
             value={query}
             onChange={event => setQuery(event.currentTarget.value)}
-            placeholder="Search rule names, examples, variables..."
+            placeholder={t('playground.quickRef.searchPlaceholder')}
           />
         </InputGroup>
       </CardHeader>

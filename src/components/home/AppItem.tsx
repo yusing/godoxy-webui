@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { type ObjectState, Render } from 'juststore'
 import { Gauge, Moon } from 'lucide-react'
 import { forwardRef, useMemo } from 'react'
+import { translateCategoryName, useTranslation } from '@/i18n'
 import type { HomepageItem } from '@/lib/api'
 import { api } from '@/lib/api-client'
 import { formatGoDuration, formatRoundedGoDuration } from '@/lib/format'
@@ -56,6 +57,7 @@ const AppItemInner = forwardRef<
   HTMLButtonElement,
   { state: ObjectState<HomepageItem>; visibleIndex: number }
 >(({ visibleIndex, state, ...props }, ref) => {
+  const { t } = useTranslation()
   const [alias, url, widgets, hasWidgets, category] = state.useCompute(item => [
     item.alias,
     item.url,
@@ -119,7 +121,7 @@ const AppItemInner = forwardRef<
               <span className="shrink-0" aria-hidden>
                 <CategoryIcon category={category} className="size-3" />
               </span>
-              <span className="truncate">{category}</span>
+              <span className="truncate">{translateCategoryName(category, t)}</span>
             </span>
             <LatencyText latency={health?.latency} />
             <SleepCountdown sleepIn={health?.sleep_in} />
@@ -154,6 +156,7 @@ function LatencyText({ latency }: { latency: number | undefined }) {
 }
 
 function SleepCountdown({ sleepIn }: { sleepIn: number | undefined }) {
+  const { t } = useTranslation()
   const formatted = formatRoundedGoDuration(sleepIn)
   if (!formatted) {
     return null
@@ -161,7 +164,7 @@ function SleepCountdown({ sleepIn }: { sleepIn: number | undefined }) {
   return (
     <span
       className="inline-flex items-center gap-1 tabular-nums"
-      aria-label={`Sleeps in ${formatted}`}
+      aria-label={t('home.appItem.sleepsIn', { duration: formatted })}
     >
       <Moon className="size-3" aria-hidden />
       <span>{formatted}</span>

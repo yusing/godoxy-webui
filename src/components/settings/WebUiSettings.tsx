@@ -16,6 +16,7 @@ import { StoreSwitchField } from '@/components/store/Switch'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldTitle } from '@/components/ui/field'
 import { RadioGroup, RadioGroupField } from '@/components/ui/radio-group'
+import { Trans, useTranslation } from '@/i18n'
 import { store as routesStore } from '@/components/routes/store'
 
 type SettingsSectionId =
@@ -24,28 +25,46 @@ type SettingsSectionId =
   | 'settings-routes-list'
   | 'settings-webui-route'
 
-const SETTINGS_SECTIONS: SectionItem<SettingsSectionId>[] = [
-  { id: 'settings-appearance', label: 'Appearance', Icon: Palette, show: true },
-  { id: 'settings-apps', label: 'Apps dashboard', Icon: LayoutGrid, show: true },
-  { id: 'settings-routes-list', label: 'Routes list', Icon: ListFilter, show: true },
-  { id: 'settings-webui-route', label: 'Web UI route', Icon: Globe, show: true },
-]
-
 export default function WebUiSettings() {
+  const { t } = useTranslation()
+  const sections: SectionItem<SettingsSectionId>[] = [
+    {
+      id: 'settings-appearance',
+      label: t('settings.sections.appearance'),
+      Icon: Palette,
+      show: true,
+    },
+    { id: 'settings-apps', label: t('settings.sections.apps'), Icon: LayoutGrid, show: true },
+    {
+      id: 'settings-routes-list',
+      label: t('settings.sections.routesList'),
+      Icon: ListFilter,
+      show: true,
+    },
+    {
+      id: 'settings-webui-route',
+      label: t('settings.sections.webuiRoute'),
+      Icon: Globe,
+      show: true,
+    },
+  ]
+
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col px-4 pt-2 sm:px-5 lg:px-8 lg:pt-4">
       <header className="mb-3 shrink-0 border-b border-border/60 px-0 py-4 lg:mb-4">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Settings</h1>
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('settings.title')}</h1>
         <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground lg:mt-2 lg:text-[0.9375rem] lg:leading-relaxed">
-          Browser preferences and the GoDoxy Web UI route (
-          <code className="rounded bg-muted px-1 font-mono text-xs">webui</code> in{' '}
-          <Link
-            to="/config"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Config
-          </Link>
-          ).
+          <Trans
+            i18nKey="settings.subtitle"
+            components={[
+              <code key="webui" className="rounded bg-muted px-1 font-mono text-xs" />,
+              <Link
+                key="config"
+                to="/config"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              />,
+            ]}
+          />
         </p>
       </header>
 
@@ -54,7 +73,7 @@ export default function WebUiSettings() {
       </Suspense>
 
       <SectionedForm<SettingsSectionId>
-        sections={SETTINGS_SECTIONS}
+        sections={sections}
         defaultSection="settings-appearance"
         className="min-h-0 pr-2 snap-y snap-mandatory scroll-smooth"
       >
@@ -75,50 +94,65 @@ export default function WebUiSettings() {
 }
 
 function AppearanceSection() {
+  const { t } = useTranslation()
   const { userTheme, setTheme } = useTheme()
 
   return (
     <FormSection
       id="settings-appearance"
-      title="Appearance"
-      description="Color theme applies across the apps grid, routes, config, and other Web UI pages."
+      title={t('settings.appearance.title')}
+      description={t('settings.appearance.description')}
     >
       <FieldGroup className="gap-6">
         <Field>
-          <FieldTitle>Color theme</FieldTitle>
+          <FieldTitle>{t('settings.appearance.colorTheme')}</FieldTitle>
           <RadioGroup
             className="flex flex-wrap gap-x-6 gap-y-2 pt-1"
             value={userTheme}
             onValueChange={value => setTheme(value as UserTheme)}
           >
-            <RadioGroupField id="theme-light" value="light" label="Light" />
-            <RadioGroupField id="theme-dark" value="dark" label="Dark" />
-            <RadioGroupField id="theme-system" value="system" label="System" />
+            <RadioGroupField
+              id="theme-light"
+              value="light"
+              label={t('settings.appearance.light')}
+            />
+            <RadioGroupField id="theme-dark" value="dark" label={t('settings.appearance.dark')} />
+            <RadioGroupField
+              id="theme-system"
+              value="system"
+              label={t('settings.appearance.system')}
+            />
           </RadioGroup>
         </Field>
 
         <StoreSwitchField
           state={store.ui.iconThemeAware}
-          title="Theme-aware icons"
+          title={t('settings.appearance.themeAwareIcons')}
           labelPlacement="right"
           descriptionVariant="tooltip"
           description={
             <div className="max-w-xs space-y-2 text-xs">
-              <p>Prefer monochrome light or dark icons based on the current theme.</p>
+              <p>{t('settings.appearance.themeAwareIconsDesc')}</p>
               <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
                 <span className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-foreground">
-                  Light icons
+                  {t('settings.appearance.lightIcons')}
                 </span>
                 <span>
-                  on <Moon className="inline size-3 align-text-bottom" /> dark mode
+                  <Trans
+                    i18nKey="settings.appearance.onDarkMode"
+                    components={[<Moon key="moon" className="inline size-3 align-text-bottom" />]}
+                  />
                 </span>
               </p>
               <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">
                 <span className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-foreground">
-                  Dark icons
+                  {t('settings.appearance.darkIcons')}
                 </span>
                 <span>
-                  on <Sun className="inline size-3 align-text-bottom" /> light mode
+                  <Trans
+                    i18nKey="settings.appearance.onLightMode"
+                    components={[<Sun key="sun" className="inline size-3 align-text-bottom" />]}
+                  />
                 </span>
               </p>
             </div>
@@ -130,34 +164,47 @@ function AppearanceSection() {
 }
 
 function AppsDashboardSection() {
+  const { t } = useTranslation()
   const sortMethod = store.settings.sortMethod.use()
   const secondDriveOptions = store.settings.secondDriveOptions.use()
 
   return (
     <FormSection
       id="settings-apps"
-      title="Apps dashboard"
-      description="Homepage grid, sorting, and storage stats shown in the dock bar."
+      title={t('settings.apps.title')}
+      description={t('settings.apps.description')}
     >
       <FieldGroup className="gap-6">
         <Field>
-          <FieldTitle>Sort apps</FieldTitle>
+          <FieldTitle>{t('settings.apps.sortApps')}</FieldTitle>
           <RadioGroup
             className="grid max-w-xs gap-2 pt-1 sm:max-w-sm md:max-w-none"
             value={sortMethod}
             onValueChange={value => store.settings.sortMethod.set(value as typeof sortMethod)}
           >
-            <RadioGroupField id="apps-sort-alpha" value="alphabetical" label="Alphabetical" />
-            <RadioGroupField id="apps-sort-clicks" value="clicks" label="Most clicked" />
-            <RadioGroupField id="apps-sort-custom" value="custom" label="Custom order" />
+            <RadioGroupField
+              id="apps-sort-alpha"
+              value="alphabetical"
+              label={t('settings.apps.alphabetical')}
+            />
+            <RadioGroupField
+              id="apps-sort-clicks"
+              value="clicks"
+              label={t('settings.apps.mostClicked')}
+            />
+            <RadioGroupField
+              id="apps-sort-custom"
+              value="custom"
+              label={t('settings.apps.customOrder')}
+            />
           </RadioGroup>
         </Field>
 
         <Conditional state={store.settings.secondDriveOptions} on={options => options.length > 0}>
           <StoreSelectField
             state={store.selectedSecondDrive}
-            title="Second drive for stats"
-            description="Disk usage shown next to root in the system stats strip."
+            title={t('settings.apps.secondDrive')}
+            description={t('settings.apps.secondDriveDesc')}
             options={[undefined, ...secondDriveOptions]}
             className="max-w-md"
             capitalizeSelectItems={false}
@@ -166,9 +213,9 @@ function AppsDashboardSection() {
 
         <StoreSwitchField
           state={store.ui.segmentedByCategories}
-          title="Segment by categories"
+          title={t('settings.apps.segmentByCategories')}
           labelPlacement="right"
-          description="Group items into category sections in All and Favorites."
+          description={t('settings.apps.segmentByCategoriesDesc')}
           descriptionVariant="tooltip"
         />
 
@@ -177,9 +224,9 @@ function AppsDashboardSection() {
           on={showKeyboardHints => !showKeyboardHints}
         >
           <Field>
-            <FieldTitle>Keyboard hints</FieldTitle>
+            <FieldTitle>{t('settings.apps.keyboardHints')}</FieldTitle>
             <FieldDescription className="text-xs">
-              The shortcut strip on the apps page was dismissed. You can bring it back below.
+              {t('settings.apps.keyboardHintsDesc')}
             </FieldDescription>
             <Button
               variant="outline"
@@ -187,7 +234,7 @@ function AppsDashboardSection() {
               className="mt-2 w-fit"
               onClick={() => store.ui.showKeyboardHints.set(true)}
             >
-              Show keyboard hints
+              {t('settings.apps.showKeyboardHints')}
             </Button>
           </Field>
         </Conditional>
@@ -198,51 +245,62 @@ function AppsDashboardSection() {
 
 const routesListToggles: {
   field: 'dockerOnly' | 'proxmoxOnly' | 'hideUnknown' | 'hideExcluded' | 'hideUptimebar'
-  title: string
-  description: string
+  titleKey:
+    | 'settings.routesList.dockerOnly'
+    | 'settings.routesList.proxmoxOnly'
+    | 'settings.routesList.hideUnknown'
+    | 'settings.routesList.hideExcluded'
+    | 'settings.routesList.hideUptimebar'
+  descKey:
+    | 'settings.routesList.dockerOnlyDesc'
+    | 'settings.routesList.proxmoxOnlyDesc'
+    | 'settings.routesList.hideUnknownDesc'
+    | 'settings.routesList.hideExcludedDesc'
+    | 'settings.routesList.hideUptimebarDesc'
 }[] = [
   {
     field: 'dockerOnly',
-    title: 'Docker routes only',
-    description: 'Hide routes that are not backed by a Docker container.',
+    titleKey: 'settings.routesList.dockerOnly',
+    descKey: 'settings.routesList.dockerOnlyDesc',
   },
   {
     field: 'proxmoxOnly',
-    title: 'Proxmox routes only',
-    description: 'Show only routes associated with Proxmox.',
+    titleKey: 'settings.routesList.proxmoxOnly',
+    descKey: 'settings.routesList.proxmoxOnlyDesc',
   },
   {
     field: 'hideUnknown',
-    title: 'Hide unknown status',
-    description: 'Omit routes with no uptime or health signal yet.',
+    titleKey: 'settings.routesList.hideUnknown',
+    descKey: 'settings.routesList.hideUnknownDesc',
   },
   {
     field: 'hideExcluded',
-    title: 'Hide excluded routes',
-    description: 'Hide routes marked as non-proxied or excluded.',
+    titleKey: 'settings.routesList.hideExcluded',
+    descKey: 'settings.routesList.hideExcludedDesc',
   },
   {
     field: 'hideUptimebar',
-    title: 'Hide uptime bar',
-    description: 'Compact the route row by removing the uptime indicator.',
+    titleKey: 'settings.routesList.hideUptimebar',
+    descKey: 'settings.routesList.hideUptimebarDesc',
   },
 ]
 
 function RoutesListSection() {
+  const { t } = useTranslation()
   return (
     <FormSection
       id="settings-routes-list"
-      title="Routes list"
-      description="Filters for the sidebar on the Routes page. They apply immediately."
+      title={t('settings.routesList.title')}
+      description={t('settings.routesList.description')}
     >
       <FieldGroup className="gap-5">
-        {routesListToggles.map(({ field, title, description }) => (
+        {routesListToggles.map(({ field, titleKey, descKey }) => (
           <StoreSwitchField
             key={field}
             state={routesStore.displaySettings[field]}
-            title={title}
+            title={t(titleKey)}
             labelPlacement="right"
-            description={description}
+            description={t(descKey)}
             descriptionVariant="inline"
           />
         ))}
@@ -252,6 +310,7 @@ function RoutesListSection() {
 }
 
 function GoDoxyWebUiRouteSection() {
+  const { t } = useTranslation()
   const onMainConfig = configStore.activeFile.useCompute(
     f => f.type === 'config' && f.filename === 'config.yml'
   )
@@ -263,36 +322,36 @@ function GoDoxyWebUiRouteSection() {
   return (
     <FormSection
       id="settings-webui-route"
-      title="Web UI route"
+      title={t('settings.webuiRoute.title')}
       description={
-        <>
-          Hostnames, TLS profile, access log, middlewares, and extra rules for how the proxy serves
-          this UI. Full YAML editing stays on the <Link to="/config">Config</Link> page.
-        </>
+        <Trans
+          i18nKey="settings.webuiRoute.description"
+          components={[<Link key="config" to="/config" />]}
+        />
       }
     >
       {(!onMainConfig || isLoading) && (
-        <p className="text-sm text-muted-foreground">Loading configuration…</p>
+        <p className="text-sm text-muted-foreground">{t('settings.webuiRoute.loadingConfig')}</p>
       )}
       {loadError && <FieldError>{loadError}</FieldError>}
       {onMainConfig && !isLoading && !loadError && <WebUiServerRouteForm />}
-      {validateError && <GoDoxyErrorAlert title="Validation" err={validateError} />}
+      {validateError && <GoDoxyErrorAlert title={t('common.validation')} err={validateError} />}
       <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p className="text-xs text-muted-foreground">
-          Saves the whole active configuration file ({activeFilename}).
+          {t('settings.webuiRoute.savesWholeFile', { filename: activeFilename })}
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <ConfigReloadButton
             variant="outline"
             size="sm"
-            aria-label="Reload from disk"
-            title="Reload from disk"
+            aria-label={t('settings.webuiRoute.reloadFromDisk')}
+            title={t('settings.webuiRoute.reloadFromDisk')}
           />
           <ConfigSaveButton
             variant="default"
             size="sm"
-            aria-label="Save configuration"
-            title="Save configuration"
+            aria-label={t('settings.webuiRoute.saveConfig')}
+            title={t('settings.webuiRoute.saveConfig')}
           />
         </div>
       </div>

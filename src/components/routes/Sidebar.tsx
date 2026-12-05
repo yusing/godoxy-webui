@@ -8,6 +8,7 @@ import {
   useSelectedRoute,
 } from '@/components/routes/store'
 import { useWebSocketApi } from '@/hooks/websocket'
+import { useTranslation } from '@/i18n'
 import type { RouteStatusesByAlias, UptimeAggregate } from '@/lib/api'
 import { toastError } from '@/lib/toast'
 import { cn, getOwnValue } from '@/lib/utils'
@@ -22,22 +23,23 @@ import RoutesSidebarSearchBox from './SearchBox'
 import RouteUptimeBar from './UptimeBar'
 
 export default function RoutesSidebar({ className }: { className?: string }) {
+  const { t } = useTranslation()
   return (
     <div className={cn('routes-sidebar flex h-full min-h-0 flex-col rounded-2xl', className)}>
       <div className="routes-sidebar-header sidebar-header sticky top-0 z-10 px-3 py-3 flex items-center justify-between">
         <Label className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">
-          Routes
+          {t('routes.sidebar.title')}
         </Label>
         <Popover>
-          <PopoverTrigger aria-label="Filters">
+          <PopoverTrigger aria-label={t('routes.sidebar.filters')}>
             <Filter className="size-4 text-muted-foreground hover:text-foreground transition-colors" />
           </PopoverTrigger>
           <PopoverContent className="flex flex-col gap-2">
-            <Setting field="dockerOnly" label="Docker only" />
-            <Setting field="proxmoxOnly" label="Proxmox only" />
-            <Setting field="hideUnknown" label="Hide unknown" />
-            <Setting field="hideExcluded" label="Hide excluded (non-proxied)" />
-            <Setting field="hideUptimebar" label="Hide uptime bar" />
+            <Setting field="dockerOnly" label={t('routes.sidebar.dockerOnly')} />
+            <Setting field="proxmoxOnly" label={t('routes.sidebar.proxmoxOnly')} />
+            <Setting field="hideUnknown" label={t('routes.sidebar.hideUnknown')} />
+            <Setting field="hideExcluded" label={t('routes.sidebar.hideExcluded')} />
+            <Setting field="hideUptimebar" label={t('routes.sidebar.hideUptimebar')} />
           </PopoverContent>
         </Popover>
       </div>
@@ -143,6 +145,7 @@ function RoutesSidebarArrowNavigation() {
 }
 
 function RoutesSidebarKeyboardHints() {
+  const { t } = useTranslation()
   return (
     <div className="routes-sidebar-hints sidebar-keyboard-hints px-3 py-2 text-xs text-muted-foreground flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">
@@ -152,19 +155,19 @@ function RoutesSidebarKeyboardHints() {
         <Kbd>
           <ArrowDown className="h-3 w-3" />
         </Kbd>
-        <span>Move</span>
+        <span>{t('routes.sidebar.move')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>Enter</Kbd>
-        <span>Select</span>
+        <span>{t('routes.sidebar.select')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>Esc</Kbd>
-        <span>Clear</span>
+        <span>{t('routes.sidebar.clear')}</span>
       </div>
       <div className="flex items-center gap-1">
         <Kbd>A-Z</Kbd>
-        <span>Search</span>
+        <span>{t('routes.sidebar.search')}</span>
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { type FieldPath, Render } from 'juststore'
+import { useTranslation } from '@/i18n'
 import { formatBytes, formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Progress } from '../ui/progress'
@@ -16,6 +17,7 @@ export default function SystemStatValue({
   descriptionKey?: FieldPath<Store['systemInfo']>
   type: SystemStatValueType
 }) {
+  const { t } = useTranslation()
   const state = store.systemInfo[valueKey]
   return (
     <>
@@ -27,7 +29,7 @@ export default function SystemStatValue({
         <Render state={state}>{value => <Progress value={Number(value)} />}</Render>
       )}
       {type === 'duration' && (
-        <span className="text-xs text-muted-foreground">since last restart</span>
+        <span className="text-xs text-muted-foreground">{t('home.stats.sinceLastRestart')}</span>
       )}
     </>
   )
