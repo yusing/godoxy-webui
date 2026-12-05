@@ -361,6 +361,66 @@
       "verifySuccess": "Agent verified and added.",
       "verifyFailed": "Failed to verify agent"
     }
+  },
+  "playground": {
+    "title": "Rules Playground",
+    "presets": "Presets",
+    "clear": "Clear",
+    "run": "Run",
+    "running": "Running...",
+    "runFailed": "Failed to execute playground rules",
+    "syntaxMode": "Syntax",
+    "langBlock": "Block",
+    "langYaml": "YAML",
+    "rulesPlaceholder": "Enter GoDoxy routing rules...",
+    "jsonBodyPlaceholder": "{\"key\": \"value\"}",
+    "addEntry": "Add",
+    "removeEntry": "Remove entry",
+    "emptyEntries": "No entries configured.",
+    "tabs": {
+      "rules": "Rules",
+      "mockRequest": "Mock Request",
+      "mockResponse": "Mock Response"
+    },
+    "mockRequest": {
+      "method": "Method",
+      "path": "Path",
+      "host": "Host",
+      "remoteIP": "Remote IP",
+      "headers": "Headers",
+      "query": "Query Params",
+      "cookies": "Cookies",
+      "body": "Request Body"
+    },
+    "mockResponse": {
+      "statusCode": "Status Code",
+      "headers": "Response Headers",
+      "body": "Response Body"
+    },
+    "results": {
+      "title": "Execution Results",
+      "upstreamCalled": "Upstream Called",
+      "upstreamNotCalled": "Upstream Not Called",
+      "emptyTitle": "Ready to test rules",
+      "emptyHint": "Select a preset or write rules on the left, then click Run or press ⌘Enter / Ctrl+Enter.",
+      "executionError": "Execution Error",
+      "parsedRules": "Parsed Rules",
+      "matchedCount": "{{matched}} / {{total}} matched",
+      "noParsedRules": "No rules were parsed.",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "ruleName": "Rule",
+      "matched": "Matched",
+      "finalRequest": "Final Request",
+      "finalResponse": "Final Response"
+    },
+    "quickRef": {
+      "title": "Quick Reference",
+      "searchPlaceholder": "Search matchers, actions, variables...",
+      "noMatches": "No matching rules reference entries.",
+      "phase": "Phase",
+      "terminates": "Terminates"
+    }
   }
 }
 

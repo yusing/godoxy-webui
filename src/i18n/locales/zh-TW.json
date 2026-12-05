@@ -361,6 +361,66 @@
       "verifySuccess": "代理驗證並新增成功。",
       "verifyFailed": "驗證代理失敗"
     }
+  },
+  "playground": {
+    "title": "規則演練場",
+    "presets": "預設範例",
+    "clear": "清空",
+    "run": "執行",
+    "running": "執行中...",
+    "runFailed": "執行規則演練場失敗",
+    "syntaxMode": "語法模式",
+    "langBlock": "Block",
+    "langYaml": "YAML",
+    "rulesPlaceholder": "輸入 GoDoxy 路由規則...",
+    "jsonBodyPlaceholder": "{\"key\": \"value\"}",
+    "addEntry": "新增",
+    "removeEntry": "移除項目",
+    "emptyEntries": "尚未設定任何項目。",
+    "tabs": {
+      "rules": "規則",
+      "mockRequest": "模擬請求",
+      "mockResponse": "模擬回應"
+    },
+    "mockRequest": {
+      "method": "方法",
+      "path": "路徑",
+      "host": "主機",
+      "remoteIP": "用戶端 IP",
+      "headers": "請求標頭",
+      "query": "查詢參數",
+      "cookies": "Cookies",
+      "body": "請求主體"
+    },
+    "mockResponse": {
+      "statusCode": "狀態碼",
+      "headers": "回應標頭",
+      "body": "回應主體"
+    },
+    "results": {
+      "title": "執行結果",
+      "upstreamCalled": "已呼叫上游",
+      "upstreamNotCalled": "未呼叫上游",
+      "emptyTitle": "準備測試規則",
+      "emptyHint": "選擇預設範例或在左側撰寫規則，接著點擊執行或按 ⌘Enter / Ctrl+Enter。",
+      "executionError": "執行錯誤",
+      "parsedRules": "解析後的規則",
+      "matchedCount": "符合 {{matched}} / {{total}}",
+      "noParsedRules": "未解析到任何規則。",
+      "valid": "有效",
+      "invalid": "無效",
+      "ruleName": "規則",
+      "matched": "已符合",
+      "finalRequest": "最終請求",
+      "finalResponse": "最終回應"
+    },
+    "quickRef": {
+      "title": "快速參考",
+      "searchPlaceholder": "搜尋條件、動作、變數...",
+      "noMatches": "沒有符合的規則參考項目。",
+      "phase": "階段",
+      "terminates": "終止鏈"
+    }
   }
 }
 

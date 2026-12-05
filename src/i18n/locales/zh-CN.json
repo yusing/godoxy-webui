@@ -361,6 +361,66 @@
       "verifySuccess": "代理验证并添加成功。",
       "verifyFailed": "验证代理失败"
     }
+  },
+  "playground": {
+    "title": "规则演练场",
+    "presets": "预设示例",
+    "clear": "清空",
+    "run": "运行",
+    "running": "运行中...",
+    "runFailed": "执行规则演练场失败",
+    "syntaxMode": "语法模式",
+    "langBlock": "Block",
+    "langYaml": "YAML",
+    "rulesPlaceholder": "输入 GoDoxy 路由规则...",
+    "jsonBodyPlaceholder": "{\"key\": \"value\"}",
+    "addEntry": "添加",
+    "removeEntry": "移除项",
+    "emptyEntries": "暂未配置任何项。",
+    "tabs": {
+      "rules": "规则",
+      "mockRequest": "模拟请求",
+      "mockResponse": "模拟响应"
+    },
+    "mockRequest": {
+      "method": "方法",
+      "path": "路径",
+      "host": "主机",
+      "remoteIP": "客户端 IP",
+      "headers": "请求头",
+      "query": "查询参数",
+      "cookies": "Cookies",
+      "body": "请求体"
+    },
+    "mockResponse": {
+      "statusCode": "状态码",
+      "headers": "响应头",
+      "body": "响应体"
+    },
+    "results": {
+      "title": "执行结果",
+      "upstreamCalled": "已调用上游",
+      "upstreamNotCalled": "未调用上游",
+      "emptyTitle": "准备测试规则",
+      "emptyHint": "选择预设示例或在左侧编写规则，然后点击运行或按 ⌘Enter / Ctrl+Enter。",
+      "executionError": "执行错误",
+      "parsedRules": "解析后的规则",
+      "matchedCount": "匹配 {{matched}} / {{total}}",
+      "noParsedRules": "未解析到任何规则。",
+      "valid": "有效",
+      "invalid": "无效",
+      "ruleName": "规则",
+      "matched": "已匹配",
+      "finalRequest": "最终请求",
+      "finalResponse": "最终响应"
+    },
+    "quickRef": {
+      "title": "快速参考",
+      "searchPlaceholder": "搜索条件、动作、变量...",
+      "noMatches": "没有匹配的规则参考项。",
+      "phase": "阶段",
+      "terminates": "终止链"
+    }
   }
 }
 
