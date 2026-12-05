@@ -1,0 +1,26 @@
+{
+  "app": {
+    "title": "GoDoxy",
+    "logout": "退出登录",
+    "backToDashboard": "返回仪表盘"
+  },
+  "nav": {
+    "home": "首页",
+    "routes": "路由",
+    "servers": "服务器",
+    "config": "配置",
+    "playground": "规则演练场",
+    "settings": "设置"
+  },
+  "status": {
+    "connected": "已连接",
+    "reconnecting": "正在重连",
+    "offline": "已离线"
+  },
+  "auth": {
+    "loginTitle": "登录 GoDoxy",
+    "username": "用户名",
+    "password": "密码",
+    "signIn": "登录"
+  }
+}

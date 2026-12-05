@@ -1,0 +1,26 @@
+{
+  "app": {
+    "title": "GoDoxy",
+    "logout": "登出",
+    "backToDashboard": "返回儀表板"
+  },
+  "nav": {
+    "home": "首頁",
+    "routes": "路由",
+    "servers": "伺服器",
+    "config": "設定",
+    "playground": "規則演練場",
+    "settings": "偏好設定"
+  },
+  "status": {
+    "connected": "已連線",
+    "reconnecting": "重新連線中",
+    "offline": "已離線"
+  },
+  "auth": {
+    "loginTitle": "登入 GoDoxy",
+    "username": "使用者名稱",
+    "password": "密碼",
+    "signIn": "登入"
+  }
+}

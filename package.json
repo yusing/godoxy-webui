@@ -8,7 +8,9 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "dev": "vite dev",
     "format": "oxfmt && prettier --write \"src/**/*.svelte\"",
-    "i18n:check": "true",
+    "i18n:check": "bun run scripts/i18n-extract-generated.ts --check",
+    "i18n:extract": "bun run scripts/i18n-extract-generated.ts",
+    "i18n:guard": "bun run scripts/i18n-guard.ts",
     "lint": "oxlint && eslint \"src/**/*.svelte\"",
     "test": "bun test",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"

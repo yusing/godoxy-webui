@@ -1,0 +1,26 @@
+{
+  "app": {
+    "title": "GoDoxy",
+    "logout": "Logout",
+    "backToDashboard": "Back to Dashboard"
+  },
+  "nav": {
+    "home": "Home",
+    "routes": "Routes",
+    "servers": "Servers",
+    "config": "Config",
+    "playground": "Playground",
+    "settings": "Settings"
+  },
+  "status": {
+    "connected": "Connected",
+    "reconnecting": "Reconnecting",
+    "offline": "Offline"
+  },
+  "auth": {
+    "loginTitle": "Sign in to GoDoxy",
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign in"
+  }
+}
