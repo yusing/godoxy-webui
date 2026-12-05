@@ -2,6 +2,7 @@ node_modules
 .svelte-kit
 .DS_Store
 dist
+storybook-static
 *.local
 .env
 tsconfig.tsbuildinfo

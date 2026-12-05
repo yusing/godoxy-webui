@@ -20,11 +20,12 @@
   "ignorePatterns": [
     ".svelte-kit/**",
     "dist/**",
+    "storybook-static/**",
     "src/types/**/*.json",
     "src/lib/api.ts",
-    "src/generated/**"
+    "src/generated/**",
   ],
   "sortPackageJson": {
-    "sortScripts": true
-  }
+    "sortScripts": true,
+  },
 }

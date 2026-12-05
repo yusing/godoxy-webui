@@ -1,7 +1,7 @@
 {
   "extends": "$app/tsconfig",
-  "include": ["src", "test", "*"],
-  "exclude": ["src/service-worker", "dist"],
+  "include": ["src", "test", ".storybook", "*"],
+  "exclude": ["src/service-worker", "dist", "storybook-static"],
   "compilerOptions": {
     "strict": true,
     "allowJs": true,

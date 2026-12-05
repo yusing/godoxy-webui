@@ -13,6 +13,6 @@ export default ts.config(
     },
   },
   {
-    ignores: ['.svelte-kit/**', 'dist/**', 'node_modules/**'],
+    ignores: ['.svelte-kit/**', 'dist/**', 'storybook-static/**', 'node_modules/**'],
   }
 )
