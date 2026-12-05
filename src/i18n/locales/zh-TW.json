@@ -438,5 +438,160 @@
     "valuePlaceholder": "值",
     "showSecret": "顯示內容",
     "hideSecret": "隱藏內容"
+  },
+  "config": {
+    "save": "儲存",
+    "saving": "儲存中...",
+    "saved": "已儲存",
+    "reload": "從磁碟重新載入",
+    "saveSuccess": "已儲存 {{filename}}",
+    "saveFailed": "儲存設定失敗",
+    "loadError": "載入檔案失敗",
+    "validYaml": "有效",
+    "validationError": "驗證錯誤",
+    "noValidationErrors": "設定 YAML 有效，沒有錯誤。",
+    "newFileBadge": "新增",
+    "unsavedBadge": "未儲存",
+    "unsavedChanges": "有未儲存的變更",
+    "deprecated": "已棄用",
+    "collapseSidebar": "收合側邊欄",
+    "expandSidebar": "展開側邊欄",
+    "sectionsHeading": "設定分區",
+    "filesHeading": "設定檔案",
+    "searchFiles": "搜尋檔案...",
+    "noFiles": "無檔案",
+    "viewMode": "編輯器檢視模式",
+    "editorLoading": "正在載入編輯器...",
+    "tabs": {
+      "form": "表單",
+      "yaml": "YAML",
+      "validation": "驗證"
+    },
+    "fileTypes": {
+      "config": "主設定",
+      "provider": "路由包含檔",
+      "middleware": "中介軟體組合"
+    },
+    "addFile": {
+      "trigger": "新增檔案",
+      "title": "新增設定檔案",
+      "placeholder": "檔案名稱",
+      "create": "建立",
+      "invalidName": "僅允許英文字母、數字、連字號與底線。",
+      "duplicateName": "已存在同名檔案。"
+    },
+    "diff": {
+      "button": "檢視差異",
+      "title": "{{filename}} 的變更",
+      "description": "在儲存前檢視已修改的設定路徑。",
+      "noChanges": "沒有未儲存的變更。",
+      "added": "新增",
+      "removed": "移除",
+      "modified": "修改",
+      "before": "修改前",
+      "after": "修改後",
+      "close": "關閉"
+    },
+    "sections": {
+      "autocert": {
+        "title": "憑證與信任",
+        "description": "管理 TLS 憑證簽發、續約與入站 mTLS 信任設定。"
+      },
+      "accessControl": {
+        "title": "存取控制",
+        "description": "設定全域允許／拒絕的 IP、CIDR、國家與時區規則。"
+      },
+      "entrypoint": {
+        "title": "入口設定",
+        "description": "設定全域 HTTP/HTTPS 入口選項、Proxy Protocol、中介軟體與未命中規則。"
+      },
+      "routeProviders": {
+        "title": "路由提供者",
+        "description": "設定包含檔、遠端 GoDoxy 代理與 Docker 主機。"
+      },
+      "proxmox": {
+        "title": "Proxmox",
+        "description": "設定 Proxmox VE API 端點以進行 LXC/VM 探索與遙測。"
+      },
+      "maxmind": {
+        "title": "MaxMind",
+        "description": "設定 MaxMind GeoIP 憑證以支援國家與 ASN 匹配。"
+      },
+      "notifications": {
+        "title": "通知",
+        "description": "設定 Webhook、Gotify 與 ntfy 通知提供者。"
+      },
+      "matchDomains": {
+        "title": "網域匹配",
+        "description": "用於匹配子網域路由別名的基礎網域。"
+      },
+      "defaultValues": {
+        "title": "預設值",
+        "description": "路由預設繼承的健康檢查設定。"
+      },
+      "routeList": {
+        "title": "路由清單",
+        "description": "管理此包含檔中的反向代理、檔案伺服器與串流路由。"
+      },
+      "newRoute": {
+        "title": "新增路由",
+        "description": "建立並將新路由新增至此包含檔。"
+      },
+      "middlewareList": {
+        "title": "中介軟體清單",
+        "description": "定義可重複使用的中介軟體鏈。"
+      }
+    },
+    "autocert": {
+      "activeCertificates": "目前憑證",
+      "noCertificates": "找不到憑證或未啟用自動憑證。",
+      "loadFailed": "載入憑證資訊失敗",
+      "issuer": "簽發者",
+      "validFrom": "生效時間",
+      "expiresAt": "到期時間",
+      "daysLeft": "剩餘 {{days}} 天",
+      "emails": "電子郵件",
+      "dnsNames": "DNS 名稱",
+      "renewButton": "續約憑證",
+      "renewTitle": "續約憑證",
+      "renewDescription": "來自 GoDoxy 的即時憑證續約輸出。",
+      "renewRunning": "續約中...",
+      "renewDone": "已完成",
+      "renewError": "發生錯誤",
+      "renewIdle": "閒置",
+      "renewRetry": "重新執行",
+      "renewWaiting": "等待續約輸出...",
+      "configHeading": "自動憑證設定",
+      "provider": "提供者",
+      "extraCerts": "額外憑證",
+      "extraCertsDesc": "與主憑證一同簽發的附加憑證。",
+      "addExtra": "新增額外憑證",
+      "extraCertItem": "額外憑證 #{{index}}",
+      "mtlsProfiles": "入站 mTLS 設定檔",
+      "mtlsProfileKeyPlaceholder": "設定名稱",
+      "addMtlsProfile": "新增設定檔"
+    },
+    "acl": {
+      "defaultAction": "預設動作",
+      "defaultAllow": "允許",
+      "defaultAllowDesc": "除非命中拒絕清單，否則允許流量",
+      "defaultDeny": "拒絕",
+      "defaultDenyDesc": "除非命中允許清單，否則拒絕流量"
+    },
+    "entrypoint": {
+      "supportProxyProtocol": "支援 Proxy Protocol",
+      "supportProxyProtocolDesc": "舊版布林開關，建議改用上方的 proxy_protocol 設定。",
+      "middlewares": "入口中介軟體",
+      "addMiddleware": "新增中介軟體",
+      "notFoundRules": "未找到路由規則 (entrypoint.rules.not_found)",
+      "notFoundRulesDesc": "當沒有路由匹配請求時執行的區塊語法規則。",
+      "notFoundRulesPlaceholder": "path /health {\n  error 200 ok\n}"
+    },
+    "proxmox": {
+      "addProvider": "新增 Proxmox 節點"
+    },
+    "notifications": {
+      "addProvider": "新增通知提供者"
+    }
   }
 }

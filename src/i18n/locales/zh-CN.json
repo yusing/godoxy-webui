@@ -438,5 +438,160 @@
     "valuePlaceholder": "值",
     "showSecret": "显示内容",
     "hideSecret": "隐藏内容"
+  },
+  "config": {
+    "save": "保存",
+    "saving": "保存中...",
+    "saved": "已保存",
+    "reload": "从磁盘重新加载",
+    "saveSuccess": "已保存 {{filename}}",
+    "saveFailed": "保存配置失败",
+    "loadError": "加载文件失败",
+    "validYaml": "有效",
+    "validationError": "校验错误",
+    "noValidationErrors": "配置 YAML 有效，没有错误。",
+    "newFileBadge": "新建",
+    "unsavedBadge": "未保存",
+    "unsavedChanges": "有未保存的更改",
+    "deprecated": "已弃用",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "sectionsHeading": "配置分区",
+    "filesHeading": "配置文件",
+    "searchFiles": "搜索文件...",
+    "noFiles": "无文件",
+    "viewMode": "编辑器视图模式",
+    "editorLoading": "正在加载编辑器...",
+    "tabs": {
+      "form": "表单",
+      "yaml": "YAML",
+      "validation": "校验"
+    },
+    "fileTypes": {
+      "config": "主配置",
+      "provider": "路由包含文件",
+      "middleware": "中间件组合"
+    },
+    "addFile": {
+      "trigger": "新建文件",
+      "title": "新建配置文件",
+      "placeholder": "文件名",
+      "create": "创建",
+      "invalidName": "仅允许字母、数字、连字符和下划线。",
+      "duplicateName": "已存在同名文件。"
+    },
+    "diff": {
+      "button": "查看差异",
+      "title": "{{filename}} 的更改",
+      "description": "在保存前检查已修改的配置路径。",
+      "noChanges": "没有未保存的更改。",
+      "added": "新增",
+      "removed": "删除",
+      "modified": "修改",
+      "before": "修改前",
+      "after": "修改后",
+      "close": "关闭"
+    },
+    "sections": {
+      "autocert": {
+        "title": "证书与信任",
+        "description": "管理 TLS 证书签发、续期和入站 mTLS 信任配置。"
+      },
+      "accessControl": {
+        "title": "访问控制",
+        "description": "配置全局允许/拒绝的 IP、CIDR、国家和时区规则。"
+      },
+      "entrypoint": {
+        "title": "入口配置",
+        "description": "配置全局 HTTP/HTTPS 入口选项、Proxy Protocol、中间件和未命中规则。"
+      },
+      "routeProviders": {
+        "title": "路由提供者",
+        "description": "配置包含文件、远程 GoDoxy 代理和 Docker 主机。"
+      },
+      "proxmox": {
+        "title": "Proxmox",
+        "description": "配置 Proxmox VE API 端点用于 LXC/VM 发现与遥测。"
+      },
+      "maxmind": {
+        "title": "MaxMind",
+        "description": "配置 MaxMind GeoIP 凭据以支持国家和 ASN 匹配。"
+      },
+      "notifications": {
+        "title": "通知",
+        "description": "配置 Webhook、Gotify 和 ntfy 通知提供者。"
+      },
+      "matchDomains": {
+        "title": "域名匹配",
+        "description": "用于匹配子域名路由别名的基础域名。"
+      },
+      "defaultValues": {
+        "title": "默认值",
+        "description": "路由默认继承的健康检查配置。"
+      },
+      "routeList": {
+        "title": "路由列表",
+        "description": "管理此包含文件中的反向代理、文件服务器和流式路由。"
+      },
+      "newRoute": {
+        "title": "新建路由",
+        "description": "创建并将新路由添加到此包含文件。"
+      },
+      "middlewareList": {
+        "title": "中间件列表",
+        "description": "定义可复用的中间件链。"
+      }
+    },
+    "autocert": {
+      "activeCertificates": "当前证书",
+      "noCertificates": "未找到证书或未启用自动证书。",
+      "loadFailed": "加载证书信息失败",
+      "issuer": "签发者",
+      "validFrom": "生效时间",
+      "expiresAt": "过期时间",
+      "daysLeft": "剩余 {{days}} 天",
+      "emails": "邮箱",
+      "dnsNames": "DNS 名称",
+      "renewButton": "续期证书",
+      "renewTitle": "续期证书",
+      "renewDescription": "来自 GoDoxy 的实时证书续期输出。",
+      "renewRunning": "续期中...",
+      "renewDone": "已完成",
+      "renewError": "出错",
+      "renewIdle": "空闲",
+      "renewRetry": "重新运行",
+      "renewWaiting": "等待续期输出...",
+      "configHeading": "自动证书配置",
+      "provider": "提供商",
+      "extraCerts": "额外证书",
+      "extraCertsDesc": "与主证书一同签发的附加证书。",
+      "addExtra": "添加额外证书",
+      "extraCertItem": "额外证书 #{{index}}",
+      "mtlsProfiles": "入站 mTLS 配置集",
+      "mtlsProfileKeyPlaceholder": "配置名称",
+      "addMtlsProfile": "添加配置集"
+    },
+    "acl": {
+      "defaultAction": "默认动作",
+      "defaultAllow": "允许",
+      "defaultAllowDesc": "除非命中拒绝列表，否则允许流量",
+      "defaultDeny": "拒绝",
+      "defaultDenyDesc": "除非命中允许列表，否则拒绝流量"
+    },
+    "entrypoint": {
+      "supportProxyProtocol": "支持 Proxy Protocol",
+      "supportProxyProtocolDesc": "旧版布尔开关，建议改用上方的 proxy_protocol 配置。",
+      "middlewares": "入口中间件",
+      "addMiddleware": "添加中间件",
+      "notFoundRules": "未找到路由规则 (entrypoint.rules.not_found)",
+      "notFoundRulesDesc": "当没有路由匹配请求时执行的块语法规则。",
+      "notFoundRulesPlaceholder": "path /health {\n  error 200 ok\n}"
+    },
+    "proxmox": {
+      "addProvider": "添加 Proxmox 节点"
+    },
+    "notifications": {
+      "addProvider": "添加通知提供者"
+    }
   }
 }

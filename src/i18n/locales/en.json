@@ -438,5 +438,160 @@
     "valuePlaceholder": "Value",
     "showSecret": "Show value",
     "hideSecret": "Hide value"
+  },
+  "config": {
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "reload": "Reload from disk",
+    "saveSuccess": "Saved {{filename}}",
+    "saveFailed": "Failed to save configuration",
+    "loadError": "Failed to load file",
+    "validYaml": "Valid",
+    "validationError": "Validation error",
+    "noValidationErrors": "Configuration YAML is valid with no errors.",
+    "newFileBadge": "New",
+    "unsavedBadge": "Unsaved",
+    "unsavedChanges": "Unsaved changes",
+    "deprecated": "Deprecated",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "sectionsHeading": "Sections",
+    "filesHeading": "Files",
+    "searchFiles": "Search files...",
+    "noFiles": "No files",
+    "viewMode": "Editor view mode",
+    "editorLoading": "Loading editor...",
+    "tabs": {
+      "form": "Form",
+      "yaml": "YAML",
+      "validation": "Validation"
+    },
+    "fileTypes": {
+      "config": "Config",
+      "provider": "Include Files",
+      "middleware": "Middleware Compose"
+    },
+    "addFile": {
+      "trigger": "Add file",
+      "title": "New configuration file",
+      "placeholder": "filename",
+      "create": "Create",
+      "invalidName": "Use only letters, numbers, hyphens, and underscores.",
+      "duplicateName": "A file with this name already exists."
+    },
+    "diff": {
+      "button": "Review diff",
+      "title": "Changes in {{filename}}",
+      "description": "Review modified configuration paths before saving.",
+      "noChanges": "No unsaved changes.",
+      "added": "Added",
+      "removed": "Removed",
+      "modified": "Modified",
+      "before": "Before",
+      "after": "After",
+      "close": "Close"
+    },
+    "sections": {
+      "autocert": {
+        "title": "Certificates & Trust",
+        "description": "Manage TLS certificate issuance, renewals, and inbound mTLS trust profiles."
+      },
+      "accessControl": {
+        "title": "Access Control",
+        "description": "Configure global allow/deny IP, CIDR, country, and timezone rules."
+      },
+      "entrypoint": {
+        "title": "Entrypoint",
+        "description": "Configure global HTTP/HTTPS entrypoint options, proxy protocol, middlewares, and fallback rules."
+      },
+      "routeProviders": {
+        "title": "Route Providers",
+        "description": "Configure include files, remote GoDoxy agents, and Docker hosts."
+      },
+      "proxmox": {
+        "title": "Proxmox",
+        "description": "Configure Proxmox VE API endpoints for LXC/VM discovery and telemetry."
+      },
+      "maxmind": {
+        "title": "MaxMind",
+        "description": "Configure MaxMind GeoIP credentials for country and ASN matching."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Configure webhook, Gotify, and ntfy notification providers."
+      },
+      "matchDomains": {
+        "title": "Domain Matching",
+        "description": "Base domains used to match subdomain route aliases."
+      },
+      "defaultValues": {
+        "title": "Default Values",
+        "description": "Default healthcheck settings inherited by routes."
+      },
+      "routeList": {
+        "title": "Route List",
+        "description": "Manage reverse proxy, fileserver, and stream routes in this include file."
+      },
+      "newRoute": {
+        "title": "New Route",
+        "description": "Create and add a new route to this include file."
+      },
+      "middlewareList": {
+        "title": "Middleware List",
+        "description": "Define reusable middleware chains."
+      }
+    },
+    "autocert": {
+      "activeCertificates": "Active Certificates",
+      "noCertificates": "No certificates found or autocert is disabled.",
+      "loadFailed": "Failed to load certificate info",
+      "issuer": "Issuer",
+      "validFrom": "Valid From",
+      "expiresAt": "Expires At",
+      "daysLeft": "{{days}}d left",
+      "emails": "Emails",
+      "dnsNames": "DNS Names",
+      "renewButton": "Renew Certificate",
+      "renewTitle": "Renew Certificate",
+      "renewDescription": "Live certificate renewal output from GoDoxy.",
+      "renewRunning": "Renewing...",
+      "renewDone": "Completed",
+      "renewError": "Error",
+      "renewIdle": "Idle",
+      "renewRetry": "Run Again",
+      "renewWaiting": "Waiting for renewal output...",
+      "configHeading": "Autocert Configuration",
+      "provider": "Provider",
+      "extraCerts": "Extra Certificates",
+      "extraCertsDesc": "Additional certificates issued alongside the primary certificate.",
+      "addExtra": "Add Extra Certificate",
+      "extraCertItem": "Extra Certificate #{{index}}",
+      "mtlsProfiles": "Inbound mTLS Profiles",
+      "mtlsProfileKeyPlaceholder": "profile-name",
+      "addMtlsProfile": "Add Profile"
+    },
+    "acl": {
+      "defaultAction": "Default Action",
+      "defaultAllow": "Allow",
+      "defaultAllowDesc": "Allow traffic unless matched by deny list",
+      "defaultDeny": "Deny",
+      "defaultDenyDesc": "Deny traffic unless matched by allow list"
+    },
+    "entrypoint": {
+      "supportProxyProtocol": "Support Proxy Protocol",
+      "supportProxyProtocolDesc": "Legacy boolean toggle. Prefer configuring proxy_protocol above.",
+      "middlewares": "Entrypoint Middlewares",
+      "addMiddleware": "Add Middleware",
+      "notFoundRules": "Not Found Rules (entrypoint.rules.not_found)",
+      "notFoundRulesDesc": "Block-syntax rules evaluated when no route matches the request.",
+      "notFoundRulesPlaceholder": "path /health {\n  error 200 ok\n}"
+    },
+    "proxmox": {
+      "addProvider": "Add Proxmox Node"
+    },
+    "notifications": {
+      "addProvider": "Add Notification Provider"
+    }
   }
 }

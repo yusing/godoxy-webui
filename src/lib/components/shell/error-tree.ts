@@ -1,4 +1,5 @@
 import Convert from 'ansi-to-html'
+import type { GoDoxyError } from '@/lib/api-client'
 
 export interface WithSubjectError {
   subjects: string[]
@@ -14,6 +15,7 @@ export type GoDoxyErrorInput =
   | string
   | null
   | undefined
+  | GoDoxyError
   | WithSubjectError
   | NestedGoDoxyError
   | Record<string, unknown>
