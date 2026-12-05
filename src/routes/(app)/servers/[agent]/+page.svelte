@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation'
   import { page } from '$app/state'
   import { i18n } from '@/i18n/index.svelte'
+  import ServerTelemetryWorkspace from '@/lib/components/servers/ServerTelemetryWorkspace.svelte'
   import { getServersContext } from '@/lib/components/servers/servers-store.svelte'
   import { providerName } from '@/lib/format'
   import { Skeleton } from '@/lib/ui'
@@ -32,7 +33,5 @@
     <Skeleton class="h-72 w-full" />
   </div>
 {:else if agent}
-  <div class="p-4 sm:p-6">
-    <h1 class="text-lg font-semibold text-foreground">{displayName}</h1>
-  </div>
+  <ServerTelemetryWorkspace {agent} />
 {/if}
