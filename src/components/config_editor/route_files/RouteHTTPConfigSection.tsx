@@ -3,6 +3,7 @@ import { StoreCheckboxField } from '@/components/store/Checkbox'
 import { StoreFormInputField } from '@/components/store/Input'
 import { StoreFormSelectField } from '@/components/store/Select'
 import { FieldGroup } from '@/components/ui/field'
+import { useTranslation } from '@/i18n'
 import type { Routes } from '@/types/godoxy'
 import { LOAD_BALANCE_MODES, type LoadBalanceMode } from '@/types/godoxy/providers/loadbalance'
 
@@ -11,26 +12,30 @@ type RouteHTTPConfigSectionProps = {
 }
 
 export function RouteHTTPConfigSection({ form }: RouteHTTPConfigSectionProps) {
+  const { t } = useTranslation()
   return (
     <FieldGroup className="gap-4">
       <StoreFormInputField
         state={form.response_header_timeout}
-        title="Response Header Timeout"
+        title={t('config.routeFiles.fields.responseHeaderTimeout')}
         placeholder="60s"
-        description="Duration format: 30s, 5m, 1h, etc."
+        description={t('config.routeFiles.fields.durationFormatDesc')}
       />
 
       <StoreFormInputField
         state={form.max_conns_per_host}
-        title="Max Connections Per Host"
-        description="Optional cap for concurrent upstream connections. Leave empty for Go's default behavior."
+        title={t('config.routeFiles.fields.maxConnsPerHost')}
+        description={t('config.routeFiles.fields.maxConnsPerHostDesc')}
       />
 
-      <StoreCheckboxField state={form.disable_compression} title="Disable Compression" />
+      <StoreCheckboxField
+        state={form.disable_compression}
+        title={t('config.routeFiles.fields.disableCompression')}
+      />
 
       <StoreFormSelectField
         state={form.load_balance.mode as FormState<LoadBalanceMode>}
-        title="Load Balance Mode"
+        title={t('config.routeFiles.fields.loadBalanceMode')}
         defaultValue="round_robin"
         placeholder="Round Robin"
         options={LOAD_BALANCE_MODES.map(mode => ({
@@ -40,8 +45,8 @@ export function RouteHTTPConfigSection({ form }: RouteHTTPConfigSectionProps) {
       />
       <StoreFormInputField
         state={form.load_balance.link}
-        title="Route Group"
-        description="Link to a route group for load balancing"
+        title={t('config.routeFiles.fields.routeGroup')}
+        description={t('config.routeFiles.fields.routeGroupDesc')}
       />
     </FieldGroup>
   )

@@ -3,6 +3,7 @@ import { StoreFormCheckboxField } from '@/components/store/Checkbox'
 import { StoreFormInputField, StoreInputField } from '@/components/store/Input'
 import { StoreFormSelectField } from '@/components/store/Select'
 import { FieldGroup } from '@/components/ui/field'
+import { useTranslation } from '@/i18n'
 import type { Routes } from '@/types/godoxy'
 import { STOP_METHODS, STOP_SIGNALS } from '@/types/godoxy/providers/idlewatcher'
 import { commaSeparatedToArray } from './utils'
@@ -12,61 +13,62 @@ type RouteIdlewatcherSectionProps = {
 }
 
 export function RouteIdlewatcherSection({ form }: RouteIdlewatcherSectionProps) {
+  const { t } = useTranslation()
   return (
     <FieldGroup className="gap-4">
       <div className="flex gap-2">
         <StoreFormInputField
           state={form.idlewatcher.idle_timeout}
-          title="Idle Timeout"
+          title={t('config.routeFiles.fields.idleTimeout')}
           placeholder="5m"
-          description="Duration of inactivity before stopping"
+          description={t('config.routeFiles.fields.idleTimeoutDesc')}
         />
         <StoreFormInputField
           state={form.idlewatcher.wake_timeout}
-          title="Wake Timeout"
+          title={t('config.routeFiles.fields.wakeTimeout')}
           placeholder="30s"
-          description="Time to wait for start"
+          description={t('config.routeFiles.fields.wakeTimeoutDesc')}
         />
       </div>
       <div className="flex gap-2">
         <StoreFormInputField
           state={form.idlewatcher.stop_timeout}
-          title="Stop Timeout"
+          title={t('config.routeFiles.fields.stopTimeout')}
           placeholder="30s"
-          description="Time to wait for stop"
+          description={t('config.routeFiles.fields.stopTimeoutDesc')}
         />
         <StoreFormSelectField
           state={form.idlewatcher.stop_method}
-          title="Stop Method"
+          title={t('config.routeFiles.fields.stopMethod')}
           defaultValue="stop"
           options={STOP_METHODS}
         />
         <StoreFormSelectField
           state={form.idlewatcher.stop_signal}
-          title="Stop Signal"
+          title={t('config.routeFiles.fields.stopSignal')}
           defaultValue="SIGTERM"
           options={STOP_SIGNALS.filter(signal => signal.startsWith('SIG'))}
         />
       </div>
       <StoreFormInputField
         state={form.idlewatcher.start_endpoint}
-        title="Start Endpoint"
+        title={t('config.routeFiles.fields.startEndpoint')}
         placeholder="/wake"
-        description="Path to wake the resource"
+        description={t('config.routeFiles.fields.startEndpointDesc')}
       />
       <StoreFormCheckboxField
         state={form.idlewatcher.no_loading_page}
-        title="No Loading Page"
-        description="Disable loading page when waking up"
+        title={t('config.routeFiles.fields.noLoadingPage')}
+        description={t('config.routeFiles.fields.noLoadingPageDesc')}
       />
       <StoreInputField
         state={form.idlewatcher.depends_on.derived({
           from: v => v?.join(','),
           to: commaSeparatedToArray,
         })}
-        title="Depends On"
+        title={t('config.routeFiles.fields.dependsOn')}
         placeholder="route1,route2"
-        description="Routes to wait for before starting (comma separated)"
+        description={t('config.routeFiles.fields.dependsOnDesc')}
       />
     </FieldGroup>
   )

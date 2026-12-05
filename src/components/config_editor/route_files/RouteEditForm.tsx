@@ -19,6 +19,7 @@ import { FormSection, SectionedForm, type SectionItem } from '@/components/Secti
 import { Button, type buttonVariants } from '@/components/ui/button'
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { Routes } from '@/types/godoxy'
 import { configStore } from '../store'
@@ -88,6 +89,7 @@ export default function RouteEditForm({
   secondActionButtonClassName,
 }: RouteEditFormProps) {
   const details = configStore.routeDetails[alias]?.use()
+  const { t } = useTranslation()
   const scheme = route.scheme ?? details?.scheme
   const host = 'host' in route ? route.host : undefined
   const port = 'port' in route ? route.port : undefined
@@ -121,33 +123,58 @@ export default function RouteEditForm({
   const sections: SectionItem<FormSectionId>[] = useMemo(
     () =>
       [
-        { id: 'general', label: 'General', Icon: Route, show: true },
+        { id: 'general', label: t('config.routeFiles.sections.general'), Icon: Route, show: true },
         {
           id: 'fileserver',
-          label: 'File Server',
+          label: t('config.routeFiles.sections.fileServer'),
           Icon: Folders,
           show: showFileServer,
         },
-        { id: 'http', label: 'HTTP Config', Icon: Settings, show: showHTTPConfig },
-        { id: 'ssl', label: 'SSL Config', Icon: Lock, show: showSSLConfig },
-        { id: 'mtls', label: 'Inbound mTLS', Icon: Lock, show: showInboundMTLS },
-        { id: 'healthcheck', label: 'Health Check', Icon: Heart, show: true },
-        { id: 'proxmox', label: 'Proxmox', Icon: Server, show: showProxmox },
+        {
+          id: 'http',
+          label: t('config.routeFiles.sections.httpConfig'),
+          Icon: Settings,
+          show: showHTTPConfig,
+        },
+        {
+          id: 'ssl',
+          label: t('config.routeFiles.sections.sslConfig'),
+          Icon: Lock,
+          show: showSSLConfig,
+        },
+        {
+          id: 'mtls',
+          label: t('config.routeFiles.sections.inboundMtls'),
+          Icon: Lock,
+          show: showInboundMTLS,
+        },
+        {
+          id: 'healthcheck',
+          label: t('config.routeFiles.sections.healthcheck'),
+          Icon: Heart,
+          show: true,
+        },
+        {
+          id: 'proxmox',
+          label: t('config.routeFiles.sections.proxmox'),
+          Icon: Server,
+          show: showProxmox,
+        },
         {
           id: 'idlewatcher',
-          label: 'Idlewatcher',
+          label: t('config.routeFiles.sections.idlewatcher'),
           Icon: Timer,
           show: showIdlewatcher,
         },
         {
           id: 'middlewares',
-          label: 'Middlewares',
+          label: t('config.routeFiles.sections.middlewares'),
           Icon: Layers2,
           show: showMiddlewares,
         },
         {
           id: 'rules',
-          label: 'Rules',
+          label: t('config.routeFiles.sections.rules'),
           Icon: Code,
           show: showRules,
         },
@@ -160,6 +187,7 @@ export default function RouteEditForm({
       showIdlewatcher,
       showMiddlewares,
       showRules,
+      t,
     ]
   )
 
@@ -228,8 +256,8 @@ export default function RouteEditForm({
           >
             <FormSection
               id="general"
-              title="General"
-              description="Basic route settings"
+              title={t('config.routeFiles.sections.general')}
+              description={t('config.routeFiles.sectionDescs.general')}
               className={formSectionCN}
             >
               <RouteGeneralSection form={form} details={details} />
@@ -238,8 +266,8 @@ export default function RouteEditForm({
             {showFileServer && (
               <FormSection
                 id="fileserver"
-                title="File Server"
-                description="Serve static files from a directory"
+                title={t('config.routeFiles.sections.fileServer')}
+                description={t('config.routeFiles.sectionDescs.fileServer')}
                 className={formSectionCN}
               >
                 <RouteFileServerSection form={form as FormStore<Routes.FileServerRoute>} />
@@ -248,8 +276,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="http"
-              title="HTTP Config"
-              description="Configure HTTP-specific settings"
+              title={t('config.routeFiles.sections.httpConfig')}
+              description={t('config.routeFiles.sectionDescs.httpConfig')}
               className={formSectionCN}
             >
               <RouteHTTPConfigSection form={form as FormStore<Routes.ReverseProxyRoute>} />
@@ -257,8 +285,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="ssl"
-              title="SSL Config"
-              description="Configure SSL-specific settings"
+              title={t('config.routeFiles.sections.sslConfig')}
+              description={t('config.routeFiles.sectionDescs.sslConfig')}
               className={formSectionCN}
             >
               <RouteSSLConfigSection form={form as FormStore<Routes.ReverseProxyRoute>} />
@@ -266,8 +294,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="mtls"
-              title="Inbound mTLS"
-              description="Configure client-certificate validation for incoming HTTPS traffic on this route"
+              title={t('config.routeFiles.sections.inboundMtls')}
+              description={t('config.routeFiles.sectionDescs.inboundMtls')}
               className={formSectionCN}
             >
               <RouteInboundMTLSSection
@@ -277,8 +305,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="healthcheck"
-              title="Healthcheck"
-              description="Monitor the health of the route"
+              title={t('config.routeFiles.sections.healthcheck')}
+              description={t('config.routeFiles.sectionDescs.healthcheck')}
               className={formSectionCN}
             >
               <RouteHealthcheckSection form={form} />
@@ -286,8 +314,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="proxmox"
-              title="Proxmox"
-              description="Stream logs from Proxmox nodes, idlewatcher integration"
+              title={t('config.routeFiles.sections.proxmox')}
+              description={t('config.routeFiles.sectionDescs.proxmox')}
               className={formSectionCN}
             >
               <RouteProxmoxSection
@@ -298,8 +326,8 @@ export default function RouteEditForm({
 
             <FormSection
               id="idlewatcher"
-              title="Idlewatcher"
-              description="Automatically stop and start resources when idle"
+              title={t('config.routeFiles.sections.idlewatcher')}
+              description={t('config.routeFiles.sectionDescs.idlewatcher')}
               className={formSectionCN}
             >
               <RouteIdlewatcherSection
@@ -307,13 +335,21 @@ export default function RouteEditForm({
               />
             </FormSection>
 
-            <FormSection id="middlewares" title="Middlewares" className={formSectionCN}>
+            <FormSection
+              id="middlewares"
+              title={t('config.routeFiles.sections.middlewares')}
+              className={formSectionCN}
+            >
               <RouteMiddlewaresSection
                 state={(form as FormStore<Routes.ReverseProxyRoute>).middlewares}
               />
             </FormSection>
 
-            <FormSection id="rules" title="Rules" className={formSectionCN}>
+            <FormSection
+              id="rules"
+              title={t('config.routeFiles.sections.rules')}
+              className={formSectionCN}
+            >
               <RouteRulesSection rules={form.rules} />
             </FormSection>
           </div>
