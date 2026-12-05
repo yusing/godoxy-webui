@@ -22,9 +22,9 @@
   import { languageController } from '@/lib/language.svelte'
   import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
   import { themeController } from '@/lib/theme.svelte'
-  import { Command, CommandDialog } from '@/lib/ui'
+  import { Command } from 'bits-ui'
+  import CommandDialog from '@/lib/ui/CommandDialog.svelte'
   import { wsManager } from '@/lib/ws-manager.svelte'
-  import { shouldIgnoreGlobalShortcut } from './shortcuts'
 
   interface Props {
     open?: boolean
@@ -112,22 +112,6 @@
     }
     if (!open) {
       query = ''
-    }
-  })
-
-  function handleGlobalKeyDown(event: KeyboardEvent) {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      if (shouldIgnoreGlobalShortcut(event.target)) return
-      event.preventDefault()
-      open = !open
-    }
-  }
-
-  $effect(() => {
-    if (typeof window === 'undefined') return
-    window.addEventListener('keydown', handleGlobalKeyDown)
-    return () => {
-      window.removeEventListener('keydown', handleGlobalKeyDown)
     }
   })
 

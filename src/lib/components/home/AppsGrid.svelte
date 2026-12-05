@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Component } from 'svelte'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
   import { replaceState } from '$app/navigation'
   import { page } from '$app/state'
@@ -24,7 +25,6 @@
   import { cn } from '@/lib/utils'
   import { viewport } from '@/lib/viewport.svelte'
   import { wsManager } from '@/lib/ws-manager.svelte'
-  import AppEditDialog from './AppEditDialog.svelte'
   import AppItemCard from './AppItemCard.svelte'
 
   const CAT_ALL = 'all'
@@ -50,6 +50,20 @@
 
   let editDialogOpen = $state(false)
   let editingItem = $state<HomepageItem | null>(null)
+  let AppEditDialogComponent = $state<Component<{
+    open?: boolean
+    item: HomepageItem | null
+    categories: string[]
+    themeAware: boolean
+  }> | null>(null)
+
+  $effect(() => {
+    if (editDialogOpen && !AppEditDialogComponent) {
+      void import('./AppEditDialog.svelte').then((mod) => {
+        AppEditDialogComponent = mod.default
+      })
+    }
+  })
 
   let newCategoryDialogOpen = $state(false)
   let newCategoryTarget = $state<HomepageItem | null>(null)
@@ -696,12 +710,14 @@
   {/if}
 </section>
 
-<AppEditDialog
-  bind:open={editDialogOpen}
-  item={editingItem}
-  categories={userCategoryNames}
-  themeAware={homeUiPref.value.iconThemeAware}
-/>
+{#if AppEditDialogComponent}
+  <AppEditDialogComponent
+    bind:open={editDialogOpen}
+    item={editingItem}
+    categories={userCategoryNames}
+    themeAware={homeUiPref.value.iconThemeAware}
+  />
+{/if}
 
 <Dialog
   bind:open={newCategoryDialogOpen}

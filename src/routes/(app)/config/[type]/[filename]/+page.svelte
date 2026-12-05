@@ -7,6 +7,7 @@
     PanelLeftClose,
     PanelLeftOpen,
   } from '@lucide/svelte'
+  import { Pane, PaneGroup, PaneResizer } from 'paneforge'
   import { onDestroy, onMount } from 'svelte'
   import { i18n } from '@/i18n/index.svelte'
   import { api } from '@/lib/api-client'
@@ -30,9 +31,6 @@
     Alert,
     Badge,
     Button,
-    Pane,
-    PaneGroup,
-    PaneResizer,
     Sheet,
     Skeleton,
     toast,

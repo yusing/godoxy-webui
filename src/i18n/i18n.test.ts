@@ -29,17 +29,20 @@ describe('i18n locale resolution & reactive bridge', () => {
     expect(resolveLocale('system', [])).toBe('en')
   })
 
-  test('reactive i18n bridge switches locales and serves translation, schema, and cheatsheet namespaces', () => {
+  test('reactive i18n bridge switches locales and serves translation, schema, and cheatsheet namespaces', async () => {
     const bridge = createI18nBridge('en')
     expect(bridge.locale).toBe('en')
     expect(bridge.t('app.logout')).toBe('Logout')
+    await bridge.loadNamespace('cheatsheet', 'en')
     expect(bridge.tCheatsheet('sections.matchers.title')).toBe('Conditions')
 
     bridge.setLocale('zh-TW')
+    await bridge.loadLocale('zh-TW')
     expect(bridge.locale).toBe('zh-TW')
     expect(bridge.t('app.logout')).toBe('登出')
 
     bridge.setLocale('zh-CN')
+    await bridge.loadLocale('zh-CN')
     expect(bridge.locale).toBe('zh-CN')
     expect(bridge.t('app.logout')).toBe('退出登录')
   })
