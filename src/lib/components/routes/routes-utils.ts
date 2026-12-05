@@ -1,0 +1,71 @@
+import type { RouteStatus, RouteUptimeAggregate, RouteWithPublicURLs } from '@/lib/api'
+import type { RoutesDisplaySettings } from '@/lib/persisted.svelte'
+import { fuzzyMatch } from '@/lib/match'
+
+export function normalizeUptimePayload(
+  payload: unknown
+): Map<string, RouteUptimeAggregate> {
+  const map = new Map<string, RouteUptimeAggregate>()
+  if (!payload || typeof payload !== 'object') return map
+
+  const obj = payload as Record<string, unknown>
+  if (Array.isArray(obj.data)) {
+    for (const item of obj.data) {
+      if (item && typeof item === 'object' && typeof (item as RouteUptimeAggregate).alias === 'string') {
+        const agg = item as RouteUptimeAggregate
+        map.set(agg.alias, {
+          ...agg,
+          statuses: Array.isArray(agg.statuses) ? agg.statuses : [],
+        })
+      }
+    }
+    return map
+  }
+
+  for (const [alias, raw] of Object.entries(obj)) {
+    if (!raw || typeof raw !== 'object') continue
+    const rec = raw as Partial<RouteUptimeAggregate>
+    if (typeof rec.uptime !== 'number' && !Array.isArray(rec.statuses)) continue
+    map.set(alias, {
+      alias: typeof rec.alias === 'string' && rec.alias ? rec.alias : alias,
+      uptime: typeof rec.uptime === 'number' ? rec.uptime : 0,
+      downtime: typeof rec.downtime === 'number' ? rec.downtime : 0,
+      idle: typeof rec.idle === 'number' ? rec.idle : 0,
+      avg_latency: typeof rec.avg_latency === 'number' ? rec.avg_latency : 0,
+      current_status: rec.current_status ?? 'unknown',
+      statuses: Array.isArray(rec.statuses) ? (rec.statuses as RouteStatus[]) : [],
+    })
+  }
+  return map
+}
+
+export function computeUptimeBarCount(width: number): number {
+  if (!Number.isFinite(width) || width <= 0) return 12
+  return Math.max(12, Math.floor((width + 2) / 8))
+}
+
+export function filterRoutesList(
+  routes: RouteWithPublicURLs[],
+  uptimeByAlias: ReadonlyMap<string, RouteUptimeAggregate>,
+  settings: RoutesDisplaySettings,
+  query: string
+): RouteWithPublicURLs[] {
+  const q = query.trim()
+  return routes.filter((route) => {
+    if (settings.dockerOnly && !route.container?.container_id) return false
+    if (settings.proxmoxOnly && !route.proxmox?.node) return false
+    if (settings.hideExcluded && route.excluded) return false
+    if (settings.hideUnknown) {
+      const status = route.health?.status ?? uptimeByAlias.get(route.alias)?.current_status ?? 'unknown'
+      if (status === 'unknown') return false
+    }
+    if (q) {
+      const displayName = route.homepage?.name?.trim() || ''
+      if (!fuzzyMatch(q, route.alias) && !(displayName && fuzzyMatch(q, displayName))) {
+        return false
+      }
+    }
+    return true
+  })
+}
+

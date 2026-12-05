@@ -177,6 +177,31 @@
       "placeholder": "輸入分類名稱",
       "confirm": "移動"
     }
+  },
+  "routes": {
+    "sidebarLabel": "路由清單",
+    "searchPlaceholder": "篩選路由...",
+    "emptyList": "沒有符合目前篩選條件的路由。",
+    "selectPromptTitle": "選擇一個路由",
+    "selectPromptDescription": "從側邊欄選擇路由以檢視即時統計、日誌、延遲與設定詳情。",
+    "notFound": "找不到路由「{{alias}}」。",
+    "proxmoxNode": "Proxmox 節點",
+    "loadAvg": "負載",
+    "filters": {
+      "title": "顯示篩選",
+      "dockerOnly": "僅限 Docker",
+      "proxmoxOnly": "僅限 Proxmox",
+      "hideUnknown": "隱藏未知狀態",
+      "hideExcluded": "隱藏已排除",
+      "hideUptimebar": "隱藏可用性條"
+    },
+    "logs": {
+      "autoScroll": "自動捲動",
+      "maximize": "最大化日誌",
+      "restore": "還原日誌視窗",
+      "scrollTop": "捲動至頂部",
+      "scrollBottom": "捲動至底部"
+    }
   }
 }
 

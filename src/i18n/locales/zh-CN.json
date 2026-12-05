@@ -177,6 +177,31 @@
       "placeholder": "输入分类名称",
       "confirm": "移动"
     }
+  },
+  "routes": {
+    "sidebarLabel": "路由列表",
+    "searchPlaceholder": "筛选路由...",
+    "emptyList": "没有符合当前筛选条件的路由。",
+    "selectPromptTitle": "选择一个路由",
+    "selectPromptDescription": "从左侧列表选择路由以查看实时统计、日志、延迟和配置详情。",
+    "notFound": "未找到路由 “{{alias}}”。",
+    "proxmoxNode": "Proxmox 节点",
+    "loadAvg": "负载",
+    "filters": {
+      "title": "显示筛选",
+      "dockerOnly": "仅 Docker",
+      "proxmoxOnly": "仅 Proxmox",
+      "hideUnknown": "隐藏未知状态",
+      "hideExcluded": "隐藏已排除",
+      "hideUptimebar": "隐藏可用性条"
+    },
+    "logs": {
+      "autoScroll": "自动滚动",
+      "maximize": "全屏查看日志",
+      "restore": "还原日志窗口",
+      "scrollTop": "滚动到顶部",
+      "scrollBottom": "滚动到底部"
+    }
   }
 }
 

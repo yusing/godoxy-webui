@@ -177,6 +177,31 @@
       "placeholder": "Enter category name",
       "confirm": "Move"
     }
+  },
+  "routes": {
+    "sidebarLabel": "Routes list",
+    "searchPlaceholder": "Filter routes...",
+    "emptyList": "No routes match current filters.",
+    "selectPromptTitle": "Select a route",
+    "selectPromptDescription": "Choose a route from the sidebar to inspect live stats, logs, latency, and configuration.",
+    "notFound": "Route \"{{alias}}\" was not found.",
+    "proxmoxNode": "Proxmox Node",
+    "loadAvg": "Load",
+    "filters": {
+      "title": "Display Filters",
+      "dockerOnly": "Docker only",
+      "proxmoxOnly": "Proxmox only",
+      "hideUnknown": "Hide unknown",
+      "hideExcluded": "Hide excluded",
+      "hideUptimebar": "Hide uptime bar"
+    },
+    "logs": {
+      "autoScroll": "Auto-scroll",
+      "maximize": "Maximize logs",
+      "restore": "Restore logs",
+      "scrollTop": "Scroll to top",
+      "scrollBottom": "Scroll to bottom"
+    }
   }
 }
 
