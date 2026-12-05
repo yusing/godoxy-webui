@@ -19,14 +19,30 @@ export interface PlaygroundPreset {
 export const DEFAULT_MOCK_REQUEST: PlaygroundMockRequest = DEFAULT_PLAYGROUND_MOCK_REQUEST
 export const DEFAULT_MOCK_RESPONSE: PlaygroundMockResponse = DEFAULT_PLAYGROUND_MOCK_RESPONSE
 
+function cloneMultiMap(map?: Record<string, string[]>): Record<string, string[]> {
+  if (!map) return {}
+  const out: Record<string, string[]> = {}
+  for (const [k, v] of Object.entries(map)) {
+    out[k] = Array.isArray(v) ? [...v] : []
+  }
+  return out
+}
+
+function cloneCookies(
+  cookies?: Array<{ name: string; value: string }>
+): Array<{ name: string; value: string }> {
+  if (!Array.isArray(cookies)) return []
+  return cookies.map((c) => ({ name: c.name, value: c.value }))
+}
+
 export function cloneMockRequest(req: Partial<PlaygroundMockRequest> = {}): PlaygroundMockRequest {
   return {
     method: req.method ?? DEFAULT_MOCK_REQUEST.method,
     path: req.path ?? DEFAULT_MOCK_REQUEST.path,
     host: req.host ?? DEFAULT_MOCK_REQUEST.host,
-    headers: req.headers ? structuredClone(req.headers) : {},
-    query: req.query ? structuredClone(req.query) : {},
-    cookies: req.cookies ? structuredClone(req.cookies) : [],
+    headers: cloneMultiMap(req.headers),
+    query: cloneMultiMap(req.query),
+    cookies: cloneCookies(req.cookies),
     body: req.body ?? '',
     remoteIP: req.remoteIP ?? DEFAULT_MOCK_REQUEST.remoteIP,
   }
@@ -37,7 +53,7 @@ export function cloneMockResponse(
 ): PlaygroundMockResponse {
   return {
     statusCode: res.statusCode ?? DEFAULT_MOCK_RESPONSE.statusCode,
-    headers: res.headers ? structuredClone(res.headers) : {},
+    headers: cloneMultiMap(res.headers),
     body: res.body ?? '',
   }
 }
