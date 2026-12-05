@@ -285,6 +285,82 @@
       "yes": "是",
       "no": "否"
     }
+  },
+  "servers": {
+    "sidebarLabel": "伺服器清單",
+    "mainServer": "主節點",
+    "online": "線上",
+    "offline": "離線",
+    "waitingTelemetry": "等待遙測資料...",
+    "toggleTempUnit": "切換溫度單位 (°C / °F)",
+    "gpu": "GPU",
+    "nvme": "NVMe",
+    "tcpStream": "TCP 串流",
+    "udpStream": "UDP 串流",
+    "periods": {
+      "5m": "5 分鐘",
+      "15m": "15 分鐘",
+      "1h": "1 小時",
+      "1d": "24 小時",
+      "1mo": "30 天"
+    },
+    "tiles": {
+      "cpu": "CPU",
+      "memory": "記憶體",
+      "rootDisk": "根磁碟",
+      "network": "網路",
+      "temperature": "溫度",
+      "cpuShort": "CPU",
+      "diskShort": "磁碟",
+      "noSensors": "無感測器"
+    },
+    "charts": {
+      "cpu_average": "CPU 使用率",
+      "memory_usage": "記憶體使用量",
+      "disks_read_speed": "磁碟讀取速率",
+      "disks_write_speed": "磁碟寫入速率",
+      "disks_iops": "磁碟 IOPS",
+      "disk_usage": "磁碟使用量",
+      "network_speed": "網路速率",
+      "network_transfer": "網路流量",
+      "sensor_temperature": "感測器溫度",
+      "gpu_usage": "GPU 使用率",
+      "noData": "目前時間區間尚無遙測資料。"
+    },
+    "addAgent": {
+      "trigger": "新增代理",
+      "title": "新增 GoDoxy Agent",
+      "description": "產生憑證與部署設定，接著驗證代理連線。",
+      "agentType": "代理類型",
+      "typeDocker": "Docker",
+      "typeDockerDesc": "透過 Docker Compose 部署",
+      "typeSystem": "System (Linux)",
+      "typeSystemDesc": "安裝為 Linux systemd 服務",
+      "name": "代理名稱",
+      "namePlaceholder": "例如 nas-node",
+      "host": "主機 / IP",
+      "hostPlaceholder": "例如 192.168.1.50",
+      "port": "連接埠",
+      "containerRuntime": "容器執行階段",
+      "nightly": "使用 nightly 映像 / 建置",
+      "explicitOnly": "僅顯式路由（名稱尾端附加 !）",
+      "addToConfig": "自動加入 config.yml",
+      "composePreview": "Docker Compose 設定",
+      "installScriptPreview": "安裝指令",
+      "copy": "複製",
+      "copied": "已複製",
+      "step1Create": "1. 建立並複製設定",
+      "creating": "建立中...",
+      "step2Verify": "2. 驗證並新增代理",
+      "verifying": "驗證中...",
+      "requiredFields": "代理名稱與主機不可為空。",
+      "invalidPort": "連接埠必須為 1 到 65535 之間的整數。",
+      "composeCopied": "代理已建立，設定已複製到剪貼簿。",
+      "composeCreated": "代理已建立，請複製下方設定進行部署。",
+      "createFailed": "建立代理失敗",
+      "verifySuccess": "代理驗證並新增成功。",
+      "verifyFailed": "驗證代理失敗"
+    }
   }
 }
 

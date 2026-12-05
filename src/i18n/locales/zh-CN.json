@@ -285,6 +285,82 @@
       "yes": "是",
       "no": "否"
     }
+  },
+  "servers": {
+    "sidebarLabel": "服务器列表",
+    "mainServer": "主节点",
+    "online": "在线",
+    "offline": "离线",
+    "waitingTelemetry": "等待遥测数据...",
+    "toggleTempUnit": "切换温度单位 (°C / °F)",
+    "gpu": "GPU",
+    "nvme": "NVMe",
+    "tcpStream": "TCP 流",
+    "udpStream": "UDP 流",
+    "periods": {
+      "5m": "5 分钟",
+      "15m": "15 分钟",
+      "1h": "1 小时",
+      "1d": "24 小时",
+      "1mo": "30 天"
+    },
+    "tiles": {
+      "cpu": "CPU",
+      "memory": "内存",
+      "rootDisk": "根磁盘",
+      "network": "网络",
+      "temperature": "温度",
+      "cpuShort": "CPU",
+      "diskShort": "磁盘",
+      "noSensors": "无传感器"
+    },
+    "charts": {
+      "cpu_average": "CPU 使用率",
+      "memory_usage": "内存使用量",
+      "disks_read_speed": "磁盘读取速率",
+      "disks_write_speed": "磁盘写入速率",
+      "disks_iops": "磁盘 IOPS",
+      "disk_usage": "磁盘使用量",
+      "network_speed": "网络速率",
+      "network_transfer": "网络流量",
+      "sensor_temperature": "传感器温度",
+      "gpu_usage": "GPU 使用率",
+      "noData": "当前时间段暂无遥测数据。"
+    },
+    "addAgent": {
+      "trigger": "添加代理",
+      "title": "添加 GoDoxy Agent",
+      "description": "生成凭证与部署配置，然后验证代理连接。",
+      "agentType": "代理类型",
+      "typeDocker": "Docker",
+      "typeDockerDesc": "通过 Docker Compose 部署",
+      "typeSystem": "System (Linux)",
+      "typeSystemDesc": "安装为 Linux systemd 服务",
+      "name": "代理名称",
+      "namePlaceholder": "例如 nas-node",
+      "host": "主机 / IP",
+      "hostPlaceholder": "例如 192.168.1.50",
+      "port": "端口",
+      "containerRuntime": "容器运行时",
+      "nightly": "使用 nightly 镜像 / 构建",
+      "explicitOnly": "仅显式路由（名称末尾追加 !）",
+      "addToConfig": "自动添加到 config.yml",
+      "composePreview": "Docker Compose 配置",
+      "installScriptPreview": "安装命令",
+      "copy": "复制",
+      "copied": "已复制",
+      "step1Create": "1. 创建并复制配置",
+      "creating": "创建中...",
+      "step2Verify": "2. 验证并添加代理",
+      "verifying": "验证中...",
+      "requiredFields": "代理名称和主机不能为空。",
+      "invalidPort": "端口必须是 1 到 65535 之间的整数。",
+      "composeCopied": "代理已创建，配置已复制到剪贴板。",
+      "composeCreated": "代理已创建，请复制下方配置进行部署。",
+      "createFailed": "创建代理失败",
+      "verifySuccess": "代理验证并添加成功。",
+      "verifyFailed": "验证代理失败"
+    }
   }
 }
 

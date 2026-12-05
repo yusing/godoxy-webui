@@ -285,6 +285,82 @@
       "yes": "Yes",
       "no": "No"
     }
+  },
+  "servers": {
+    "sidebarLabel": "Servers list",
+    "mainServer": "Main",
+    "online": "Online",
+    "offline": "Offline",
+    "waitingTelemetry": "Waiting for telemetry...",
+    "toggleTempUnit": "Toggle temperature unit (°C / °F)",
+    "gpu": "GPU",
+    "nvme": "NVMe",
+    "tcpStream": "TCP Stream",
+    "udpStream": "UDP Stream",
+    "periods": {
+      "5m": "5m",
+      "15m": "15m",
+      "1h": "1h",
+      "1d": "24h",
+      "1mo": "30d"
+    },
+    "tiles": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "rootDisk": "Root Disk",
+      "network": "Network",
+      "temperature": "Temperature",
+      "cpuShort": "CPU",
+      "diskShort": "Disk",
+      "noSensors": "No sensors"
+    },
+    "charts": {
+      "cpu_average": "CPU Usage",
+      "memory_usage": "Memory Usage",
+      "disks_read_speed": "Disk Read Speed",
+      "disks_write_speed": "Disk Write Speed",
+      "disks_iops": "Disk IOPS",
+      "disk_usage": "Disk Usage",
+      "network_speed": "Network Speed",
+      "network_transfer": "Network Transfer",
+      "sensor_temperature": "Sensor Temperature",
+      "gpu_usage": "GPU Usage",
+      "noData": "No telemetry samples for this period."
+    },
+    "addAgent": {
+      "trigger": "Add Agent",
+      "title": "Add GoDoxy Agent",
+      "description": "Generate credentials and deployment configuration, then verify the agent connection.",
+      "agentType": "Agent Type",
+      "typeDocker": "Docker",
+      "typeDockerDesc": "Deploy via Docker Compose",
+      "typeSystem": "System (Linux)",
+      "typeSystemDesc": "Install as a Linux systemd service",
+      "name": "Agent Name",
+      "namePlaceholder": "e.g. nas-node",
+      "host": "Host / IP",
+      "hostPlaceholder": "e.g. 192.168.1.50",
+      "port": "Port",
+      "containerRuntime": "Container Runtime",
+      "nightly": "Use nightly image / build",
+      "explicitOnly": "Explicit only (append ! to name)",
+      "addToConfig": "Add agent to config.yml automatically",
+      "composePreview": "Docker Compose",
+      "installScriptPreview": "Install Command",
+      "copy": "Copy",
+      "copied": "Copied",
+      "step1Create": "1. Create & Copy Compose",
+      "creating": "Creating...",
+      "step2Verify": "2. Verify & Add Agent",
+      "verifying": "Verifying...",
+      "requiredFields": "Agent name and host are required.",
+      "invalidPort": "Port must be an integer between 1 and 65535.",
+      "composeCopied": "Agent created and configuration copied to clipboard.",
+      "composeCreated": "Agent created. Copy the configuration below to deploy it.",
+      "createFailed": "Failed to create agent",
+      "verifySuccess": "Agent verified and added.",
+      "verifyFailed": "Failed to verify agent"
+    }
   }
 }
 

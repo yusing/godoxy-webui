@@ -206,6 +206,31 @@ export function getTemperatureSeverity(sensor: SensorsTemperatureStat): Temperat
   return 'normal'
 }
 
+export interface ExtractedSensorReading {
+  sensor: SensorsTemperatureStat
+  severity: TemperatureSeverity
+}
+
+export interface ExtractedSensors {
+  cpu: ExtractedSensorReading | null
+  disk: ExtractedSensorReading | null
+}
+
+export function extractSensors(
+  sensors:
+    | SensorsTemperatureStat[]
+    | Record<string, SensorsTemperatureStat>
+    | null
+    | undefined
+): ExtractedSensors {
+  const cpu = detectCpuSensor(sensors)
+  const disk = detectDiskSensor(sensors)
+  return {
+    cpu: cpu ? { sensor: cpu, severity: getTemperatureSeverity(cpu) } : null,
+    disk: disk ? { sensor: disk, severity: getTemperatureSeverity(disk) } : null,
+  }
+}
+
 export function unwrapSystemInfoAggregate(payload: unknown): SystemInfoAggregate {
   if (!payload || typeof payload !== 'object') {
     return { data: [], total: 0 }
