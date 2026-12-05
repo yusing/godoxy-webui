@@ -22,5 +22,21 @@
     "username": "Username",
     "password": "Password",
     "signIn": "Sign in"
+  },
+  "dirtyGuard": {
+    "title": "Unsaved changes",
+    "description": "You have unsaved edits that will be lost if you leave.",
+    "message": "Would you like to save your changes before continuing?",
+    "saveAndContinue": "Save & Continue",
+    "saving": "Saving...",
+    "discard": "Discard Changes",
+    "cancel": "Cancel"
+  },
+  "health": {
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "napping": "Napping",
+    "starting": "Starting",
+    "unknown": "Unknown"
   }
 }

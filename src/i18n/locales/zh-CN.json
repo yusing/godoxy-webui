@@ -22,5 +22,21 @@
     "username": "用户名",
     "password": "密码",
     "signIn": "登录"
+  },
+  "dirtyGuard": {
+    "title": "未保存的更改",
+    "description": "您有尚未保存的编辑，离开后将会丢失。",
+    "message": "是否要在继续之前保存更改？",
+    "saveAndContinue": "保存并继续",
+    "saving": "保存中...",
+    "discard": "放弃更改",
+    "cancel": "取消"
+  },
+  "health": {
+    "healthy": "健康",
+    "unhealthy": "异常",
+    "napping": "休眠中",
+    "starting": "启动中",
+    "unknown": "未知"
   }
 }

@@ -22,5 +22,21 @@
     "username": "使用者名稱",
     "password": "密碼",
     "signIn": "登入"
+  },
+  "dirtyGuard": {
+    "title": "未儲存的變更",
+    "description": "您有尚未儲存的編輯，離開後將會遺失。",
+    "message": "是否要在繼續之前儲存變更？",
+    "saveAndContinue": "儲存並繼續",
+    "saving": "儲存中...",
+    "discard": "捨棄變更",
+    "cancel": "取消"
+  },
+  "health": {
+    "healthy": "健康",
+    "unhealthy": "異常",
+    "napping": "休眠中",
+    "starting": "啟動中",
+    "unknown": "未知"
   }
 }
