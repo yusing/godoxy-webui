@@ -125,10 +125,10 @@
     "sleepCountdown": "Idle sleep countdown",
     "hints": {
       "search": "Search",
-      "navigate": "Navigate",
-      "categories": "Categories",
+      "navigate": "Move",
+      "categories": "Switch category",
       "open": "Open",
-      "clear": "Clear",
+      "clear": "Reset",
       "dismiss": "Dismiss keyboard hints"
     },
     "actions": {

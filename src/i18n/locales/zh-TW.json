@@ -12,7 +12,7 @@
     "config": "設定",
     "playground": "規則演練場",
     "settings": "偏好設定",
-    "docs": "文件",
+    "docs": "說明文件",
     "primary": "主導覽",
     "openMenu": "開啟導覽選單"
   },
@@ -125,10 +125,10 @@
     "sleepCountdown": "休眠倒數",
     "hints": {
       "search": "搜尋",
-      "navigate": "導覽",
+      "navigate": "移動",
       "categories": "切換分類",
       "open": "開啟",
-      "clear": "清除",
+      "clear": "重設",
       "dismiss": "隱藏快捷鍵提示"
     },
     "actions": {
