@@ -18,16 +18,13 @@
   "htmlWhitespaceSensitivity": "css",
   "proseWrap": "preserve",
   "ignorePatterns": [
-    "src/components/ui/**",
+    ".svelte-kit/**",
+    "dist/**",
     "src/types/**/*.json",
-    "src/routeTree.gen.ts",
     "src/lib/api.ts",
-    "src/generated/**",
-    "juststore/dist/**",
-    "juststore/tests/**",
-    "wiki/**",
+    "src/generated/**"
   ],
   "sortPackageJson": {
-    "sortScripts": true,
-  },
+    "sortScripts": true
+  }
 }
