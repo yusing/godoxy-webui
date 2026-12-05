@@ -14,11 +14,14 @@
   import ConfigSidebar, { type FileListMap } from '@/lib/components/config/ConfigSidebar.svelte'
   import ConfigYmlEditor from '@/lib/components/config/ConfigYmlEditor.svelte'
   import DiffReviewModal from '@/lib/components/config/DiffReviewModal.svelte'
+  import MiddlewareComposeEditor from '@/lib/components/config/MiddlewareComposeEditor.svelte'
+  import ProviderRoutesEditor from '@/lib/components/config/ProviderRoutesEditor.svelte'
   import {
     getSectionsForFileType,
     loadConfigSchemas,
     type LoadedConfigSchemas,
   } from '@/lib/components/config/config-helpers'
+  import { clearMtlsProfileCache } from '@/lib/components/config/route-form-helpers'
   import { isPlainRecord } from '@/lib/components/form'
   import DirtyGuardModal from '@/lib/components/shell/DirtyGuardModal.svelte'
   import GoDoxyErrorAlert from '@/lib/components/shell/GoDoxyErrorAlert.svelte'
@@ -149,6 +152,9 @@
       saveBadgeTimer = setTimeout(() => {
         saveJustSucceeded = false
       }, 2000)
+      if (session.file.type === 'config') {
+        clearMtlsProfileCache()
+      }
       toast.success(i18n.t('config.saveSuccess', { filename: session.file.filename }))
       if (wasNew) {
         const cleanUrl = new URL(page.url.href)
@@ -232,6 +238,20 @@
         changedPaths={session.changedPaths}
         bind:activeSection
         scrollRoot={formScrollEl}
+        onChange={(next) => session.updateFromForm(next)}
+      />
+    {:else if routeType === 'provider'}
+      <ProviderRoutesEditor
+        routes={parsedRecord}
+        {activeSection}
+        middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
+        onChange={(next) => session.updateFromForm(next)}
+        onSwitchSection={handleSelectSection}
+      />
+    {:else if routeType === 'middleware'}
+      <MiddlewareComposeEditor
+        compose={parsedRecord}
+        middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
         onChange={(next) => session.updateFromForm(next)}
       />
     {:else}
