@@ -674,5 +674,60 @@
       "noChains": "尚未定義任何中介軟體鏈。",
       "deleteChain": "刪除鏈 {{name}}"
     }
+  },
+  "settings": {
+    "title": "設定",
+    "description": "管理介面偏好設定與 GoDoxy WebUI 路由設定。",
+    "sections": {
+      "appearance": {
+        "title": "外觀",
+        "description": "自訂佈景主題、顯示語言與圖示呈現方式。"
+      },
+      "apps": {
+        "title": "應用程式面板",
+        "description": "設定應用程式排序、儲存空間指標、分類分組與鍵盤提示。"
+      },
+      "routesList": {
+        "title": "路由清單",
+        "description": "控制路由檢視中的預設篩選與顯示項目。"
+      },
+      "webuiRoute": {
+        "title": "GoDoxy WebUI 路由",
+        "description": "設定 WebUI 本身的別名、mTLS、存取日誌、中介軟體與規則。"
+      }
+    },
+    "appearance": {
+      "colorTheme": "色彩主題",
+      "language": "語言",
+      "themeAwareIcons": "主題自適應圖示",
+      "themeAwareIconsDesc": "依目前主題自動請求淺色或深色圖示變體。",
+      "themeAwareIconsTooltip": "深色模式下向 /api/v1/favicon 請求 variant=light，淺色模式下請求 variant=dark。"
+    },
+    "apps": {
+      "sortMethod": "應用程式排序",
+      "sortAlphabetical": "依字母排序",
+      "sortClicks": "依點擊次數",
+      "sortCustom": "自訂順序",
+      "secondDrive": "第二顆磁碟",
+      "secondDriveDesc": "在首頁狀態列額外顯示一個已掛載磁碟。",
+      "segmentByCategories": "依分類分段顯示",
+      "segmentByCategoriesDesc": "在「全部」檢視中依分類標題分組顯示應用程式。",
+      "keyboardHints": "鍵盤提示",
+      "keyboardHintsDesc": "在應用程式面板底部顯示鍵盤導覽快捷鍵提示列。",
+      "restoreKeyboardHints": "恢復鍵盤提示",
+      "keyboardHintsRestored": "已恢復鍵盤提示。"
+    },
+    "routesList": {
+      "dockerOnlyDesc": "僅顯示 Docker 容器路由。",
+      "proxmoxOnlyDesc": "僅顯示 Proxmox VE 路由。",
+      "hideUnknownDesc": "隱藏健康狀態未知的路由。",
+      "hideExcludedDesc": "隱藏從首頁與探索中排除的路由。",
+      "hideUptimebarDesc": "在路由側邊欄中隱藏上線率條。"
+    },
+    "webuiRoute": {
+      "aliases": "WebUI 別名",
+      "aliasesDesc": "路由至 GoDoxy WebUI 的子網域或主機名稱。",
+      "saveNote": "此分區的變更將直接儲存至 config.yml。"
+    }
   }
 }

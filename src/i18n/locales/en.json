@@ -674,5 +674,60 @@
       "noChains": "No middleware chains defined yet.",
       "deleteChain": "Delete chain {{name}}"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage UI preferences and GoDoxy WebUI route settings.",
+    "sections": {
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize theme, display language, and icon rendering."
+      },
+      "apps": {
+        "title": "Apps Dashboard",
+        "description": "Configure app sorting, storage metrics, categories, and keyboard hints."
+      },
+      "routesList": {
+        "title": "Routes List",
+        "description": "Control default filters and visibility in the Routes view."
+      },
+      "webuiRoute": {
+        "title": "GoDoxy WebUI Route",
+        "description": "Configure aliases, mTLS, access logs, middlewares, and rules for the WebUI itself."
+      }
+    },
+    "appearance": {
+      "colorTheme": "Color Theme",
+      "language": "Language",
+      "themeAwareIcons": "Theme-Aware Icons",
+      "themeAwareIconsDesc": "Request light/dark favicon variants matching the active theme.",
+      "themeAwareIconsTooltip": "Requests variant=light in dark mode and variant=dark in light mode from /api/v1/favicon."
+    },
+    "apps": {
+      "sortMethod": "Sort Apps",
+      "sortAlphabetical": "Alphabetical",
+      "sortClicks": "Most Clicked",
+      "sortCustom": "Custom Order",
+      "secondDrive": "Second Drive",
+      "secondDriveDesc": "Display an additional mounted disk in the dashboard stats bar.",
+      "segmentByCategories": "Segment by Categories",
+      "segmentByCategoriesDesc": "Group apps under category headings when viewing All.",
+      "keyboardHints": "Keyboard Hints",
+      "keyboardHintsDesc": "Show the keyboard navigation shortcut bar on the Apps dashboard.",
+      "restoreKeyboardHints": "Restore Keyboard Hints",
+      "keyboardHintsRestored": "Keyboard hints restored."
+    },
+    "routesList": {
+      "dockerOnlyDesc": "Show only Docker container routes.",
+      "proxmoxOnlyDesc": "Show only Proxmox VE routes.",
+      "hideUnknownDesc": "Hide routes whose health status is unknown.",
+      "hideExcludedDesc": "Hide routes excluded from homepage and discovery.",
+      "hideUptimebarDesc": "Hide inline uptime bars in the routes sidebar."
+    },
+    "webuiRoute": {
+      "aliases": "WebUI Aliases",
+      "aliasesDesc": "Subdomains or hostnames that route to the GoDoxy WebUI.",
+      "saveNote": "Changes in this section are saved directly to config.yml."
+    }
   }
 }
