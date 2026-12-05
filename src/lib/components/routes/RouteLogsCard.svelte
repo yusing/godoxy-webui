@@ -248,16 +248,16 @@
 
   // Re-apply theme colors whenever resolvedTheme changes
   $effect(() => {
-    const _theme = themeController.resolvedTheme
-    if (_theme && terminalInstance) {
+    const activeTheme = themeController.resolvedTheme
+    if (activeTheme && terminalInstance) {
       void applyTerminalTheme(terminalInstance)
     }
   })
 
   // Re-fit when toggling fullscreen overlay
   $effect(() => {
-    const _max = maximized
-    if (_max !== undefined && fitAddonInstance) {
+    const isMaximized = maximized
+    if (isMaximized !== undefined && fitAddonInstance) {
       requestAnimationFrame(() => {
         try {
           fitAddonInstance?.fit()

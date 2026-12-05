@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { SvelteMap } from 'svelte/reactivity'
   import { goto } from '$app/navigation'
   import {
     BookOpen,
+    ExternalLink,
     FileCode2,
     Globe,
     LayoutGrid,
@@ -31,6 +33,7 @@
   let { open = $bindable(false) }: Props = $props()
 
   let query = $state('')
+  let homepageApps = $state<{ alias: string; name: string; url: string }[]>([])
   let routeAliases = $state<string[]>([])
   let agentNames = $state<string[]>([])
   let configFiles = $state<{ type: 'config' | 'provider' | 'middleware'; filename: string }[]>([])
@@ -49,11 +52,28 @@
   ] as const
 
   async function loadDynamicEntries() {
-    const [routesRes, agentsRes, filesRes] = await Promise.allSettled([
+    const [appsRes, routesRes, agentsRes, filesRes] = await Promise.allSettled([
+      api.homepage.items(),
       api.route.list(),
       api.agent.list(),
       api.file.list(),
     ])
+
+    if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) {
+      const seen = new SvelteMap<string, { alias: string; name: string; url: string }>()
+      for (const cat of appsRes.value.data) {
+        for (const item of cat.items ?? []) {
+          if (item.show && item.url && !seen.has(item.alias)) {
+            seen.set(item.alias, {
+              alias: item.alias,
+              name: item.name || item.alias,
+              url: item.url,
+            })
+          }
+        }
+      }
+      homepageApps = [...seen.values()].toSorted((a, b) => a.name.localeCompare(b.name))
+    }
 
     if (routesRes.status === 'fulfilled' && Array.isArray(routesRes.value.data)) {
       routeAliases = routesRes.value.data
@@ -134,6 +154,14 @@
     open = false
   }
 
+  function launchApp(app: { alias: string; url: string }) {
+    open = false
+    void api.homepage.itemClick({ which: app.alias }).catch(() => {})
+    if (typeof window !== 'undefined' && app.url) {
+      window.open(app.url, '_blank', 'noopener,noreferrer')
+    }
+  }
+
   const itemClass =
     'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground outline-none select-none cursor-pointer data-[selected]:bg-accent data-[selected]:text-accent-foreground'
   const headingClass =
@@ -182,6 +210,29 @@
       </Command.Item>
     </Command.GroupItems>
   </Command.Group>
+
+  {#if homepageApps.length > 0}
+    <Command.Group>
+      <Command.GroupHeading class={headingClass}>
+        {i18n.t('commandPalette.groups.apps')}
+      </Command.GroupHeading>
+      <Command.GroupItems>
+        {#each homepageApps as app (app.alias)}
+          <Command.Item
+            value="app {app.name} {app.alias}"
+            onSelect={() => launchApp(app)}
+            class={itemClass}
+          >
+            <ExternalLink class="h-4 w-4 text-muted-foreground" />
+            <span class="truncate text-xs font-medium">{app.name}</span>
+            {#if app.name !== app.alias}
+              <span class="ml-auto truncate font-mono text-[11px] text-muted-foreground">{app.alias}</span>
+            {/if}
+          </Command.Item>
+        {/each}
+      </Command.GroupItems>
+    </Command.Group>
+  {/if}
 
   {#if routeAliases.length > 0}
     <Command.Group>
