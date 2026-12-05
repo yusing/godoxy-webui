@@ -301,7 +301,7 @@
 
         <dt class="text-muted-foreground">{i18n.t('routes.cards.lastCheck')}</dt>
         <dd class="text-foreground">
-          {route.health?.lastSeen ? formatRelTime(route.health.lastSeen) : '—'}
+          {route.health?.lastSeen ? formatRelTime(route.health.lastSeen, Date.now(), i18n.locale) : '—'}
         </dd>
 
         {#if route.health?.detail}

@@ -25,12 +25,12 @@
   --ring: oklch(0.434 0.039 42);
 
   /* Semantic */
-  --destructive: oklch(0.627 0.194 33.3);
+  --destructive: oklch(0.50 0.19 29);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.56 0.155 152);
-  --warning: oklch(0.68 0.16 74);
-  --error: oklch(0.627 0.194 33.3);
-  --info: oklch(0.56 0.15 248);
+  --success: oklch(0.45 0.145 152);
+  --warning: oklch(0.50 0.145 68);
+  --error: oklch(0.50 0.19 29);
+  --info: oklch(0.46 0.145 248);
 
   /* Charts (blue, amber, teal, purple, magenta) */
   --chart-1: oklch(0.56 0.175 252);
@@ -40,15 +40,15 @@
   --chart-5: oklch(0.59 0.195 342);
 
   /* Telemetry tones */
-  --tone-running: oklch(0.56 0.155 152);
-  --tone-stopped: oklch(0.58 0.18 28);
-  --tone-napping: oklch(0.64 0.145 78);
-  --tone-starting: oklch(0.56 0.15 248);
-  --tone-cpu: oklch(0.56 0.175 252);
-  --tone-mem: oklch(0.56 0.175 298);
-  --tone-net: oklch(0.58 0.135 182);
-  --tone-block: oklch(0.68 0.16 74);
-  --tone-pve: oklch(0.59 0.17 42);
+  --tone-running: oklch(0.45 0.145 152);
+  --tone-stopped: oklch(0.48 0.175 28);
+  --tone-napping: oklch(0.50 0.14 74);
+  --tone-starting: oklch(0.46 0.145 248);
+  --tone-cpu: oklch(0.46 0.165 252);
+  --tone-mem: oklch(0.46 0.165 298);
+  --tone-net: oklch(0.45 0.125 182);
+  --tone-block: oklch(0.50 0.145 68);
+  --tone-pve: oklch(0.48 0.16 42);
 
   /* Terminal (xterm.js) */
   --xterm-foreground: oklch(0.244 0 0);

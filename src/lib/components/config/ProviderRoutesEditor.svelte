@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { Copy, Pencil, Plus, Search, Trash2 } from '@lucide/svelte'
+  import { Activity, Copy, LayoutGrid, Lock, Pencil, Plus, Search, Trash2 } from '@lucide/svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import { i18n } from '@/i18n/index.svelte'
   import type { Route } from '@/lib/api'
+  import AppIcon from '@/lib/components/common/AppIcon.svelte'
   import HealthBadge from '@/lib/components/common/HealthBadge.svelte'
   import { isPlainRecord } from '@/lib/components/form'
-  import { Badge, Button, Card, Input, toast } from '@/lib/ui'
+  import { Button, Card, Input, toast } from '@/lib/ui'
+  import { cn } from '@/lib/utils'
   import { wsManager } from '@/lib/ws-manager.svelte'
   import type { HealthStatus } from '@/types/health'
   import type { JSONSchema } from '@/types/schema'
@@ -132,11 +134,98 @@
 
   function describeTarget(rec: Record<string, unknown>): string {
     if (rec.scheme === 'fileserver') {
-      return typeof rec.root === 'string' && rec.root ? rec.root : '—'
+      const root = typeof rec.root === 'string' && rec.root ? rec.root : '/'
+      return `fileserver -> ${root}`
     }
+    const scheme = typeof rec.scheme === 'string' && rec.scheme ? rec.scheme : 'http'
     const host = typeof rec.host === 'string' && rec.host ? rec.host : 'localhost'
-    const port = rec.port !== undefined && rec.port !== '' ? `:${String(rec.port)}` : ''
-    return `${host}${port}`
+    const rawPort = rec.port !== undefined && rec.port !== '' ? String(rec.port) : ''
+    if (scheme === 'tcp' || scheme === 'udp') {
+      const [listenPort, proxyPort] = rawPort.includes(':') ? rawPort.split(':', 2) : ['', rawPort]
+      return `${scheme}://:${listenPort || '?'} -> ${host}:${proxyPort || '?'}`
+    }
+    const defaultPort = scheme === 'https' ? '443' : '80'
+    const port = rawPort ? rawPort.replace(/^:/, '') : defaultPort
+    return `https://:443 -> ${scheme}://${host}:${port}`
+  }
+
+  function routeSubtitle(key: string, rec: Record<string, unknown>): string {
+    const scheme = typeof rec.scheme === 'string' && rec.scheme ? rec.scheme : 'http'
+    const isTemplate = key.startsWith('x-')
+    if (scheme === 'fileserver') return isTemplate ? 'File Server Template' : 'File Server'
+    if (scheme === 'tcp') return 'TCP Stream'
+    if (scheme === 'udp') return 'UDP Stream'
+    return isTemplate ? 'Reverse Proxy Template' : 'Reverse Proxy'
+  }
+
+  function isPrivateRoute(rec: Record<string, unknown>): boolean {
+    return rec.bind === '127.0.0.1' || rec.bind === '::1'
+  }
+
+  function isHealthcheckEnabled(rec: Record<string, unknown>): boolean {
+    const hc = rec.healthcheck
+    if (typeof hc === 'object' && hc !== null && !Array.isArray(hc)) {
+      return (hc as Record<string, unknown>).disable !== true
+    }
+    return true
+  }
+
+  function isDashboardEnabled(rec: Record<string, unknown>): boolean {
+    const hp = rec.homepage
+    if (typeof hp === 'object' && hp !== null && !Array.isArray(hp)) {
+      return (hp as Record<string, unknown>).show !== false
+    }
+    return true
+  }
+
+  function updateRouteField(key: string, updater: (draft: Record<string, unknown>) => void) {
+    const current = routes[key]
+    if (!isPlainRecord(current)) return
+    const draft = structuredClone($state.snapshot(current))
+    updater(draft)
+    onChange({ ...routes, [key]: draft })
+  }
+
+  function togglePrivate(key: string) {
+    updateRouteField(key, (draft) => {
+      if (isPrivateRoute(draft)) {
+        delete draft.bind
+      } else {
+        draft.bind = '127.0.0.1'
+      }
+    })
+  }
+
+  function toggleHealthcheck(key: string) {
+    updateRouteField(key, (draft) => {
+      const hc = isPlainRecord(draft.healthcheck) ? { ...draft.healthcheck } : {}
+      if (hc.disable === true) {
+        delete hc.disable
+      } else {
+        hc.disable = true
+      }
+      if (Object.keys(hc).length === 0) {
+        delete draft.healthcheck
+      } else {
+        draft.healthcheck = hc
+      }
+    })
+  }
+
+  function toggleDashboard(key: string) {
+    updateRouteField(key, (draft) => {
+      const hp = isPlainRecord(draft.homepage) ? { ...draft.homepage } : {}
+      if (hp.show === false) {
+        delete hp.show
+      } else {
+        hp.show = false
+      }
+      if (Object.keys(hp).length === 0) {
+        delete draft.homepage
+      } else {
+        draft.homepage = hp
+      }
+    })
   }
 </script>
 
@@ -203,62 +292,122 @@
         {i18n.t('config.provider.noRoutes')}
       </div>
     {:else}
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div class="@container">
+      <div class="grid grid-cols-1 gap-3 @[620px]:grid-cols-2">
         {#each routeEntries as [key, rec] (key)}
           {@const scheme = typeof rec.scheme === 'string' && rec.scheme ? rec.scheme : 'http'}
           {@const liveStatus = liveStatusMap.get(key)}
-          <Card class="flex flex-col justify-between gap-3 p-3.5">
-            <div class="space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="truncate font-mono text-sm font-semibold text-foreground">{key}</div>
-                  <div class="truncate font-mono text-xs text-muted-foreground">
-                    {describeTarget(rec)}
+          {@const isStream = scheme === 'tcp' || scheme === 'udp'}
+          {@const priv = isPrivateRoute(rec)}
+          {@const hcOn = isHealthcheckEnabled(rec)}
+          {@const dashOn = isDashboardEnabled(rec)}
+          {@const hpIcon = isPlainRecord(rec.homepage) ? (rec.homepage.icon as string | undefined) : undefined}
+          <Card
+            class="group overflow-hidden transition-colors hover:border-foreground/25"
+            contentClass="flex flex-col gap-2.5 p-3"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex min-w-0 flex-1 items-center gap-2.5">
+                <AppIcon alias={key} url={hpIcon} name={key} size={32} />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="truncate text-sm font-semibold text-foreground">{key}</span>
+                    {#if liveStatus}
+                      <HealthBadge status={liveStatus} class="shrink-0" />
+                    {/if}
+                  </div>
+                  <div class="truncate text-xs text-muted-foreground">
+                    {routeSubtitle(key, rec)}
                   </div>
                 </div>
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <Badge variant="outline" class="font-mono text-[10px] uppercase">
-                    {scheme}
-                  </Badge>
-                  {#if liveStatus}
-                    <HealthBadge status={liveStatus} />
-                  {/if}
-                </div>
               </div>
-              {#if typeof rec.agent === 'string' && rec.agent}
-                <Badge variant="secondary" class="font-mono text-[10px]">{rec.agent}</Badge>
+              <div class="flex shrink-0 items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  aria-label={i18n.t('home.actions.edit')}
+                  title={i18n.t('home.actions.edit')}
+                  onclick={() => openEditDialog(key, rec)}
+                >
+                  <Pencil class="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  aria-label={i18n.t('config.provider.duplicate')}
+                  title={i18n.t('config.provider.duplicate')}
+                  onclick={() => handleDuplicate(key, rec)}
+                >
+                  <Copy class="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="h-7 w-7 text-destructive/80 hover:bg-destructive/15 hover:text-destructive"
+                  aria-label={i18n.t('config.provider.delete')}
+                  title={i18n.t('config.provider.delete')}
+                  onclick={() => handleDelete(key)}
+                >
+                  <Trash2 class="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={priv}
+                onclick={() => togglePrivate(key)}
+                class={cn(
+                  'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  priv
+                    ? 'border-border bg-accent text-foreground'
+                    : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                )}
+              >
+                <Lock class="h-3 w-3" />
+                <span>Private</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={hcOn}
+                onclick={() => toggleHealthcheck(key)}
+                class={cn(
+                  'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  hcOn
+                    ? 'border-border bg-accent text-foreground'
+                    : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                )}
+              >
+                <Activity class="h-3 w-3" />
+                <span>Healthcheck</span>
+              </button>
+              {#if !isStream}
+                <button
+                  type="button"
+                  aria-pressed={dashOn}
+                  onclick={() => toggleDashboard(key)}
+                  class={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                    dashOn
+                      ? 'border-border bg-accent text-foreground'
+                      : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                  )}
+                >
+                  <LayoutGrid class="h-3 w-3" />
+                  <span>Dashboard</span>
+                </button>
               {/if}
             </div>
 
-            <div class="flex items-center justify-end gap-1 border-t border-border/60 pt-2">
-              <Button
-                variant="ghost"
-                size="xs"
-                onclick={() => openEditDialog(key, rec)}
-              >
-                <Pencil class="h-3 w-3" />
-                <span>{i18n.t('home.actions.edit')}</span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="xs"
-                onclick={() => handleDuplicate(key, rec)}
-              >
-                <Copy class="h-3 w-3" />
-                <span>{i18n.t('config.provider.duplicate')}</span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="xs"
-                class="text-muted-foreground hover:text-destructive"
-                onclick={() => handleDelete(key)}
-              >
-                <Trash2 class="h-3 w-3" />
-                <span>{i18n.t('config.provider.delete')}</span>
-              </Button>
+            <div class="truncate rounded-md bg-muted/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+              {describeTarget(rec)}
             </div>
           </Card>
         {/each}
+      </div>
       </div>
     {/if}
   </div>

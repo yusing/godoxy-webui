@@ -130,17 +130,15 @@
 
 <Card contentClass="p-0">
   {#snippet header()}
-    <div class="space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <BookOpen class="h-4 w-4 text-muted-foreground" />
-          <h2 class="text-sm font-semibold text-foreground">
-            {i18n.t('playground.quickRef.title')}
-          </h2>
-        </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <BookOpen class="h-4 w-4 text-muted-foreground" />
+        <h2 class="text-sm font-semibold text-foreground">
+          {i18n.t('playground.quickRef.title')}
+        </h2>
       </div>
 
-      <div class="relative">
+      <div class="relative w-full sm:w-64">
         <Search class="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           bind:value={searchQuery}
@@ -148,122 +146,135 @@
           class="h-8 pl-8 text-xs"
         />
       </div>
-
-      {#if filteredSections.length > 0}
-        <div class="flex flex-wrap items-center gap-1">
-          {#each filteredSections as sec (sec.id)}
-            <button
-              type="button"
-              onclick={() => scrollToSection(sec.id)}
-              class={cn(
-                'rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer',
-                activeSectionId === sec.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {i18n.tCheatsheet(`sections.${sec.id}.title`, sec.title)}
-            </button>
-          {/each}
-        </div>
-      {/if}
     </div>
   {/snippet}
 
-  <div bind:this={scrollEl} class="max-h-[420px] space-y-5 overflow-y-auto p-4">
-    {#if filteredSections.length === 0}
-      <p class="py-6 text-center text-xs text-muted-foreground">
-        {i18n.t('playground.quickRef.noMatches')}
-      </p>
-    {:else}
-      {#each filteredSections as sec (sec.id)}
-        <section use:registerSection={sec.id} data-section-id={sec.id} class="space-y-2.5">
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {i18n.tCheatsheet(`sections.${sec.id}.title`, sec.title)}
-            </h3>
-            {#if sec.description}
-              <p class="mt-0.5 text-xs text-muted-foreground">
-                {i18n.tCheatsheet(`sections.${sec.id}.description`, sec.description)}
-              </p>
-            {/if}
-          </div>
+  {#if filteredSections.length === 0}
+    <p class="py-8 text-center text-xs text-muted-foreground">
+      {i18n.t('playground.quickRef.noMatches')}
+    </p>
+  {:else}
+    <div class="flex flex-col sm:flex-row">
+      <nav
+        aria-label={i18n.t('playground.quickRef.title')}
+        class="flex shrink-0 flex-wrap gap-1 border-b border-border/50 px-3 py-2.5 sm:w-44 sm:flex-col sm:flex-nowrap sm:border-r sm:border-b-0 sm:px-3 sm:py-3"
+      >
+        {#each filteredSections as sec (sec.id)}
+          <button
+            type="button"
+            onclick={() => scrollToSection(sec.id)}
+            class={cn(
+              'rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+              activeSectionId === sec.id
+                ? 'bg-accent text-foreground'
+                : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+            )}
+          >
+            {i18n.tCheatsheet(`sections.${sec.id}.title`, sec.title)}
+          </button>
+        {/each}
+      </nav>
 
-          <div class="space-y-2">
-            {#each sec.entries as entry (entry.id)}
-              <div class="rounded-md border border-border bg-muted/20 p-3 space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <code class="font-mono text-xs font-semibold text-foreground">{entry.name}</code>
-                  {#if entry.aliases && entry.aliases.length > 0}
-                    {#each entry.aliases as alias (alias)}
-                      <Badge variant="outline" class="font-mono text-[10px]">{alias}</Badge>
-                    {/each}
-                  {/if}
-                  {#if entry.phase}
-                    <Badge variant="info" class="text-[10px]">
-                      {i18n.t('playground.quickRef.phase')}: {entry.phase}
-                    </Badge>
-                  {/if}
-                  {#if entry.terminates}
-                    <Badge variant="warning" class="text-[10px]">
-                      {i18n.t('playground.quickRef.terminates')}
-                    </Badge>
-                  {/if}
-                </div>
+      <div bind:this={scrollEl} class="max-h-[440px] min-w-0 flex-1 divide-y divide-border/50 overflow-y-auto">
+        {#each filteredSections as sec (sec.id)}
+          <section use:registerSection={sec.id} data-section-id={sec.id}>
+            <div class="sticky top-0 z-10 border-b border-border/40 bg-card/95 px-4 py-2">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {i18n.tCheatsheet(`sections.${sec.id}.title`, sec.title)}
+              </h3>
+            </div>
 
-                <p class="text-xs text-muted-foreground">
-                  {i18n.tCheatsheet(`entries.${entry.id}.summary`, entry.summary)}
-                </p>
+            <div class="divide-y divide-border/40">
+              {#each sec.entries as entry (entry.id)}
+                {@const singleSelfExample =
+                  entry.examples?.length === 1 && entry.examples[0]?.trim() === entry.name.trim()}
+                <div class="space-y-1.5 px-4 py-3">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                      {#if singleSelfExample}
+                        <button
+                          type="button"
+                          onclick={() => void copyExample(entry.name)}
+                          title={i18n.t('servers.addAgent.copy')}
+                          class="inline-flex items-center gap-1.5 rounded bg-muted/50 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground transition-colors hover:bg-muted cursor-pointer"
+                        >
+                          <span>{entry.name}</span>
+                          {#if copiedExample === entry.name}
+                            <Check class="h-3 w-3 shrink-0 text-success" />
+                          {:else}
+                            <Copy class="h-3 w-3 shrink-0 text-muted-foreground" />
+                          {/if}
+                        </button>
+                      {:else}
+                        <code class="font-mono text-xs font-semibold text-foreground">{entry.name}</code>
+                      {/if}
+                      {#if entry.syntax.trim() !== entry.name.trim()}
+                        <code class="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          {entry.syntax}
+                        </code>
+                      {/if}
+                      {#if entry.aliases && entry.aliases.length > 0}
+                        {#each entry.aliases as alias (alias)}
+                          <Badge variant="outline" class="font-mono text-[10px]">{alias}</Badge>
+                        {/each}
+                      {/if}
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      {#if entry.phase}
+                        <Badge variant="info" class="text-[10px]">
+                          {entry.phase}
+                        </Badge>
+                      {/if}
+                      {#if entry.terminates}
+                        <Badge variant="warning" class="text-[10px]">
+                          {i18n.t('playground.quickRef.terminates')}
+                        </Badge>
+                      {/if}
+                    </div>
+                  </div>
 
-                <pre
-                  class="overflow-x-auto rounded bg-card px-2 py-1 font-mono text-[11px] text-foreground border border-border/60"
-                >{entry.syntax}</pre>
+                  <p class="text-xs leading-snug text-muted-foreground">
+                    {i18n.tCheatsheet(`entries.${entry.id}.summary`, entry.summary)}
+                  </p>
 
-                {#if entry.args && entry.args.length > 0}
-                  <ul class="space-y-0.5 pl-1 text-[11px] text-muted-foreground">
-                    {#each entry.args as arg (arg.name)}
-                      <li>
-                        <code class="font-mono font-medium text-foreground">{arg.name}</code>
-                        <span> — </span>
+                  {#if entry.args && entry.args.length > 0}
+                    <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                      {#each entry.args as arg (arg.name)}
                         <span>
-                          {i18n.tCheatsheet(
+                          <code class="font-mono font-medium text-foreground">{arg.name}</code>: {i18n.tCheatsheet(
                             `entries.${entry.id}.args.${arg.name}`,
                             arg.description
                           )}
                         </span>
-                      </li>
-                    {/each}
-                  </ul>
-                {/if}
+                      {/each}
+                    </div>
+                  {/if}
 
-                {#if entry.examples && entry.examples.length > 0}
-                  <div class="space-y-1 pt-0.5">
-                    {#each entry.examples as example (example)}
-                      <div class="flex items-center justify-between gap-2 rounded bg-background/70 px-2 py-1">
-                        <code class="min-w-0 truncate font-mono text-[11px] text-foreground">
-                          {example}
-                        </code>
+                  {#if entry.examples && entry.examples.length > 0 && !singleSelfExample}
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {#each entry.examples as example (example)}
                         <button
                           type="button"
                           onclick={() => void copyExample(example)}
-                          aria-label={i18n.t('servers.addAgent.copy')}
-                          class="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+                          title={i18n.t('servers.addAgent.copy')}
+                          class="inline-flex max-w-full items-center gap-1.5 rounded bg-muted/45 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-muted cursor-pointer"
                         >
+                          <span class="truncate">{example}</span>
                           {#if copiedExample === example}
-                            <Check class="h-3 w-3 text-success" />
+                            <Check class="h-3 w-3 shrink-0 text-success" />
                           {:else}
-                            <Copy class="h-3 w-3" />
+                            <Copy class="h-3 w-3 shrink-0 text-muted-foreground" />
                           {/if}
                         </button>
-                      </div>
-                    {/each}
-                  </div>
-                {/if}
-              </div>
-            {/each}
-          </div>
-        </section>
-      {/each}
-    {/if}
-  </div>
+                      {/each}
+                    </div>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          </section>
+        {/each}
+      </div>
+    </div>
+  {/if}
 </Card>

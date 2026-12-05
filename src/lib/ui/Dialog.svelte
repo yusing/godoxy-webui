@@ -43,7 +43,8 @@
     />
     <DialogPrimitive.Content
       class={cn(
-        'fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-border bg-card text-card-foreground shadow-lg outline-none',
+        'fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-border bg-card text-card-foreground shadow-lg outline-none',
+        !className.includes('max-w-') && 'max-w-lg',
         className
       )}
     >
@@ -75,7 +76,7 @@
         {@render children?.()}
       </div>
       {#if footer}
-        <div class="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border px-5 py-3">
           {@render footer()}
         </div>
       {/if}

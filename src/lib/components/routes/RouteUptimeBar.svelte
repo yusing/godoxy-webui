@@ -81,7 +81,7 @@
       class="pointer-events-none absolute -top-9 right-0 z-30 flex items-center gap-2 rounded-md border border-border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow-md whitespace-nowrap tabular-nums"
     >
       <span class="font-semibold">{i18n.t(`health.${hoveredSlot.status}`)}</span>
-      <span class="text-muted-foreground">{formatRelTime(hoveredSlot.timestamp)}</span>
+      <span class="text-muted-foreground">{formatRelTime(hoveredSlot.timestamp, Date.now(), i18n.locale)}</span>
       <span class="font-mono">{Math.round(hoveredSlot.latency)}ms</span>
     </div>
   {/if}

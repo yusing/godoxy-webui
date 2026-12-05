@@ -36,7 +36,7 @@
   {:else if items && items.length > 0}
     <TabsPrimitive.List
       class={cn(
-        'inline-flex h-9 w-fit items-center gap-1 rounded-lg border border-border bg-muted p-1 text-muted-foreground',
+        'inline-flex h-9 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1 text-muted-foreground',
         listClass
       )}
     >

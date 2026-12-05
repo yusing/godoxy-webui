@@ -51,7 +51,7 @@
               {/if}
             </button>
           {/if}
-          <div class="min-w-0 flex-1 break-words font-mono text-xs leading-relaxed">
+          <div class="min-w-0 flex-1 break-words whitespace-pre-wrap font-mono text-[11px] leading-snug">
             {#if node.subject}
               <span class="font-semibold text-destructive">{node.subject}:</span>
               {#if node.message}

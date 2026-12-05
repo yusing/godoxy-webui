@@ -287,23 +287,24 @@
       {/if}
     </div>
 
-    <div class="min-h-0 flex-1 overflow-hidden p-2">
+    <div class="min-h-0 flex-1 overflow-hidden">
       <CodeMirrorEditor
         language="yaml"
         schema={activeYamlSchema}
         value={session.yamlText}
         minHeight="100%"
         maxHeight="100%"
-        class="h-full"
+        class="h-full rounded-none border-0"
         onChange={(next) => session.updateFromYaml(next)}
       />
     </div>
 
     {#if session.validateError && !viewport.isMobile}
-      <div class="max-h-48 overflow-y-auto border-t border-border p-2.5">
+      <div class="max-h-44 overflow-y-auto border-t border-destructive/30">
         <GoDoxyErrorAlert
           error={session.validateError}
           title={i18n.t('config.validationError')}
+          class="rounded-none border-0"
         />
       </div>
     {/if}

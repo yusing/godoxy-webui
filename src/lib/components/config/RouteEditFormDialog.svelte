@@ -58,9 +58,13 @@
   })
 
   const fullValidationYaml = $derived.by(() => {
-    const key = draftAlias.trim() || 'route'
+    const payload: Record<string, unknown> = { ...draftRoute }
+    const trimmed = draftAlias.trim()
+    if (trimmed) {
+      payload.alias = trimmed
+    }
     try {
-      return stringifyYAML({ [key]: draftRoute })
+      return stringifyYAML(payload)
     } catch {
       return ''
     }

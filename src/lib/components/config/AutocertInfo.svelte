@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RefreshCw, ShieldCheck, ShieldOff } from '@lucide/svelte'
+  import { KeyRound, RefreshCw, ShieldCheck, ShieldOff } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { CertInfo } from '@/lib/api'
@@ -61,8 +61,8 @@
   )
 </script>
 
-<div class="space-y-3 rounded-lg border border-border bg-muted/20 p-3.5">
-  <div class="flex flex-wrap items-center justify-between gap-2">
+<div class="overflow-hidden rounded-lg border border-border bg-card">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 px-3.5 py-2.5">
     <div class="flex items-center gap-2">
       {#if certs.length > 0}
         <ShieldCheck class="h-4 w-4 text-tone-running" />
@@ -93,23 +93,28 @@
           renewOpen = true
         }}
       >
-        <RefreshCw class="h-3 w-3" />
+        <KeyRound class="h-3 w-3" />
         <span>{i18n.t('config.autocert.renewButton')}</span>
       </Button>
     </div>
   </div>
 
   {#if loading}
-    <div class="space-y-2">
+    <div class="space-y-2 p-3.5">
       <Skeleton class="h-9 w-full" />
       <Skeleton class="h-16 w-full" />
     </div>
   {:else if errorMessage}
-    <p class="text-xs text-destructive">{errorMessage}</p>
+    <p class="p-3.5 text-xs text-destructive">{errorMessage}</p>
   {:else if certs.length === 0}
-    <p class="text-xs text-muted-foreground">{i18n.t('config.autocert.noCertificates')}</p>
+    <p class="p-3.5 text-xs text-muted-foreground">{i18n.t('config.autocert.noCertificates')}</p>
   {:else}
-    <Accordion type="multiple" bind:value={expanded} items={accordionItems}>
+    <Accordion
+      type="multiple"
+      bind:value={expanded}
+      items={accordionItems}
+      class="rounded-none border-0 bg-transparent divide-border/50"
+    >
       {#snippet itemContent(item)}
         {@const idx = Number(item.value.replace('cert-', ''))}
         {@const cert = certs[idx]}
@@ -150,7 +155,7 @@
                 </div>
                 <div class="flex flex-wrap gap-1">
                   {#each cert.dns_names as dns (dns)}
-                    <Badge variant="outline" class="font-mono text-[11px]">{dns}</Badge>
+                    <span class="rounded bg-muted/60 px-2 py-0.5 font-mono text-[11px] text-foreground">{dns}</span>
                   {/each}
                 </div>
               </div>

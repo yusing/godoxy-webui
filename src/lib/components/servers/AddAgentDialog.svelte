@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { Check, Copy, Plus, ShieldCheck } from '@lucide/svelte'
+  import { Check, Container, Copy, Plus, ShieldCheck, Terminal } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { Agent, AgentContainerRuntime, PEMPairResponse } from '@/lib/api'
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
   import type { GoDoxyErrorInput } from '@/lib/components/shell/error-tree'
   import GoDoxyErrorAlert from '@/lib/components/shell/GoDoxyErrorAlert.svelte'
-  import { Button, Checkbox, Dialog, Input, RadioGroup, Select, toast } from '@/lib/ui'
+  import { Button, Checkbox, Dialog, Input, Select, toast } from '@/lib/ui'
 
   interface Props {
     open?: boolean
@@ -187,15 +187,44 @@
 
     <div class="space-y-2">
       <span class="text-xs font-medium text-foreground">{i18n.t('servers.addAgent.agentType')}</span>
-      <RadioGroup
-        value={agentType}
-        onValueChange={(v) => {
-          agentType = v === 'system' ? 'system' : 'docker'
-          createdResult = null
-        }}
-        options={agentTypeOptions}
-        orientation="horizontal"
-      />
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label={i18n.t('servers.addAgent.agentType')}>
+        {#each agentTypeOptions as opt (opt.value)}
+          {@const selected = agentType === opt.value}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            disabled={creating || verifying}
+            onclick={() => {
+              agentType = opt.value === 'system' ? 'system' : 'docker'
+              createdResult = null
+            }}
+            class="flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors cursor-pointer disabled:opacity-50 {selected
+              ? 'border-primary/70 bg-primary/8 text-foreground'
+              : 'border-border/60 bg-muted/25 text-muted-foreground hover:border-border hover:bg-muted/40'}"
+          >
+            <span
+              class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md {selected
+                ? 'bg-primary/15 text-primary'
+                : 'bg-muted/60 text-muted-foreground'}"
+            >
+              {#if opt.value === 'docker'}
+                <Container class="h-4 w-4" />
+              {:else}
+                <Terminal class="h-4 w-4" />
+              {/if}
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-foreground">{opt.label}</span>
+              {#if opt.description}
+                <span class="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                  {opt.description}
+                </span>
+              {/if}
+            </span>
+          </button>
+        {/each}
+      </div>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

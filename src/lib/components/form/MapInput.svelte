@@ -182,7 +182,7 @@
             />
           {/if}
         {:else if propType === 'object'}
-          <div class="rounded-md border border-border bg-muted/25 p-3">
+          <div class="border-l-2 border-border/60 pl-3">
             <MapInputSelf
               schema={propSchema}
               fieldKey={propKey}

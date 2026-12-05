@@ -5,7 +5,8 @@ import { createSessionFetch } from './session-recovery'
 export interface GoDoxyError {
   message: string
   subject?: string
-  err?: string
+  subjects?: string[]
+  err?: string | GoDoxyError
   extras?: (string | GoDoxyError)[]
   status?: number
 }
@@ -29,6 +30,18 @@ export function normalizeGoDoxyError(input: unknown, fallback = 'Request failed'
   }
 
   if (isRecord(input)) {
+    if (Array.isArray(input.subjects) && 'err' in input) {
+      const subjects = input.subjects.map((s) => String(s))
+      const inner = normalizeGoDoxyError(input.err, fallback)
+      const status = typeof input.status === 'number' ? input.status : inner.status
+      return {
+        message: inner.message || subjects.join('.'),
+        subjects,
+        err: inner,
+        ...(status !== undefined ? { status } : {}),
+      }
+    }
+
     if ('error' in input && input.error !== null && input.error !== undefined) {
       const status = typeof input.status === 'number' ? input.status : undefined
       if (typeof input.error === 'string') {
@@ -52,11 +65,17 @@ export function normalizeGoDoxyError(input: unknown, fallback = 'Request failed'
     }
 
     const subject = typeof input.subject === 'string' ? input.subject : undefined
-    const err = typeof input.err === 'string' ? input.err : undefined
+    const err =
+      typeof input.err === 'string'
+        ? input.err
+        : isRecord(input.err)
+          ? normalizeGoDoxyError(input.err, fallback)
+          : undefined
+    const errMessage = typeof err === 'string' ? err : err?.message
     const rawMessage =
       typeof input.message === 'string' && input.message.trim()
         ? input.message
-        : (err ??
+        : (errMessage ??
           subject ??
           (typeof input.statusText === 'string' && input.statusText.trim()
             ? input.statusText

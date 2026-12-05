@@ -66,10 +66,34 @@
   }
 
   async function buildThemeExtension(isDark: boolean): Promise<Extension> {
-    const [{ EditorView: View }, { defaultHighlightStyle, syntaxHighlighting }] = await Promise.all([
+    const [{ EditorView: View }, { HighlightStyle, syntaxHighlighting }, { tags }] = await Promise.all([
       import('@codemirror/view'),
       import('@codemirror/language'),
+      import('@lezer/highlight'),
     ])
+    const codeHighlightStyle = isDark
+      ? HighlightStyle.define([
+          { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: '#d8b4fe', fontWeight: '600' },
+          { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.standard(tags.name), tags.typeName], color: '#7dd3fc' },
+          { tag: [tags.propertyName, tags.attributeName, tags.labelName], color: '#67e8f9' },
+          { tag: [tags.string, tags.special(tags.string)], color: '#fcd34d' },
+          { tag: [tags.number, tags.integer, tags.float, tags.bool, tags.atom], color: '#6ee7b7' },
+          { tag: [tags.variableName, tags.special(tags.variableName)], color: '#f9a8d4' },
+          { tag: [tags.operator, tags.punctuation, tags.bracket, tags.brace], color: '#cbd5e1' },
+          { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#94a3b8', fontStyle: 'italic' },
+          { tag: tags.invalid, color: '#fca5a5', textDecoration: 'underline wavy' },
+        ])
+      : HighlightStyle.define([
+          { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: '#7c3aed', fontWeight: '600' },
+          { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.standard(tags.name), tags.typeName], color: '#0369a1' },
+          { tag: [tags.propertyName, tags.attributeName, tags.labelName], color: '#0f766e' },
+          { tag: [tags.string, tags.special(tags.string)], color: '#b45309' },
+          { tag: [tags.number, tags.integer, tags.float, tags.bool, tags.atom], color: '#047857' },
+          { tag: [tags.variableName, tags.special(tags.variableName)], color: '#be185d' },
+          { tag: [tags.operator, tags.punctuation, tags.bracket, tags.brace], color: '#475569' },
+          { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748b', fontStyle: 'italic' },
+          { tag: tags.invalid, color: '#dc2626', textDecoration: 'underline wavy' },
+        ])
     const editorTheme = View.theme(
       {
         '&': {
@@ -107,6 +131,9 @@
         '&.cm-focused': {
           outline: 'none',
         },
+        '.cm-placeholder': {
+          color: 'var(--muted-foreground)',
+        },
         '.cm-selectionBackground, ::selection': {
           backgroundColor: 'color-mix(in oklch, var(--primary) 24%, transparent) !important',
         },
@@ -124,7 +151,7 @@
       { dark: isDark }
     )
 
-    return [editorTheme, syntaxHighlighting(defaultHighlightStyle, { fallback: true })]
+    return [editorTheme, syntaxHighlighting(codeHighlightStyle)]
   }
 
   // Mount EditorView once when container is ready
@@ -136,9 +163,15 @@
     let localView: EditorView | null = null
 
     void (async () => {
-      const [{ basicSetup }, { Compartment: Comp, EditorState, Prec }, { EditorView: View, keymap, placeholder: cmPlaceholder }] =
+      const [
+        { basicSetup },
+        { indentWithTab },
+        { Compartment: Comp, EditorState, Prec },
+        { EditorView: View, keymap, placeholder: cmPlaceholder },
+      ] =
         await Promise.all([
           import('codemirror'),
+          import('@codemirror/commands'),
           import('@codemirror/state'),
           import('@codemirror/view'),
         ])
@@ -179,6 +212,7 @@
         extensions: [
           basicSetup,
           runKeymap,
+          keymap.of([indentWithTab]),
           lc.of(langExt),
           tc.of(themeExt),
           rc.of([EditorState.readOnly.of(readonly), View.editable.of(!readonly)]),

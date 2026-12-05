@@ -27,7 +27,7 @@
     secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
     outline:
       'border border-border bg-card text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground',
-    ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground',
+    ghost: 'hover:bg-accent hover:text-accent-foreground',
     destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
     link: 'text-primary underline-offset-4 hover:underline',
   }
@@ -47,6 +47,7 @@
   class={cn(
     'inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-colors select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     variantClasses[variant],
+    variant === 'ghost' && !/(?:^|\s)text-/.test(className) && 'text-foreground',
     sizeClasses[size],
     className
   )}

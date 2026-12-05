@@ -86,19 +86,36 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-export function formatRelTime(ts: number, ref: number = Date.now()): string {
-  if (!Number.isFinite(ts) || ts <= 0) return 'never'
+export function formatRelTime(ts: number, ref: number = Date.now(), locale?: string): string {
+  const isZhTW = locale === 'zh-TW'
+  const isZhCN = locale === 'zh-CN'
+  if (!Number.isFinite(ts) || ts <= 0) {
+    return isZhTW ? '從未' : isZhCN ? '从未' : 'never'
+  }
 
   const tsMs = normalizeTimestampMs(ts)
   const refMs = normalizeTimestampMs(ref)
   const diffMs = refMs - tsMs
   const absMs = Math.abs(diffMs)
 
-  if (absMs < 1000) return 'now'
-  if (diffMs > 0 && diffMs < 3000) return 'just now'
+  if (absMs < 1000) return isZhTW ? '現在' : isZhCN ? '现在' : 'now'
+  if (diffMs > 0 && diffMs < 3000) return isZhTW ? '剛剛' : isZhCN ? '刚刚' : 'just now'
 
   const isPast = diffMs > 0
-  const formatUnit = (count: number, singular: string) => {
+  const formatUnit = (count: number, singular: 'second' | 'minute' | 'hour') => {
+    if (isZhTW || isZhCN) {
+      const zhUnit =
+        singular === 'second'
+          ? '秒'
+          : singular === 'minute'
+            ? isZhTW
+              ? '分鐘'
+              : '分钟'
+            : isZhTW
+              ? '小時'
+              : '小时'
+      return isPast ? `${count} ${zhUnit}前` : `${count} ${zhUnit}後`.replace('後', isZhTW ? '後' : '后')
+    }
     const label = count === 1 ? singular : `${singular}s`
     return isPast ? `${count} ${label} ago` : `in ${count} ${label}`
   }
