@@ -1,0 +1,621 @@
+{
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "remove": "移除",
+    "removeField": "移除字段",
+    "removeFromList": "从列表中移除",
+    "removeItem": "移除 {{item}}",
+    "resetToDefault": "重置为默认值",
+    "add": "添加",
+    "addItem": "添加项",
+    "addItemWithLabel": "添加项（{{label}}）",
+    "edit": "编辑",
+    "reset": "重置",
+    "close": "关闭",
+    "clear": "清除",
+    "create": "创建",
+    "search": "搜索",
+    "filters": "筛选",
+    "yes": "是",
+    "no": "否",
+    "default": "默认",
+    "unknown": "未知",
+    "error": "错误",
+    "valid": "有效",
+    "validation": "校验",
+    "start": "启动",
+    "stop": "停止",
+    "restart": "重启",
+    "notSet": "未设置",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "step": "步骤 {{index}}"
+  },
+  "nav": {
+    "apps": "应用",
+    "config": "配置",
+    "routes": "路由",
+    "playground": "实验室",
+    "servers": "服务器",
+    "settings": "设置",
+    "docs": "文档",
+    "toggleTheme": "切换主题",
+    "logout": "退出登录",
+    "logoutError": "无法准备退出登录，请刷新页面后重试。",
+    "language": "语言"
+  },
+  "auth": {
+    "login": "登录",
+    "description": "轻量、易用、高性能的 Docker 反向代理与 Web 控制台",
+    "username": "用户名",
+    "password": "密码"
+  },
+  "errors": {
+    "pageNotFound": "您访问的页面不存在。",
+    "goBack": "返回",
+    "startOver": "返回首页",
+    "tryAgain": "重试",
+    "home": "首页"
+  },
+  "home": {
+    "stats": {
+      "uptime": "运行时间",
+      "uptimeShort": "运行",
+      "sinceLastRestart": "自上次重启以来",
+      "cpuUsage": "CPU 使用率",
+      "cpuShort": "CPU",
+      "memory": "内存",
+      "memoryShort": "内存",
+      "diskUsage": "磁盘使用率",
+      "diskShort": "磁盘",
+      "network": "网络",
+      "networkShort": "网络"
+    },
+    "tabs": {
+      "all": "全部",
+      "favorites": "收藏",
+      "hidden": "已隐藏",
+      "others": "其他",
+      "more": "更多",
+      "noMoreCategories": "没有更多分类"
+    },
+    "search": {
+      "placeholder": "搜索应用或关键词...",
+      "clear": "清除搜索",
+      "selectEngine": "选择搜索引擎"
+    },
+    "keyboardHints": {
+      "move": "移动",
+      "open": "打开",
+      "reset": "重置",
+      "switchCategory": "切换分类",
+      "search": "搜索",
+      "dismiss": "隐藏快捷键提示"
+    },
+    "empty": {
+      "noAppsFound": "未找到应用"
+    },
+    "health": {
+      "healthy": "健康",
+      "healthyCompact": "正常",
+      "unhealthy": "异常",
+      "error": "错误",
+      "errorCompact": "错误",
+      "napping": "休眠中",
+      "nappingCompact": "休眠",
+      "starting": "启动中",
+      "startingCompact": "启动",
+      "unknown": "未知",
+      "unknownCompact": "???"
+    },
+    "appItem": {
+      "sleepsIn": "将于 {{duration}} 后休眠"
+    },
+    "editDialog": {
+      "title": "编辑应用",
+      "description": "在此修改应用信息，点击保存以应用更改。",
+      "appName": "应用名称",
+      "category": "分类",
+      "descriptionField": "描述",
+      "icon": "图标",
+      "savedSuccess": "应用已保存"
+    },
+    "detailsDialog": {
+      "title": "路由详情",
+      "searchPlaceholder": "搜索路由数据...",
+      "filtered": "已筛选"
+    },
+    "contextMenu": {
+      "edit": "编辑",
+      "moveTo": "移动到",
+      "newCategory": "新建分类",
+      "hide": "隐藏",
+      "unhide": "取消隐藏",
+      "favorite": "收藏",
+      "removeFavorite": "取消收藏",
+      "details": "详情",
+      "movedTo": "已移动到“{{category}}”",
+      "newCategoryDialog": {
+        "title": "新建分类",
+        "description": "输入新分类的名称，该应用将被移动到此分类。",
+        "placeholder": "分类名称"
+      }
+    },
+    "events": {
+      "title": "实时动态",
+      "description": "近期事件与健康状态信号",
+      "empty": "暂无近期事件",
+      "provider": "提供者：{{provider}}",
+      "ipBlocked": "已拦截 IP",
+      "blockedBy": "{{source}} 已拦截",
+      "toUrl": "访问 {{url}}",
+      "wentDown": "已下线",
+      "isUp": "已恢复（{{latency}}ms）",
+      "removed": "已移除",
+      "actions": {
+        "added": "已添加",
+        "removed": "已移除",
+        "reloaded": "已重载"
+      },
+      "routeTypes": {
+        "http": "HTTP 路由",
+        "stream": "流式路由",
+        "excluded": "已排除路由"
+      },
+      "idle": {
+        "waking": "正在启动",
+        "ready": "已就绪",
+        "paused": "已暂停",
+        "sleep": "已进入休眠",
+        "awaken": "已唤醒",
+        "wakingDep": "正在唤醒依赖 {{dep}}",
+        "wakingDepGeneric": "正在唤醒依赖",
+        "depReady": "依赖已就绪：{{dep}}",
+        "depReadyGeneric": "依赖已就绪",
+        "containerWoke": "已启动",
+        "waitingReady": "正在等待就绪",
+        "failed": "失败"
+      }
+    }
+  },
+  "routes": {
+    "sidebar": {
+      "title": "路由",
+      "searchPlaceholder": "搜索路由",
+      "filters": "筛选",
+      "dockerOnly": "仅 Docker",
+      "proxmoxOnly": "仅 Proxmox",
+      "hideUnknown": "隐藏未知状态",
+      "hideExcluded": "隐藏已排除（非代理）",
+      "hideUptimebar": "隐藏在线状态条",
+      "move": "移动",
+      "select": "选择",
+      "clear": "清除",
+      "search": "搜索"
+    },
+    "header": {
+      "uptimePeriod": "{{percentage}} 在线率（1小时）"
+    },
+    "details": {
+      "noRouteSelected": "未选择路由",
+      "noRouteSelectedDesc": "从侧边栏选择一个路由以查看详情、日志和监控指标。",
+      "noRouteDetails": "暂无路由详情",
+      "noRouteDetailsDesc": "实时路由元数据尚未到达，面板将自动更新。",
+      "logsTitle": "{{type}} 日志",
+      "container": "容器",
+      "proxmoxVm": "Proxmox 虚拟机",
+      "proxmoxNode": "Proxmox 节点",
+      "maximizeHint": "最大化 / 还原",
+      "basicInfo": "基本信息",
+      "provider": "提供者",
+      "alias": "别名",
+      "agent": "代理节点",
+      "host": "主机",
+      "scheme": "协议",
+      "originUrl": "源站 URL",
+      "listeningUrl": "监听 URL",
+      "responseTime": "响应时间",
+      "routeExcluded": "路由已排除",
+      "excludedReason": "排除原因",
+      "lastSeen": "最后活跃",
+      "details": "详情",
+      "configuration": "配置",
+      "responseHeaderTimeout": "响应头超时",
+      "compression": "压缩",
+      "tlsVerify": "TLS 验证",
+      "health": "健康状态",
+      "healthcheck": "健康检查",
+      "homepageConfig": "主页配置",
+      "containerInfo": "容器信息",
+      "name": "名称",
+      "dockerHost": "Docker 主机",
+      "image": "镜像",
+      "containerId": "容器 ID",
+      "network": "网络",
+      "publicHostname": "公网主机名",
+      "privateHostname": "内网主机名",
+      "containerExclusion": "容器排除",
+      "publicPorts": "公开端口",
+      "noPublicPorts": "无公开端口",
+      "noPublicPortsDesc": "此容器没有暴露公开端口。",
+      "labels": "标签",
+      "noLabels": "无标签",
+      "noLabelsDesc": "此容器没有暴露任何标签。",
+      "mounts": "挂载",
+      "noMounts": "无挂载",
+      "noMountsDesc": "此容器未报告文件系统挂载绑定。",
+      "errors": "错误",
+      "proxmox": "Proxmox",
+      "node": "节点",
+      "vmId": "虚拟机 ID",
+      "vmName": "虚拟机名称",
+      "serviceN": "服务 {{index}}",
+      "fileN": "文件 {{index}}",
+      "loadBalancerConfig": "负载均衡配置",
+      "link": "链接",
+      "mode": "模式",
+      "sticky": "会话保持",
+      "stickyMaxAge": "会话保持时长",
+      "options": "选项",
+      "poolServers": "后端节点池",
+      "poolServersDesc": "负载均衡池中各后端节点的健康状态",
+      "status": "状态",
+      "latency": "延迟",
+      "uptime": "运行时间",
+      "detail": "详情",
+      "url": "URL",
+      "middlewares": "中间件",
+      "additionalConfig": "附加配置",
+      "accessLog": "访问日志",
+      "idleWatcher": "闲置休眠"
+    },
+    "logs": {
+      "autoScroll": "自动滚动",
+      "fromNode": "来自 {{node}}",
+      "nodeLabel": "节点 {{node}}",
+      "servicesOrFilesNotSet": "未设置服务或文件"
+    },
+    "stats": {
+      "running": "运行中",
+      "cpuPercent": "CPU %",
+      "memUsageLimit": "内存用量 / 限制",
+      "memUsageTotal": "内存用量 / 总量",
+      "memPercent": "内存 %",
+      "netIo": "网络 I/O",
+      "blockIo": "磁盘 I/O",
+      "status": "状态",
+      "uptime": "运行时间",
+      "pve": "PVE",
+      "kernel": "内核",
+      "cpuModel": "CPU 型号",
+      "cpu": "CPU",
+      "rootfs": "根分区",
+      "rootfsPercent": "根分区 %",
+      "loadAvg": "平均负载"
+    }
+  },
+  "config": {
+    "yamlEditor": {
+      "title": "YAML 编辑器"
+    },
+    "sidebar": {
+      "configFiles": "配置文件",
+      "addFile": "新建文件",
+      "reloadFile": "重新加载文件",
+      "saveFile": "保存文件",
+      "noFilesFound": "未找到文件。",
+      "discardSwitchConfirm": "放弃未保存的配置更改并切换文件？"
+    },
+    "fileTypes": {
+      "config": "GoDoxy 配置",
+      "provider": "路由文件",
+      "middleware": "中间件编排"
+    },
+    "sectionGroups": {
+      "config": "常规配置",
+      "middleware": "中间件编排",
+      "provider": "包含文件"
+    },
+    "sections": {
+      "autocert": "证书与信任",
+      "access-control": "访问控制",
+      "entrypoint": "入口点",
+      "route-providers": "路由提供者",
+      "proxmox": "Proxmox",
+      "maxmind": "MaxMind",
+      "notifications": "通知",
+      "match-domains": "域名匹配",
+      "default-values": "默认值",
+      "middleware-list": "中间件列表",
+      "route-list": "路由列表",
+      "new-route": "新建路由"
+    },
+    "addFile": {
+      "fileType": "文件类型",
+      "fileName": "文件名",
+      "placeholder": "my-provider",
+      "discardCreateConfirm": "放弃未保存的配置更改并创建新文件？",
+      "validation": {
+        "empty": "不能为空",
+        "invalidChars": "只能包含字母、数字、连字符和下划线",
+        "alreadyExists": "文件已存在"
+      }
+    },
+    "validation": {
+      "validTitle": "有效",
+      "validDesc": "配置校验通过。",
+      "errorTitle": "错误"
+    },
+    "accessControl": {
+      "behavior": "默认行为",
+      "allowLocal": "允许本地访问",
+      "logConfig": "日志配置",
+      "notifyConfig": "通知配置",
+      "noNotificationProviders": "未配置通知提供者",
+      "allowList": "允许列表",
+      "denyList": "拒绝列表"
+    },
+    "defaultValues": {
+      "healthCheck": "健康检查"
+    },
+    "domainMatching": {
+      "matchDomains": "匹配域名",
+      "description": "要匹配的域名列表"
+    },
+    "entrypoint": {
+      "supportProxyProtocolDeprecated": "支持 Proxy Protocol（已弃用）",
+      "supportProxyProtocolDesc": "旧版兼容模式会信任来自任意对端的可选 Proxy Protocol 请求头，请改用 Proxy Protocol 模式和受信任代理。",
+      "proxyProtocolMode": "Proxy Protocol 模式",
+      "selectMode": "选择模式",
+      "proxyProtocolDesc": "required 仅接受受信任代理；mixed 同时允许直连客户端；disabled 不解析 Proxy Protocol。",
+      "trustedProxies": "受信任代理",
+      "trustedProxiesPlaceholder": "IP 地址或 CIDR 网段",
+      "trustedProxiesDesc": "启用 Proxy Protocol 时至少需要填写一个 IP 地址或 CIDR 网段。",
+      "globalInboundMtls": "全局入站 mTLS 配置",
+      "selectTrustProfile": "选择信任配置",
+      "noMtlsProfiles": "未定义 mTLS 配置",
+      "globalInboundMtlsDesc": "使用命名配置要求此入口点的所有 HTTPS 流量提供客户端证书。",
+      "accessLog": "访问日志",
+      "notFoundRules": "未匹配路由规则",
+      "notFoundRulesDesc": "仅在没有匹配到主机路由或短链接时执行的块语法规则。若无规则处理请求，GoDoxy 将返回常规 404 响应。",
+      "middlewares": "中间件"
+    },
+    "routeProviders": {
+      "includeFiles": "包含文件",
+      "agents": "代理节点",
+      "docker": "Docker"
+    },
+    "autocert": {
+      "renew": "续期",
+      "renewLog": "续期日志",
+      "waitingForLogs": "等待日志输出..."
+    },
+    "routeFiles": {
+      "routeList": "路由列表",
+      "editingRoute": "编辑路由：",
+      "newRoute": "新建路由：",
+      "readonlyPreview": "只读预览",
+      "aliasRequired": "别名为必填项",
+      "expectingRoutesObjects": "预期为路由对象"
+    }
+  },
+  "playground": {
+    "title": "规则实验室",
+    "tabs": {
+      "rules": "规则",
+      "request": "模拟请求",
+      "response": "模拟响应"
+    },
+    "editor": {
+      "rulesFormat": "规则（{{format}}）",
+      "yaml": "YAML",
+      "block": "块语法"
+    },
+    "request": {
+      "title": "模拟请求",
+      "headers": "请求头",
+      "headerName": "请求头名称",
+      "headerValue": "请求头值",
+      "queryParams": "查询参数",
+      "paramName": "参数名",
+      "paramValue": "参数值",
+      "cookies": "Cookies",
+      "cookieName": "Cookie 名称",
+      "cookieValue": "Cookie 值"
+    },
+    "response": {
+      "title": "模拟响应",
+      "headers": "响应头",
+      "headerName": "响应头名称",
+      "headerValue": "响应头值"
+    },
+    "presets": {
+      "placeholder": "加载示例...",
+      "clear": "清除"
+    },
+    "run": {
+      "run": "运行",
+      "running": "运行中...",
+      "enterRulesError": "请输入要测试的规则"
+    },
+    "results": {
+      "title": "运行结果",
+      "empty": "运行实验室以查看结果",
+      "upstreamCalled": "已调用上游",
+      "upstreamNotCalled": "未调用上游",
+      "executionError": "执行错误",
+      "parsedRules": "解析后的规则",
+      "valid": "有效",
+      "name": "名称",
+      "on": "条件 (On)",
+      "do": "动作 (Do)",
+      "noRulesParsed": "未解析到规则",
+      "validationErrors": "校验错误",
+      "matchedRules": "已匹配规则",
+      "ruleN": "规则 {{index}}",
+      "finalRequest": "最终请求",
+      "finalResponse": "最终响应",
+      "method": "方法",
+      "path": "路径",
+      "host": "主机",
+      "headers": "请求头",
+      "query": "查询参数",
+      "body": "正文",
+      "statusCode": "状态码"
+    },
+    "quickRef": {
+      "title": "快速参考",
+      "itemsCount": "{{count}} 项",
+      "searchPlaceholder": "搜索规则名称、示例、变量...",
+      "alias": "别名",
+      "action": "动作"
+    }
+  },
+  "servers": {
+    "sidebar": {
+      "title": "服务器",
+      "controls": "控制"
+    },
+    "addAgent": {
+      "button": "添加代理",
+      "title": "添加新代理",
+      "docker": "Docker",
+      "system": "系统",
+      "descriptionLine1": "代理必须在目标系统上运行才能连接。",
+      "descriptionDocker": "复制下方的 <0>compose.yml</0> 以将代理添加到系统。",
+      "descriptionShell": "复制下方的 Shell 命令以将代理添加到系统。",
+      "hostIp": "主机 / IP",
+      "runtime": "运行时",
+      "addToConfig": "添加到配置",
+      "addToConfigDesc1": "将代理添加到 <0>config.yml</0> 中的 <1>providers.agents</1>。",
+      "addToConfigDesc2": "此操作将移除配置文件中的所有注释",
+      "explicitOnly": "仅显式声明",
+      "explicitOnlyDesc": "仅代理带有 GoDoxy 标签 <0>proxy.*</0> 的容器",
+      "nightly": "每夜构建版",
+      "nightlyDesc": "每夜构建版稳定性较低，可能包含缺陷",
+      "creatingCerts": "正在生成证书…",
+      "copyDockerCompose": "复制 docker compose",
+      "copyShellCommand": "复制 Shell 命令",
+      "adding": "正在添加…",
+      "addAgent": "添加代理",
+      "copiedToClipboard": "已复制到剪贴板",
+      "agentAdded": "代理已添加"
+    },
+    "content": {
+      "tcpStream": "TCP 流",
+      "udpStream": "UDP 流",
+      "cpu": "CPU",
+      "memory": "内存",
+      "disk": "磁盘",
+      "network": "网络",
+      "temperature": "温度",
+      "stable": "稳定",
+      "critical": "严重",
+      "warning": "警告",
+      "rootfs": "根分区",
+      "notEnoughData": "该时间段内数据不足。"
+    },
+    "charts": {
+      "cpuUsage": "CPU 使用率",
+      "cpuUsageDesc": "系统平均 CPU 使用率",
+      "memoryUsage": "内存使用量",
+      "memoryUsageDesc": "系统内存使用情况",
+      "diskReadSpeed": "磁盘读取速度",
+      "diskReadSpeedDesc": "各设备磁盘读取速度",
+      "diskWriteSpeed": "磁盘写入速度",
+      "diskWriteSpeedDesc": "各设备磁盘写入速度",
+      "diskIops": "磁盘 IOPS",
+      "diskIopsDesc": "各设备磁盘 IOPS",
+      "diskUsage": "磁盘使用量",
+      "diskUsageDesc": "各分区磁盘使用情况",
+      "networkSpeed": "网络速度",
+      "networkSpeedDesc": "系统整体网络速度",
+      "networkTransfer": "网络传输量",
+      "networkTransferDesc": "系统整体网络传输量",
+      "temperature": "温度",
+      "temperatureDesc": "各设备传感器温度",
+      "gpuUsage": "GPU 使用率",
+      "gpuUsageDesc": "各引擎 GPU 占用百分比"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "subtitle": "浏览器偏好设置与 GoDoxy Web UI 路由（<1>配置</1>中的 <0>webui</0>）。",
+    "sections": {
+      "appearance": "外观",
+      "apps": "应用面板",
+      "routesList": "路由列表",
+      "webuiRoute": "Web UI 路由"
+    },
+    "appearance": {
+      "title": "外观",
+      "description": "颜色主题和语言设置将应用于应用网格、路由、配置及其他 Web UI 页面。",
+      "colorTheme": "颜色主题",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统",
+      "language": "界面语言",
+      "languageSystem": "跟随系统",
+      "themeAwareIcons": "主题自适应图标",
+      "themeAwareIconsDesc": "根据当前主题优先使用单色浅色或深色图标。",
+      "lightIcons": "浅色图标",
+      "onDarkMode": "用于 <0/> 深色模式",
+      "darkIcons": "深色图标",
+      "onLightMode": "用于 <0/> 浅色模式"
+    },
+    "apps": {
+      "title": "应用面板",
+      "description": "主页网格、排序方式以及顶部状态栏显示的存储统计。",
+      "sortApps": "应用排序",
+      "alphabetical": "按名称排序",
+      "mostClicked": "按点击次数",
+      "customOrder": "自定义顺序",
+      "secondDrive": "统计用第二磁盘",
+      "secondDriveDesc": "在系统状态条中紧邻根分区显示的磁盘用量。",
+      "segmentByCategories": "按分类分组显示",
+      "segmentByCategoriesDesc": "在“全部”和“收藏”中按分类区块分组展示应用。",
+      "keyboardHints": "快捷键提示",
+      "keyboardHintsDesc": "应用页的快捷键提示条已隐藏，可在下方重新显示。",
+      "showKeyboardHints": "显示快捷键提示"
+    },
+    "routesList": {
+      "title": "路由列表",
+      "description": "路由页侧边栏的筛选条件，修改后立即生效。",
+      "dockerOnly": "仅显示 Docker 路由",
+      "dockerOnlyDesc": "隐藏非 Docker 容器对应的路由。",
+      "proxmoxOnly": "仅显示 Proxmox 路由",
+      "proxmoxOnlyDesc": "仅显示与 Proxmox 关联的路由。",
+      "hideUnknown": "隐藏未知状态",
+      "hideUnknownDesc": "隐藏尚无在线或健康状态信号的路由。",
+      "hideExcluded": "隐藏已排除路由",
+      "hideExcludedDesc": "隐藏标记为非代理或已排除的路由。",
+      "hideUptimebar": "隐藏在线状态条",
+      "hideUptimebarDesc": "移除在线状态条以使路由列表更紧凑。"
+    },
+    "webuiRoute": {
+      "title": "Web UI 路由",
+      "description": "配置代理提供本界面时使用的主机名、TLS 配置、访问日志、中间件及附加规则。完整 YAML 编辑请前往<0>配置</0>页面。",
+      "loadingConfig": "正在加载配置…",
+      "savesWholeFile": "将保存整个当前配置文件（{{filename}}）。",
+      "reloadFromDisk": "从磁盘重新加载",
+      "saveConfig": "保存配置",
+      "aliases": "别名",
+      "aliasesDesc": "Web UI 的子域名或主机名",
+      "inboundMtlsProfile": "入站 mTLS 配置",
+      "inboundMtlsDesc": "此 Web UI 路由的可选命名配置。仅在未设置全局入口点入站 mTLS 配置时生效。",
+      "accessLog": "访问日志",
+      "middlewares": "中间件",
+      "rules": "规则",
+      "rulesDesc": "设置后将追加到已加载的规则文件末尾，支持块语法或 YAML 规则。"
+    }
+  },
+  "iconSearch": {
+    "placeholder": "搜索图标... 或粘贴图片 URL",
+    "loadErrorTitle": "无法加载图标",
+    "loadErrorDesc": "发生错误，请稍后重试。",
+    "emptyTitle": "未找到图标",
+    "emptyDesc": "请尝试其他搜索关键词或粘贴图片 URL。"
+  }
+}
