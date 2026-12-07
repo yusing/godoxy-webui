@@ -9,7 +9,7 @@
     originalObject: unknown
     parsedObject: unknown
     changedPaths: string[]
-    onSave?: () => void | Promise<void>
+    onSave?: () => void | boolean | Promise<void | boolean>
     saving?: boolean
   }
 
@@ -87,8 +87,10 @@
         size="sm"
         disabled={saving}
         onclick={async () => {
-          await onSave()
-          open = false
+          const result = await onSave()
+          if (result !== false) {
+            open = false
+          }
         }}
       >
         {saving ? i18n.t('config.saving') : i18n.t('config.save')}

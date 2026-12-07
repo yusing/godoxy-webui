@@ -3,9 +3,14 @@
   import { page } from '$app/state'
   import {
     AlertCircle,
+    Check,
     CheckCircle2,
+    GitCompare,
+    Loader2,
     PanelLeftClose,
     PanelLeftOpen,
+    RefreshCw,
+    Save,
   } from '@lucide/svelte'
   import { Pane, PaneGroup, PaneResizer } from 'paneforge'
   import { onDestroy, onMount } from 'svelte'
@@ -33,6 +38,7 @@
     Button,
     Sheet,
     Skeleton,
+    Tooltip,
     toast,
   } from '@/lib/ui'
   import { cn } from '@/lib/utils'
@@ -239,19 +245,23 @@
         onChange={(next) => session.updateFromForm(next)}
       />
     {:else if routeType === 'provider'}
-      <ProviderRoutesEditor
-        routes={parsedRecord}
-        {activeSection}
-        middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
-        onChange={(next) => session.updateFromForm(next)}
-        onSwitchSection={handleSelectSection}
-      />
+      {#key `${routeType}:${routeFilename}`}
+        <ProviderRoutesEditor
+          routes={parsedRecord}
+          {activeSection}
+          middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
+          onChange={(next) => session.updateFromForm(next)}
+          onSwitchSection={handleSelectSection}
+        />
+      {/key}
     {:else if routeType === 'middleware'}
-      <MiddlewareComposeEditor
-        compose={parsedRecord}
-        middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
-        onChange={(next) => session.updateFromForm(next)}
-      />
+      {#key `${routeType}:${routeFilename}`}
+        <MiddlewareComposeEditor
+          compose={parsedRecord}
+          middlewareItemSchema={schemas.MiddlewareComposeSchema.definitions?.MiddlewareComposeItem}
+          onChange={(next) => session.updateFromForm(next)}
+        />
+      {/key}
     {:else}
       <div class="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
         {i18n.t('config.editorLoading')}
@@ -333,6 +343,10 @@
   />
 {/snippet}
 
+<svelte:head>
+  <title>{routeFilename} · {i18n.t('app.title')}</title>
+</svelte:head>
+
 <div class="flex h-[calc(100dvh-3rem)] w-full min-w-0 overflow-hidden bg-background">
   {#if viewport.isMobile}
     <Sheet bind:open={mobileSidebarOpen} side="left" title={i18n.t('nav.config')}>
@@ -363,78 +377,179 @@
   {/if}
 
   <main class="flex min-w-0 flex-1 flex-col overflow-hidden">
-    <!-- Top bar for collapsed desktop sidebar or mobile segmented controls -->
-    {#if viewport.isMobile}
-      <div class="flex items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label={i18n.t('config.expandSidebar')}
-          onclick={() => {
-            mobileSidebarOpen = true
-          }}
-        >
-          <PanelLeftOpen class="h-4 w-4" />
-        </Button>
+    <!-- Persistent main action toolbar (mobile controls + collapsed desktop sidebar actions) -->
+    {#if viewport.isMobile || sidebarCollapsed}
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
+        <div class="flex min-w-0 items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={i18n.t('config.expandSidebar')}
+            onclick={() => {
+              if (viewport.isMobile) {
+                mobileSidebarOpen = true
+              } else {
+                sidebarCollapsed = false
+              }
+            }}
+            class="h-7 w-7 shrink-0"
+          >
+            <PanelLeftOpen class="h-4 w-4" />
+          </Button>
+          <span class="truncate font-mono text-xs font-semibold text-foreground">
+            {routeFilename}
+          </span>
+          {#if session.file.isNewFile}
+            <Badge variant="secondary" class="text-[10px]">{i18n.t('config.newFileBadge')}</Badge>
+          {/if}
+          {#if session.isDirty}
+            <Badge variant="warning" class="text-[10px]">{i18n.t('config.unsavedBadge')}</Badge>
+          {/if}
+        </div>
 
+        <div class="flex flex-wrap items-center gap-1.5">
+          {#if viewport.isMobile}
+            <div
+              role="tablist"
+              aria-label={i18n.t('config.viewMode')}
+              class="inline-flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === 'form'}
+                onclick={() => {
+                  mobileTab = 'form'
+                }}
+                class={cn(
+                  'rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  mobileTab === 'form'
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {i18n.t('config.tabs.form')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === 'yaml'}
+                onclick={() => {
+                  mobileTab = 'yaml'
+                }}
+                class={cn(
+                  'rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  mobileTab === 'yaml'
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {i18n.t('config.tabs.yaml')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === 'validation'}
+                onclick={() => {
+                  mobileTab = 'validation'
+                }}
+                class={cn(
+                  'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  mobileTab === 'validation'
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <span>{i18n.t('config.tabs.validation')}</span>
+                {#if session.validateError}
+                  <Badge variant="destructive" class="h-4 px-1 text-[10px]">1</Badge>
+                {/if}
+              </button>
+            </div>
+          {/if}
+
+          <Tooltip text={i18n.t('config.reload')}>
+            {#snippet children({ props })}
+              <Button
+                {...props}
+                variant="outline"
+                size="icon-sm"
+                disabled={session.isLoading}
+                aria-label={i18n.t('config.reload')}
+                onclick={handleReload}
+              >
+                <RefreshCw class="h-3.5 w-3.5" />
+              </Button>
+            {/snippet}
+          </Tooltip>
+
+          <Tooltip text={i18n.t('config.diff.button')}>
+            {#snippet children({ props })}
+              <Button
+                {...props}
+                variant="outline"
+                size="icon-sm"
+                class="relative"
+                aria-label={i18n.t('config.diff.button')}
+                onclick={() => {
+                  diffOpen = true
+                }}
+              >
+                <GitCompare class="h-3.5 w-3.5" />
+                {#if session.changedPaths.length > 0}
+                  <span
+                    class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                  >
+                    {session.changedPaths.length}
+                  </span>
+                {/if}
+              </Button>
+            {/snippet}
+          </Tooltip>
+
+          <Button
+            variant={session.isDirty ? 'default' : 'outline'}
+            size="sm"
+            disabled={session.isSaving || (!session.isDirty && !session.file.isNewFile)}
+            onclick={() => void handleSave()}
+            class="h-8 gap-1.5 px-2.5 text-xs"
+          >
+            {#if session.isSaving}
+              <Loader2 class="h-3.5 w-3.5 animate-spin" />
+              <span>{i18n.t('config.saving')}</span>
+            {:else if saveJustSucceeded}
+              <Check class="h-3.5 w-3.5 text-tone-running" />
+              <span>{i18n.t('config.saved')}</span>
+            {:else}
+              <Save class="h-3.5 w-3.5" />
+              <span>{i18n.t('config.save')}</span>
+            {/if}
+          </Button>
+        </div>
+      </div>
+    {/if}
+
+    {#if viewport.isMobile}
+      {#if session.validateError && mobileTab !== 'validation'}
         <div
-          role="tablist"
-          aria-label={i18n.t('config.viewMode')}
-          class="inline-flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5"
+          class="flex items-center justify-between gap-2 border-b border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === 'form'}
-            onclick={() => {
-              mobileTab = 'form'
-            }}
-            class={cn(
-              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
-              mobileTab === 'form'
-                ? 'bg-card text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {i18n.t('config.tabs.form')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === 'yaml'}
-            onclick={() => {
-              mobileTab = 'yaml'
-            }}
-            class={cn(
-              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
-              mobileTab === 'yaml'
-                ? 'bg-card text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {i18n.t('config.tabs.yaml')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === 'validation'}
+          <div class="flex min-w-0 items-center gap-1.5">
+            <AlertCircle class="h-3.5 w-3.5 shrink-0" />
+            <span class="truncate">{session.validateError.message}</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="xs"
+            class="shrink-0 text-destructive hover:bg-destructive/15"
             onclick={() => {
               mobileTab = 'validation'
             }}
-            class={cn(
-              'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
-              mobileTab === 'validation'
-                ? 'bg-card text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
           >
-            <span>{i18n.t('config.tabs.validation')}</span>
-            {#if session.validateError}
-              <Badge variant="destructive" class="h-4 px-1 text-[10px]">1</Badge>
-            {/if}
-          </button>
+            {i18n.t('config.tabs.validation')}
+          </Button>
         </div>
-      </div>
+      {/if}
 
       <div class="min-h-0 flex-1 overflow-hidden">
         {#if mobileTab === 'form'}
@@ -457,23 +572,6 @@
         {/if}
       </div>
     {:else}
-      {#if sidebarCollapsed}
-        <div class="flex items-center gap-2 border-b border-border bg-card/50 px-3 py-1.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={i18n.t('config.expandSidebar')}
-            onclick={() => {
-              sidebarCollapsed = false
-            }}
-            class="h-7 w-7"
-          >
-            <PanelLeftOpen class="h-4 w-4" />
-          </Button>
-          <span class="font-mono text-xs font-semibold text-foreground">{routeFilename}</span>
-        </div>
-      {/if}
-
       <div class="min-h-0 flex-1 overflow-hidden">
         <PaneGroup direction="horizontal" autoSaveId="godoxy-config-split" class="h-full w-full">
           <Pane defaultSize={60} minSize={30} class="min-w-0 overflow-hidden">
@@ -498,9 +596,7 @@
   parsedObject={session.parsedObject}
   changedPaths={session.changedPaths}
   saving={session.isSaving}
-  onSave={async () => {
-    await handleSave()
-  }}
+  onSave={handleSave}
 />
 
 <DirtyGuardModal

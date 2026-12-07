@@ -28,12 +28,48 @@ export interface JSONSchema {
 
 export type SchemaTranslator = (key: string, fallback?: string) => string | undefined
 
+const ACRONYM_MAP: Record<string, string> = {
+  api: 'API',
+  ca: 'CA',
+  cidr: 'CIDR',
+  cpu: 'CPU',
+  dns: 'DNS',
+  hmac: 'HMAC',
+  http: 'HTTP',
+  https: 'HTTPS',
+  id: 'ID',
+  ip: 'IP',
+  mtls: 'mTLS',
+  sni: 'SNI',
+  spa: 'SPA',
+  ssl: 'SSL',
+  tcp: 'TCP',
+  tls: 'TLS',
+  udp: 'UDP',
+  url: 'URL',
+  vmid: 'VMID',
+}
+
 function humanizeKey(key: string): string {
-  return key
+  const words = key
     .replaceAll(/[_-]+/g, ' ')
     .replaceAll(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/^\w/, (c) => c.toUpperCase())
     .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  if (words.length === 0) return ''
+  return words
+    .map((word, index) => {
+      const lower = word.toLowerCase()
+      if (Object.hasOwn(ACRONYM_MAP, lower)) {
+        return ACRONYM_MAP[lower]!
+      }
+      if (index === 0) {
+        return lower.charAt(0).toUpperCase() + lower.slice(1)
+      }
+      return lower
+    })
+    .join(' ')
 }
 
 export function getTitle(
@@ -188,4 +224,95 @@ export function isToggleType(schema?: JSONSchema | null): boolean {
 export function isInputType(schema?: JSONSchema | null): boolean {
   const inputType = getInputType(schema)
   return inputType === 'string' || inputType === 'number' || inputType === 'integer'
+}
+
+/**
+ * True when every non-null branch of `schema` is closed to explicit `enum`/`const` values.
+ * Mixed `anyOf`/`oneOf` schemas (e.g. `proto {http|https}` + free-form `header {key}`) return false.
+ */
+export function isEnumOnlySchema(schema?: JSONSchema | null): boolean {
+  if (!schema) return false
+
+  const checkBranch = (node: JSONSchema): boolean => {
+    if (Array.isArray(node.enum) && node.enum.length > 0) return true
+    if (node.const !== undefined && node.const !== null) return true
+
+    if (Array.isArray(node.anyOf) || Array.isArray(node.oneOf)) {
+      const branches = [...(node.anyOf ?? []), ...(node.oneOf ?? [])].filter(
+        (b) => b.type !== 'null'
+      )
+      return branches.length > 0 && branches.every((b) => checkBranch(b))
+    }
+
+    if (Array.isArray(node.allOf) && node.allOf.length > 0) {
+      return node.allOf.some((b) => checkBranch(b))
+    }
+
+    return false
+  }
+
+  return checkBranch(schema)
+}
+
+function branchMatchesValue(branch: JSONSchema, value: unknown): boolean {
+  if (branch.type === 'null') return value === null
+  const inputType = getInputType(branch)
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return inputType === 'object'
+  }
+  if (Array.isArray(value)) {
+    return inputType === 'array'
+  }
+  if (typeof value === 'boolean') {
+    return inputType === 'boolean'
+  }
+  if (typeof value === 'number') {
+    return inputType === 'number' || inputType === 'integer'
+  }
+  if (typeof value === 'string') {
+    return inputType === 'string'
+  }
+  return false
+}
+
+/**
+ * Selects the union branch matching a concrete runtime `value` (e.g. `providers.docker` string URL vs object).
+ */
+export function resolveValueSchema(
+  schema: JSONSchema | null | undefined,
+  value: unknown
+): JSONSchema | undefined {
+  if (!schema) return undefined
+  const unions = [...(schema.anyOf ?? []), ...(schema.oneOf ?? [])].filter(
+    (branch) => branch.type !== 'null'
+  )
+  if (unions.length === 0) return schema
+
+  if (value !== undefined) {
+    const matched = unions.filter((branch) => branchMatchesValue(branch, value))
+    if (matched.length === 1) return matched[0]
+    if (matched.length > 1) {
+      return {
+        ...schema,
+        anyOf: matched,
+        oneOf: undefined,
+      }
+    }
+  }
+
+  return schema
+}
+
+/**
+ * Checks whether a schema accepts both structured objects and string values across union branches.
+ */
+export function hasObjectAndStringBranches(schema?: JSONSchema | null): boolean {
+  if (!schema) return false
+  const unions = [...(schema.anyOf ?? []), ...(schema.oneOf ?? [])].filter(
+    (branch) => branch.type !== 'null'
+  )
+  if (unions.length < 2) return false
+  const hasObj = unions.some((branch) => getInputType(branch) === 'object')
+  const hasStr = unions.some((branch) => getInputType(branch) === 'string')
+  return hasObj && hasStr
 }

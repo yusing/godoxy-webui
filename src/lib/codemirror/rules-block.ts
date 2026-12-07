@@ -1,4 +1,9 @@
-import { type CompletionContext, type CompletionResult, autocompletion } from '@codemirror/autocomplete'
+import {
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
+  autocompletion,
+} from '@codemirror/autocomplete'
 import { StreamLanguage, type StringStream } from '@codemirror/language'
 import type { Extension } from '@codemirror/state'
 import {
@@ -6,10 +11,14 @@ import {
   CONDITION_SET,
   CONTROL_SET,
   DYNAMIC_VARIABLE_SET,
+  HTTP_METHODS,
   HTTP_METHOD_SET,
+  LOG_LEVELS,
   LOG_LEVEL_SET,
+  MUTATION_TARGETS,
   MUTATION_TARGET_SET,
   PATTERN_SET,
+  PROTOCOLS,
   PROTOCOL_SET,
   STATIC_VARIABLE_SET,
   getCheatsheetCompletions,
@@ -116,6 +125,30 @@ export const rulesBlockLanguage = StreamLanguage.define<RulesBlockState>({
 
 const cachedCompletions = getCheatsheetCompletions()
 
+const logLevelCompletions: Completion[] = LOG_LEVELS.map((label) => ({
+  label,
+  type: 'constant',
+  detail: 'log level',
+}))
+
+const mutationTargetCompletions: Completion[] = MUTATION_TARGETS.map((label) => ({
+  label,
+  type: 'property',
+  detail: 'target',
+}))
+
+const httpMethodCompletions: Completion[] = HTTP_METHODS.map((label) => ({
+  label,
+  type: 'constant',
+  detail: 'HTTP method',
+}))
+
+const protocolCompletions: Completion[] = PROTOCOLS.map((label) => ({
+  label,
+  type: 'constant',
+  detail: 'protocol',
+}))
+
 export function rulesBlockCompletionSource(context: CompletionContext): CompletionResult | null {
   const varWord = context.matchBefore(/\$[a-zA-Z0-9_]*/)
   if (varWord) {
@@ -126,13 +159,49 @@ export function rulesBlockCompletionSource(context: CompletionContext): Completi
     }
   }
 
+  const line = context.state.doc.lineAt(context.pos)
+  const linePrefix = context.state.sliceDoc(line.from, context.pos)
   const word = context.matchBefore(/[a-zA-Z_][a-zA-Z0-9_-]*/)
+  const from = word ? word.from : context.pos
+
+  if (/\b(?:log|notify)\s+[a-zA-Z_-]*$/.test(linePrefix)) {
+    return {
+      from,
+      options: logLevelCompletions,
+      validFor: /^[a-zA-Z_-]*$/,
+    }
+  }
+
+  if (/\b(?:set|add|remove)\s+[a-zA-Z_-]*$/.test(linePrefix)) {
+    return {
+      from,
+      options: mutationTargetCompletions,
+      validFor: /^[a-zA-Z_-]*$/,
+    }
+  }
+
+  if (/\bmethod\s+[a-zA-Z_-]*$/.test(linePrefix)) {
+    return {
+      from,
+      options: httpMethodCompletions,
+      validFor: /^[a-zA-Z_-]*$/,
+    }
+  }
+
+  if (/\bproto\s+[a-zA-Z0-9_-]*$/.test(linePrefix)) {
+    return {
+      from,
+      options: protocolCompletions,
+      validFor: /^[a-zA-Z0-9_-]*$/,
+    }
+  }
+
   if (!word && !context.explicit) {
     return null
   }
 
   return {
-    from: word ? word.from : context.pos,
+    from,
     options: cachedCompletions.commands,
     validFor: /^[a-zA-Z_][a-zA-Z0-9_-]*$/,
   }

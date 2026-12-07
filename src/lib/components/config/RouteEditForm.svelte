@@ -57,6 +57,7 @@
   }: Props = $props()
 
   const UNSET = '__godoxy_unset__'
+  const fid = $props.id()
 
   let agents = $state<Agent[]>([])
   let mtlsProfiles = $state<string[]>([])
@@ -95,13 +96,28 @@
     ROUTE_SCHEMES.map((s) => ({ value: s, label: s.toUpperCase() }))
   )
 
-  const agentOptions = $derived<SelectOption[]>([
-    { value: UNSET, label: i18n.t('form.noneOption') },
-    ...agents.map((a) => ({
-      value: a.name ?? a.addr ?? '',
-      label: a.name ? `${a.name} (${a.addr})` : (a.addr ?? ''),
-    })),
-  ])
+  const selectedAgentValue = $derived.by(() => {
+    if (typeof route.agent !== 'string' || !route.agent) return UNSET
+    const matched = agents.find((a) => a.addr === route.agent || a.name === route.agent)
+    if (matched) return matched.addr || matched.name || route.agent
+    return route.agent
+  })
+
+  const agentOptions = $derived.by<SelectOption[]>(() => {
+    const opts: SelectOption[] = [{ value: UNSET, label: i18n.t('form.noneOption') }]
+    for (const a of agents) {
+      const val = a.addr || a.name || ''
+      if (!val || opts.some((o) => o.value === val)) continue
+      opts.push({
+        value: val,
+        label: a.name && a.addr ? `${a.name} (${a.addr})` : (a.name || a.addr || ''),
+      })
+    }
+    if (selectedAgentValue !== UNSET && !opts.some((o) => o.value === selectedAgentValue)) {
+      opts.push({ value: selectedAgentValue, label: selectedAgentValue })
+    }
+    return opts
+  })
 
   const mtlsOptions = $derived<SelectOption[]>([
     { value: UNSET, label: i18n.t('form.noneOption') },
@@ -194,8 +210,9 @@
   {scrollRoot}
 >
   {#snippet sectionContent(section)}
+    <div class="@container">
     {#if section.id === 'general'}
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
         <div class="space-y-1.5">
           <div class="text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.scheme')}
@@ -209,11 +226,12 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="flex items-center gap-1 text-xs font-medium text-foreground">
+          <label for={`${fid}-alias`} class="flex items-center gap-1 text-xs font-medium text-foreground">
             <span>{i18n.t('config.routeForm.alias')}</span>
             <span class="text-destructive" aria-hidden="true">*</span>
-          </div>
+          </label>
           <Input
+            id={`${fid}-alias`}
             value={alias}
             disabled={aliasReadonly}
             placeholder="my-service"
@@ -224,10 +242,11 @@
 
         {#if isHTTP || isStream}
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-bind`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.bind')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-bind`}
               value={typeof route.bind === 'string' ? route.bind : ''}
               placeholder="0.0.0.0"
               aria-label={i18n.t('config.routeForm.bind')}
@@ -236,10 +255,11 @@
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-host`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.host')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-host`}
               value={typeof route.host === 'string' ? route.host : ''}
               placeholder="localhost"
               aria-label={i18n.t('config.routeForm.host')}
@@ -248,22 +268,24 @@
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-listen-port`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.listenPort')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-listen-port`}
               value={parsedPort.listenPort}
-              placeholder="8080"
+              placeholder={isStream ? '8080' : '443'}
               aria-label={i18n.t('config.routeForm.listenPort')}
               oninput={(e) => updatePort((e.currentTarget as HTMLInputElement).value, parsedPort.proxyPort)}
             />
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-proxy-port`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.proxyPort')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-proxy-port`}
               value={parsedPort.proxyPort}
               placeholder="80"
               aria-label={i18n.t('config.routeForm.proxyPort')}
@@ -271,12 +293,12 @@
             />
           </div>
 
-          <div class="space-y-1.5 sm:col-span-2">
+          <div class="space-y-1.5 @md:col-span-2">
             <div class="text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.agent')}
             </div>
             <Select
-              value={typeof route.agent === 'string' && route.agent ? route.agent : UNSET}
+              value={selectedAgentValue}
               options={agentOptions}
               ariaLabel={i18n.t('config.routeForm.agent')}
               onValueChange={(v) => updateField('agent', v === UNSET ? undefined : v)}
@@ -284,10 +306,11 @@
           </div>
         {:else if isFS}
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-fs-bind`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.bind')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-fs-bind`}
               value={typeof route.bind === 'string' ? route.bind : ''}
               placeholder="0.0.0.0"
               aria-label={i18n.t('config.routeForm.bind')}
@@ -296,12 +319,13 @@
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-fs-listen-port`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.listenPort')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-fs-listen-port`}
               value={parsedPort.listenPort}
-              placeholder="8080"
+              placeholder="443"
               aria-label={i18n.t('config.routeForm.listenPort')}
               oninput={(e) => updatePort((e.currentTarget as HTMLInputElement).value, '')}
             />
@@ -336,11 +360,12 @@
     {:else if section.id === 'fileserver'}
       <div class="space-y-3">
         <div class="space-y-1.5">
-          <div class="flex items-center gap-1 text-xs font-medium text-foreground">
+          <label for={`${fid}-fs-root`} class="flex items-center gap-1 text-xs font-medium text-foreground">
             <span>{i18n.t('config.routeForm.root')}</span>
             <span class="text-destructive" aria-hidden="true">*</span>
-          </div>
+          </label>
           <Input
+            id={`${fid}-fs-root`}
             value={typeof route.root === 'string' ? route.root : ''}
             placeholder="/var/www/html"
             aria-label={i18n.t('config.routeForm.root')}
@@ -367,10 +392,11 @@
 
         {#if route.spa === true}
           <div class="space-y-1.5">
-            <div class="text-xs font-medium text-foreground">
+            <label for={`${fid}-fs-index`} class="block text-xs font-medium text-foreground">
               {i18n.t('config.routeForm.index')}
-            </div>
+            </label>
             <Input
+              id={`${fid}-fs-index`}
               value={typeof route.index === 'string' ? route.index : ''}
               placeholder="/index.html"
               aria-label={i18n.t('config.routeForm.index')}
@@ -380,12 +406,13 @@
         {/if}
       </div>
     {:else if section.id === 'http'}
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-resp-timeout`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.responseHeaderTimeout')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-resp-timeout`}
             value={typeof route.response_header_timeout === 'string' ? route.response_header_timeout : ''}
             placeholder="60s"
             aria-label={i18n.t('config.routeForm.responseHeaderTimeout')}
@@ -394,22 +421,30 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-max-conns`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.maxConnsPerHost')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-max-conns`}
             type="number"
             value={route.max_conns_per_host === undefined ? '' : String(route.max_conns_per_host)}
             placeholder="0"
             aria-label={i18n.t('config.routeForm.maxConnsPerHost')}
             oninput={(e) => {
               const raw = (e.currentTarget as HTMLInputElement).value
-              updateField('max_conns_per_host', raw === '' ? undefined : Number(raw))
+              if (raw === '') {
+                updateField('max_conns_per_host', undefined)
+                return
+              }
+              const n = Number(raw)
+              if (Number.isFinite(n)) {
+                updateField('max_conns_per_host', Math.trunc(n))
+              }
             }}
           />
         </div>
 
-        <div class="flex items-center justify-between gap-3 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3 @md:col-span-2">
           <div class="text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.disableCompression')}
           </div>
@@ -433,10 +468,11 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-lb-link`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.lbLink')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-lb-link`}
             value={typeof lbObj.link === 'string' ? lbObj.link : ''}
             placeholder="backend-pool"
             aria-label={i18n.t('config.routeForm.lbLink')}
@@ -458,12 +494,13 @@
         </div>
 
         {#if route.no_tls_verify !== true}
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-ssl-sni`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.sslServerName')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-ssl-sni`}
                 value={typeof route.ssl_server_name === 'string' ? route.ssl_server_name : ''}
                 placeholder="example.com"
                 oninput={(e) => updateField('ssl_server_name', (e.currentTarget as HTMLInputElement).value)}
@@ -471,10 +508,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-ssl-ca`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.sslTrustedCert')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-ssl-ca`}
                 value={typeof route.ssl_trusted_certificate === 'string' ? route.ssl_trusted_certificate : ''}
                 placeholder="/certs/ca.crt"
                 oninput={(e) =>
@@ -483,10 +521,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-ssl-cert`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.sslCert')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-ssl-cert`}
                 value={typeof route.ssl_certificate === 'string' ? route.ssl_certificate : ''}
                 placeholder="/certs/client.crt"
                 oninput={(e) => updateField('ssl_certificate', (e.currentTarget as HTMLInputElement).value)}
@@ -494,10 +533,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-ssl-key`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.sslCertKey')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-ssl-key`}
                 value={typeof route.ssl_certificate_key === 'string' ? route.ssl_certificate_key : ''}
                 placeholder="/certs/client.key"
                 oninput={(e) =>
@@ -557,19 +597,20 @@
         </div>
 
         {#if hcObj.disable !== true}
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-hc-path`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.hcPath')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-hc-path`}
                 value={typeof hcObj.path === 'string' ? hcObj.path : ''}
                 placeholder="/"
                 oninput={(e) => updateNested('healthcheck', 'path', (e.currentTarget as HTMLInputElement).value)}
               />
             </div>
 
-            <div class="flex items-center justify-between gap-3 pt-5">
+            <div class="flex items-center justify-between gap-3 @md:pt-5">
               <div class="text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.hcUseGet')}
               </div>
@@ -581,10 +622,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-hc-interval`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.hcInterval')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-hc-interval`}
                 value={typeof hcObj.interval === 'string' ? hcObj.interval : ''}
                 placeholder="5s"
                 oninput={(e) =>
@@ -593,10 +635,11 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-hc-timeout`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.hcTimeout')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-hc-timeout`}
                 value={typeof hcObj.timeout === 'string' ? hcObj.timeout : ''}
                 placeholder="5s"
                 oninput={(e) =>
@@ -605,16 +648,24 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-medium text-foreground">
+              <label for={`${fid}-hc-retries`} class="block text-xs font-medium text-foreground">
                 {i18n.t('config.routeForm.hcRetries')}
-              </div>
+              </label>
               <Input
+                id={`${fid}-hc-retries`}
                 type="number"
                 value={hcObj.retries === undefined ? '' : String(hcObj.retries)}
                 placeholder="3"
                 oninput={(e) => {
                   const raw = (e.currentTarget as HTMLInputElement).value
-                  updateNested('healthcheck', 'retries', raw === '' ? undefined : Number(raw))
+                  if (raw === '') {
+                    updateNested('healthcheck', 'retries', undefined)
+                    return
+                  }
+                  const n = Number(raw)
+                  if (Number.isFinite(n)) {
+                    updateNested('healthcheck', 'retries', Math.trunc(n))
+                  }
                 }}
               />
             </div>
@@ -642,12 +693,13 @@
         </div>
       </div>
     {:else if section.id === 'proxmox'}
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-px-node`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.proxmoxNode')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-px-node`}
             value={typeof pxObj.node === 'string' ? pxObj.node : ''}
             placeholder="pve"
             oninput={(e) => updateNested('proxmox', 'node', (e.currentTarget as HTMLInputElement).value)}
@@ -655,25 +707,34 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-px-vmid`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.proxmoxVmid')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-px-vmid`}
             type="number"
             value={pxObj.vmid === undefined ? '' : String(pxObj.vmid)}
             placeholder="100"
             oninput={(e) => {
               const raw = (e.currentTarget as HTMLInputElement).value
-              updateNested('proxmox', 'vmid', raw === '' ? undefined : Math.trunc(Number(raw)))
+              if (raw === '') {
+                updateNested('proxmox', 'vmid', undefined)
+                return
+              }
+              const n = Number(raw)
+              if (Number.isFinite(n)) {
+                updateNested('proxmox', 'vmid', Math.trunc(n))
+              }
             }}
           />
         </div>
 
-        <div class="space-y-1.5 sm:col-span-2">
-          <div class="text-xs font-medium text-foreground">
+        <div class="space-y-1.5 @md:col-span-2">
+          <label for={`${fid}-px-services`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.proxmoxServices')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-px-services`}
             value={arrayToCsv(pxObj.services)}
             placeholder="nginx, postgresql"
             oninput={(e) =>
@@ -681,11 +742,12 @@
           />
         </div>
 
-        <div class="space-y-1.5 sm:col-span-2">
-          <div class="text-xs font-medium text-foreground">
+        <div class="space-y-1.5 @md:col-span-2">
+          <label for={`${fid}-px-files`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.proxmoxFiles')}
-          </div>
+          </label>
           <Textarea
+            id={`${fid}-px-files`}
             value={arrayToLines(pxObj.files)}
             placeholder="/var/log/nginx/access.log"
             rows={3}
@@ -696,12 +758,13 @@
         </div>
       </div>
     {:else if section.id === 'idlewatcher'}
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 @md:grid-cols-2">
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-iw-idle`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.idleTimeout')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-iw-idle`}
             value={typeof iwObj.idle_timeout === 'string' ? iwObj.idle_timeout : ''}
             placeholder="10m"
             oninput={(e) =>
@@ -710,10 +773,11 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-iw-wake`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.wakeTimeout')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-iw-wake`}
             value={typeof iwObj.wake_timeout === 'string' ? iwObj.wake_timeout : ''}
             placeholder="30s"
             oninput={(e) =>
@@ -722,10 +786,11 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-iw-stop`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.stopTimeout')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-iw-stop`}
             value={typeof iwObj.stop_timeout === 'string' ? iwObj.stop_timeout : ''}
             placeholder="30s"
             oninput={(e) =>
@@ -760,10 +825,11 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-xs font-medium text-foreground">
+          <label for={`${fid}-iw-start-ep`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.startEndpoint')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-iw-start-ep`}
             value={typeof iwObj.start_endpoint === 'string' ? iwObj.start_endpoint : ''}
             placeholder="/wake"
             oninput={(e) =>
@@ -771,7 +837,7 @@
           />
         </div>
 
-        <div class="flex items-center justify-between gap-3 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3 @md:col-span-2">
           <div class="text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.noLoadingPage')}
           </div>
@@ -783,11 +849,12 @@
           />
         </div>
 
-        <div class="space-y-1.5 sm:col-span-2">
-          <div class="text-xs font-medium text-foreground">
+        <div class="space-y-1.5 @md:col-span-2">
+          <label for={`${fid}-iw-depends`} class="block text-xs font-medium text-foreground">
             {i18n.t('config.routeForm.dependsOn')}
-          </div>
+          </label>
           <Input
+            id={`${fid}-iw-depends`}
             value={arrayToCsv(iwObj.depends_on)}
             placeholder="db, redis"
             oninput={(e) =>
@@ -814,5 +881,6 @@
         onChange={(next) => updateField('rules', next.trim().length > 0 ? next : undefined)}
       />
     {/if}
+    </div>
   {/snippet}
 </SectionedForm>

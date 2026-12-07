@@ -7,8 +7,11 @@ import {
   getInputType,
   getRequired,
   getTitle,
+  hasObjectAndStringBranches,
+  isEnumOnlySchema,
   isInputType,
   isToggleType,
+  resolveValueSchema,
 } from './schema'
 
 describe('schema introspection', () => {
@@ -57,5 +60,39 @@ describe('schema introspection', () => {
     expect(getInputType({ properties: { a: { type: 'string' } } })).toBe('object')
     expect(getInputType({ items: { type: 'string' } })).toBe('array')
     expect(getInputType({ anyOf: [{ type: 'null' }, { type: 'number' }] })).toBe('number')
+  })
+
+  test('distinguishes closed enum schemas from mixed anyOf string+enum schemas', () => {
+    expect(isEnumOnlySchema({ type: 'string', enum: ['a', 'b'] })).toBe(true)
+    expect(
+      isEnumOnlySchema({
+        oneOf: [{ const: 'http' }, { enum: ['https', 'h2c'] }],
+      })
+    ).toBe(true)
+    expect(
+      isEnumOnlySchema({
+        anyOf: [
+          { enum: ['proto http', 'proto https'], type: 'string' },
+          { type: 'string', examples: ['header X-Foo bar'] },
+        ],
+      })
+    ).toBe(false)
+  })
+
+  test('resolves value-specific union branches for mixed object/string schemas', () => {
+    const dockerSchema: JSONSchema = {
+      anyOf: [
+        { type: 'object', properties: { scheme: { type: 'string' }, host: { type: 'string' } } },
+        { type: 'string', format: 'uri' },
+        { type: 'string', const: '$DOCKER_HOST' },
+      ],
+    }
+
+    expect(hasObjectAndStringBranches(dockerSchema)).toBe(true)
+    const strBranch = resolveValueSchema(dockerSchema, 'unix:///var/run/docker.sock')
+    expect(getInputType(strBranch)).toBe('string')
+    const objBranch = resolveValueSchema(dockerSchema, { scheme: 'tcp', host: '1.2.3.4' })
+    expect(getInputType(objBranch)).toBe('object')
+    expect(objBranch?.properties?.scheme).toBeDefined()
   })
 })

@@ -36,7 +36,7 @@ describe('config-session', () => {
     expect(session.changedPaths).toContain('autocert.email')
 
     await new Promise((r) => setTimeout(r, 35))
-    expect(validateCalls).toHaveLength(1)
+    expect(validateCalls).toHaveLength(2)
 
     session.updateFromYaml('autocert: [unclosed')
     expect(session.isDirty).toBe(true)
@@ -74,17 +74,19 @@ describe('config-session', () => {
     })
 
     await session.load({ type: 'config', filename: 'config.yml' })
+    expect(abortedSignals).toHaveLength(1)
     session.updateFromYaml('a: 2\n')
     await new Promise((r) => setTimeout(r, 20))
-    expect(abortedSignals).toHaveLength(1)
+    expect(abortedSignals).toHaveLength(2)
 
     session.updateFromYaml('a: 3\n')
     await new Promise((r) => setTimeout(r, 20))
-    expect(abortedSignals).toHaveLength(2)
+    expect(abortedSignals).toHaveLength(3)
     expect(abortedSignals[0]?.aborted).toBe(true)
-    expect(abortedSignals[1]?.aborted).toBe(false)
+    expect(abortedSignals[1]?.aborted).toBe(true)
+    expect(abortedSignals[2]?.aborted).toBe(false)
 
-    resolvers[1]?.({ message: 'field a invalid' })
+    resolvers[2]?.({ message: 'field a invalid' })
     await new Promise((r) => setTimeout(r, 5))
     expect(session.validateError).toEqual({ message: 'field a invalid' })
 
@@ -158,5 +160,39 @@ describe('config-session', () => {
 
     editorSession.destroy()
     settingsSession.destroy()
+  })
+
+  test('tracks raw YAML comment/whitespace edits as dirty and clears errors on save', async () => {
+    const transport: ConfigFileTransport = {
+      async getContent() {
+        return 'a: 1\n'
+      },
+      async setContent() {},
+      async validateContent(_type, yamlText) {
+        return yamlText.includes('bad') ? { message: 'invalid config' } : null
+      },
+    }
+
+    const session = new ConfigDocumentSession<{ a?: number }>({
+      transport,
+      validateDebounceMs: 10,
+    })
+
+    await session.load({ type: 'config', filename: 'config.yml' })
+    expect(session.isDirty).toBe(false)
+
+    session.updateFromYaml('# header comment\na: 1\n')
+    expect(session.isDirty).toBe(true)
+
+    session.updateFromYaml('a: 1\nbad: true\n')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(session.validateError).toEqual({ message: 'invalid config' })
+
+    const ok = await session.save()
+    expect(ok).toBe(true)
+    expect(session.isDirty).toBe(false)
+    expect(session.validateError).toBeNull()
+
+    session.destroy()
   })
 })

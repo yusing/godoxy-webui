@@ -1,7 +1,9 @@
-import { yaml } from '@codemirror/lang-yaml'
+import { autocompletion } from '@codemirror/autocomplete'
+import { LanguageSupport } from '@codemirror/language'
 import { EditorState, type Extension } from '@codemirror/state'
 import { yamlSchema } from 'codemirror-json-schema-refined/yaml'
 import { parse as parseYAML } from 'yaml'
+import { yamlRulesCompletionSource, yamlWithRulesBlockLanguage } from './yaml-rules'
 
 export interface YamlEditorExtensionOptions {
   schema?: Record<string, unknown>
@@ -9,7 +11,12 @@ export interface YamlEditorExtensionOptions {
 }
 
 export function createYamlExtensions(options: YamlEditorExtensionOptions = {}): Extension[] {
-  const extensions: Extension[] = [yaml()]
+  const extensions: Extension[] = [
+    new LanguageSupport(yamlWithRulesBlockLanguage),
+    autocompletion({
+      override: [yamlRulesCompletionSource],
+    }),
+  ]
 
   if (options.schema) {
     extensions.push(yamlSchema(options.schema as Parameters<typeof yamlSchema>[0]))

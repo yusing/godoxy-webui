@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { Check, Copy } from '@lucide/svelte'
   import type { Compartment, Extension } from '@codemirror/state'
   import type { EditorView } from '@codemirror/view'
+  import { i18n } from '@/i18n/index.svelte'
   import { themeController } from '@/lib/theme.svelte'
+  import { toast } from '@/lib/ui'
   import { cn } from '@/lib/utils'
 
   export type CodeMirrorLanguage = 'rules-block' | 'yaml' | 'yaml-rules' | 'json'
@@ -34,7 +37,24 @@
 
   let containerEl = $state<HTMLDivElement | null>(null)
   let view = $state<EditorView | null>(null)
+  let copied = $state(false)
+  let copiedTimer: ReturnType<typeof setTimeout> | null = null
   let langCompartment: Compartment | null = null
+
+  async function copyContent() {
+    if (!value) return
+    try {
+      await navigator.clipboard.writeText(value)
+      copied = true
+      if (copiedTimer) clearTimeout(copiedTimer)
+      copiedTimer = setTimeout(() => {
+        copied = false
+      }, 1500)
+      toast.success(i18n.t('common.copied'))
+    } catch {
+      // clipboard unavailable
+    }
+  }
   let themeCompartment: Compartment | null = null
   let readOnlyCompartment: Compartment | null = null
   let placeholderCompartment: Compartment | null = null
@@ -339,9 +359,25 @@
 </script>
 
 <div
-  bind:this={containerEl}
   class={cn(
-    'w-full overflow-hidden rounded-md border border-input bg-card focus-within:ring-2 focus-within:ring-ring/40',
+    'relative w-full overflow-hidden rounded-md border border-input bg-card focus-within:ring-2 focus-within:ring-ring/40',
     className
   )}
-></div>
+>
+  {#if readonly && value}
+    <button
+      type="button"
+      onclick={() => void copyContent()}
+      aria-label={i18n.t('common.copy')}
+      title={i18n.t('common.copy')}
+      class="absolute top-2 right-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card/85 text-muted-foreground backdrop-blur-xs transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+    >
+      {#if copied}
+        <Check class="h-3.5 w-3.5 text-tone-running" />
+      {:else}
+        <Copy class="h-3.5 w-3.5" />
+      {/if}
+    </button>
+  {/if}
+  <div bind:this={containerEl} class="h-full w-full"></div>
+</div>

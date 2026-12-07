@@ -73,6 +73,7 @@ export function createDefaultConfigTransport(): ConfigFileTransport {
 export class ConfigDocumentSession<T = Record<string, unknown>> {
   #file = $state<ConfigFileRef>({ type: 'config', filename: 'config.yml' })
   #yamlText = $state('')
+  #originalYamlText = $state('')
   #parsedObject = $state.raw<T | undefined>(undefined)
   #originalObject = $state.raw<T | undefined>(undefined)
   #isLoading = $state(false)
@@ -86,7 +87,8 @@ export class ConfigDocumentSession<T = Record<string, unknown>> {
       this.#file.isNewFile && this.#originalObject === undefined ? null : this.#originalObject
     try {
       const parsed = parseYAML(this.#yamlText)
-      return !dequal(baseline, parsed)
+      if (!dequal(baseline, parsed)) return true
+      return !this.#file.isNewFile && this.#yamlText !== this.#originalYamlText
     } catch {
       return true
     }
@@ -160,6 +162,7 @@ export class ConfigDocumentSession<T = Record<string, unknown>> {
 
     if (file.isNewFile) {
       this.#yamlText = ''
+      this.#originalYamlText = ''
       this.#parsedObject = undefined
       this.#originalObject = undefined
       this.#isLoading = false
@@ -172,11 +175,13 @@ export class ConfigDocumentSession<T = Record<string, unknown>> {
       if (signal.aborted) return
 
       this.#yamlText = content
+      this.#originalYamlText = content
       try {
         const parsed = parseYAML(content) as T
         this.#parsedObject = cloneValue(parsed)
         this.#originalObject = cloneValue(parsed)
         this.#validateError = null
+        void this.validateNow()
       } catch (parseErr) {
         this.#parsedObject = undefined
         this.#originalObject = undefined
@@ -238,8 +243,11 @@ export class ConfigDocumentSession<T = Record<string, unknown>> {
     this.#isSaving = true
     try {
       await this.#transport.setContent(this.#file, this.#yamlText)
+      this.#cancelValidation()
+      this.#validateError = null
       this.#file = { ...this.#file, isNewFile: false }
       this.#originalObject = cloneValue(this.#parsedObject)
+      this.#originalYamlText = this.#yamlText
       this.#savedAt = Date.now()
       return true
     } catch (err) {

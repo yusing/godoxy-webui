@@ -84,8 +84,15 @@
     const q = searchQuery.trim().toLowerCase()
     const order: ConfigFileType[] = ['config', 'provider', 'middleware']
     return order.map((type) => {
-      const list = files[type] ?? []
-      const matched = q ? list.filter((f) => f.toLowerCase().includes(q)) : list
+      const baseList = files[type] ?? []
+      const withUnsaved =
+        activeFile.isNewFile &&
+        activeFile.type === type &&
+        activeFile.filename &&
+        !baseList.includes(activeFile.filename)
+          ? [activeFile.filename, ...baseList]
+          : baseList
+      const matched = q ? withUnsaved.filter((f) => f.toLowerCase().includes(q)) : withUnsaved
       return { type, files: matched }
     })
   })
@@ -295,6 +302,8 @@
             {:else}
               {#each group.files as fname (fname)}
                 {@const isCurrent = activeFile.type === group.type && activeFile.filename === fname}
+                {@const isUnsavedNew =
+                  isCurrent && activeFile.isNewFile && !(files[group.type] ?? []).includes(fname)}
                 <button
                   type="button"
                   onclick={() => onSelectFile(group.type, fname)}
@@ -307,9 +316,16 @@
                   )}
                 >
                   <span class="truncate">{fname}</span>
-                  {#if isCurrent && isDirty}
-                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
-                  {/if}
+                  <span class="flex shrink-0 items-center gap-1.5">
+                    {#if isUnsavedNew}
+                      <Badge variant="secondary" class="px-1 py-0 text-[10px]">
+                        {i18n.t('config.newFileBadge')}
+                      </Badge>
+                    {/if}
+                    {#if isCurrent && isDirty}
+                      <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                    {/if}
+                  </span>
                 </button>
               {/each}
             {/if}

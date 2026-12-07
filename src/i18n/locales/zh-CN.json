@@ -4,6 +4,10 @@
     "logout": "退出登录",
     "backToDashboard": "返回仪表盘"
   },
+  "common": {
+    "copy": "复制",
+    "copied": "已复制"
+  },
   "nav": {
     "home": "首页",
     "apps": "应用",
@@ -686,7 +690,7 @@
       "sslCertKey": "客户端私钥路径",
       "sslProtocols": "允许的 TLS 协议",
       "inboundMtlsProfile": "入站 mTLS 配置集",
-      "noMtlsProfiles": "config.yml 中尚未配置 inbound_mtls_profiles。",
+      "noMtlsProfiles": "config.yml 中尚未配置入站 mTLS 配置集。",
       "hcDisable": "禁用健康检查",
       "hcPath": "健康检查路径",
       "hcUseGet": "使用 GET 替代 HEAD",
@@ -728,13 +732,21 @@
       "duplicated": "已复制为 {{alias}}",
       "duplicateAlias": "路由 \"{{alias}}\" 已存在。",
       "addedRoute": "已添加路由 {{alias}}",
-      "addRouteButton": "添加路由到文件"
+      "addRouteButton": "添加路由到文件",
+      "resetDraft": "重置",
+      "customCidrTooltip": "已配置自定义 CIDR 白名单；请在路由设置中修改。",
+      "chips": {
+        "private": "仅内网",
+        "healthcheck": "健康检查",
+        "dashboard": "仪表盘"
+      }
     },
     "middleware": {
       "newChainPlaceholder": "新中间件链名称...",
       "addChain": "添加链",
       "noChains": "尚未定义任何中间件链。",
-      "deleteChain": "删除链 {{name}}"
+      "deleteChain": "删除链 {{name}}",
+      "renameChain": "链名称"
     }
   },
   "settings": {

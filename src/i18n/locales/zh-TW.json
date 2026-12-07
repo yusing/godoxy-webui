@@ -4,6 +4,10 @@
     "logout": "登出",
     "backToDashboard": "返回儀表板"
   },
+  "common": {
+    "copy": "複製",
+    "copied": "已複製"
+  },
   "nav": {
     "home": "首頁",
     "apps": "應用程式",
@@ -686,7 +690,7 @@
       "sslCertKey": "用戶端私鑰路徑",
       "sslProtocols": "允許的 TLS 協定",
       "inboundMtlsProfile": "入站 mTLS 設定檔",
-      "noMtlsProfiles": "config.yml 中尚未設定 inbound_mtls_profiles。",
+      "noMtlsProfiles": "config.yml 中尚未設定入站 mTLS 設定檔。",
       "hcDisable": "停用健康檢查",
       "hcPath": "健康檢查路徑",
       "hcUseGet": "使用 GET 取代 HEAD",
@@ -728,13 +732,21 @@
       "duplicated": "已複製為 {{alias}}",
       "duplicateAlias": "路由 \"{{alias}}\" 已存在。",
       "addedRoute": "已新增路由 {{alias}}",
-      "addRouteButton": "新增路由至檔案"
+      "addRouteButton": "新增路由至檔案",
+      "resetDraft": "重設",
+      "customCidrTooltip": "已設定自訂 CIDR 白名單；請在路由設定中修改。",
+      "chips": {
+        "private": "僅內網",
+        "healthcheck": "健康檢查",
+        "dashboard": "儀表板"
+      }
     },
     "middleware": {
       "newChainPlaceholder": "新中介軟體鏈名稱...",
       "addChain": "新增鏈",
       "noChains": "尚未定義任何中介軟體鏈。",
-      "deleteChain": "刪除鏈 {{name}}"
+      "deleteChain": "刪除鏈 {{name}}",
+      "renameChain": "鏈名稱"
     }
   },
   "settings": {

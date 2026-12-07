@@ -59,6 +59,21 @@
     onChange(next)
   }
 
+  function renameChain(oldName: string, rawNextName: string): boolean {
+    const trimmed = rawNextName.trim()
+    if (!trimmed || trimmed === oldName || Object.hasOwn(compose, trimmed)) {
+      return false
+    }
+    const next: Record<string, unknown> = {}
+    for (const key of Object.keys(compose)) {
+      if (!Object.hasOwn(compose, key)) continue
+      next[key === oldName ? trimmed : key] = compose[key]
+    }
+    activeChain = trimmed
+    onChange(next)
+    return true
+  }
+
   function updateChainItems(name: string, items: Record<string, unknown>[] | undefined) {
     const next = {
       ...compose,
@@ -131,6 +146,33 @@
     </div>
 
     {#if activeChain}
+      <div class="flex items-center gap-2">
+        <label
+          for="middleware-chain-rename"
+          class="shrink-0 text-xs font-medium text-muted-foreground"
+        >
+          {i18n.t('config.middleware.renameChain')}
+        </label>
+        <Input
+          id="middleware-chain-rename"
+          value={activeChain}
+          aria-label={i18n.t('config.middleware.renameChain')}
+          class="h-8 max-w-xs font-mono text-xs"
+          onblur={(e) => {
+            const input = e.currentTarget as HTMLInputElement
+            if (!renameChain(activeChain, input.value)) {
+              input.value = activeChain
+            }
+          }}
+          onkeydown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              ;(e.currentTarget as HTMLInputElement).blur()
+            }
+          }}
+        />
+      </div>
+
       <NamedListInput
         schema={middlewareItemSchema}
         keyField="use"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { KeyRound, RefreshCw, ShieldCheck, ShieldOff } from '@lucide/svelte'
+  import { KeyRound, ShieldCheck, ShieldOff } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { CertInfo } from '@/lib/api'
@@ -77,15 +77,6 @@
       {/if}
     </div>
     <div class="flex items-center gap-1.5">
-      <Button
-        variant="ghost"
-        size="xs"
-        disabled={loading}
-        onclick={() => void fetchCerts()}
-        aria-label={i18n.t('config.reload')}
-      >
-        <RefreshCw class="h-3.5 w-3.5" />
-      </Button>
       <Button
         variant="outline"
         size="xs"

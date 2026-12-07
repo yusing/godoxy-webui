@@ -1,19 +1,42 @@
 <script lang="ts">
-  import { Activity, Copy, LayoutGrid, Lock, Pencil, Plus, Search, Trash2 } from '@lucide/svelte'
+  import {
+    Activity,
+    CheckCircle2,
+    Copy,
+    LayoutGrid,
+    Lock,
+    Pencil,
+    Plus,
+    RotateCcw,
+    Search,
+    Trash2,
+  } from '@lucide/svelte'
   import { SvelteMap } from 'svelte/reactivity'
+  import { stringify as stringifyYAML } from 'yaml'
   import { i18n } from '@/i18n/index.svelte'
   import type { Route } from '@/lib/api'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
   import HealthBadge from '@/lib/components/common/HealthBadge.svelte'
   import { isPlainRecord } from '@/lib/components/form'
-  import { Button, Card, Input, toast } from '@/lib/ui'
+  import GoDoxyErrorAlert from '@/lib/components/shell/GoDoxyErrorAlert.svelte'
+  import type { GoDoxyErrorInput } from '@/lib/components/shell/error-tree'
+  import { Alert, Button, Card, Input, toast } from '@/lib/ui'
   import { cn } from '@/lib/utils'
-  import { wsManager } from '@/lib/ws-manager.svelte'
+  import { wsManager, type WSSubscription } from '@/lib/ws-manager.svelte'
   import type { HealthStatus } from '@/types/health'
   import type { JSONSchema } from '@/types/schema'
   import RouteEditForm from './RouteEditForm.svelte'
   import RouteEditFormDialog from './RouteEditFormDialog.svelte'
   import { makeDuplicateKey } from './route-form-helpers'
+
+  const DEFAULT_CIDR_ALLOW = [
+    '192.168.0.0/16',
+    '10.0.0.0/16',
+    '127.0.0.1/32',
+    '100.64.0.0/12',
+  ] as const
+
+  type PrivateCidrState = 'on' | 'off' | 'mixed'
 
   interface Props {
     routes: Record<string, unknown>
@@ -39,6 +62,77 @@
   // Persisted draft for "new-route" while switching between route-list and new-route
   let newRouteAlias = $state('')
   let newRouteDraft = $state<Record<string, unknown>>({})
+  let newValidateState = $state<'idle' | 'valid' | 'error'>('idle')
+  let newValidateError = $state<GoDoxyErrorInput>(null)
+  let newWsSub = $state<WSSubscription | null>(null)
+
+  const trimmedNewAlias = $derived(newRouteAlias.trim())
+  const isNewDuplicateAlias = $derived(
+    trimmedNewAlias.length > 0 && Object.hasOwn(routes, trimmedNewAlias)
+  )
+
+  const newValidationYaml = $derived.by(() => {
+    const payload: Record<string, unknown> = { ...newRouteDraft }
+    if (trimmedNewAlias) {
+      payload.alias = trimmedNewAlias
+    }
+    try {
+      return stringifyYAML(payload)
+    } catch {
+      return ''
+    }
+  })
+
+  $effect(() => {
+    if (activeSection !== 'new-route') {
+      newWsSub = null
+      return
+    }
+    const sub = wsManager.subscribe<unknown>({
+      endpoint: '/route/validate',
+      format: 'json',
+      deduplicate: false,
+      onOpen() {
+        if (newValidationYaml) {
+          sub.send(newValidationYaml)
+        }
+      },
+      onMessage(payload) {
+        if (typeof payload === 'object' && payload !== null) {
+          const obj = payload as Record<string, unknown>
+          if ('error' in obj && obj.error) {
+            newValidateState = 'error'
+            newValidateError = obj.error as GoDoxyErrorInput
+            return
+          }
+          if (obj.message === 'route validated') {
+            newValidateState = 'valid'
+            newValidateError = null
+            return
+          }
+        }
+        newValidateState = 'valid'
+        newValidateError = null
+      },
+    })
+    newWsSub = sub
+    return () => {
+      sub.unsubscribe()
+      if (newWsSub === sub) newWsSub = null
+    }
+  })
+
+  $effect(() => {
+    if (activeSection !== 'new-route' || !newWsSub) return
+    const payload = newValidationYaml
+    const sub = newWsSub
+    const timer = setTimeout(() => {
+      if (payload) {
+        sub.send(payload)
+      }
+    }, 200)
+    return () => clearTimeout(timer)
+  })
 
   // Live route status from WS /route/list
   const liveStatusMap = new SvelteMap<string, HealthStatus>()
@@ -114,21 +208,27 @@
     onChange(next)
   }
 
+  function handleResetNewRoute() {
+    newRouteAlias = ''
+    newRouteDraft = {}
+    newValidateState = 'idle'
+    newValidateError = null
+  }
+
   function handleCreateNewRoute() {
-    const trimmed = newRouteAlias.trim()
-    if (!trimmed) return
-    if (Object.hasOwn(routes, trimmed)) {
-      toast.error(i18n.t('config.provider.duplicateAlias', { alias: trimmed }))
+    if (!trimmedNewAlias || isNewDuplicateAlias) {
+      if (isNewDuplicateAlias) {
+        toast.error(i18n.t('config.provider.duplicateAlias', { alias: trimmedNewAlias }))
+      }
       return
     }
     const next = {
       ...routes,
-      [trimmed]: structuredClone($state.snapshot(newRouteDraft)),
+      [trimmedNewAlias]: structuredClone($state.snapshot(newRouteDraft)),
     }
     onChange(next)
-    newRouteAlias = ''
-    newRouteDraft = {}
-    toast.success(i18n.t('config.provider.addedRoute', { alias: trimmed }))
+    handleResetNewRoute()
+    toast.success(i18n.t('config.provider.addedRoute', { alias: trimmedNewAlias }))
     onSwitchSection('route-list')
   }
 
@@ -158,8 +258,20 @@
     return isTemplate ? 'Reverse Proxy Template' : 'Reverse Proxy'
   }
 
-  function isPrivateRoute(rec: Record<string, unknown>): boolean {
-    return rec.bind === '127.0.0.1' || rec.bind === '::1'
+  function getPrivateCidrState(rec: Record<string, unknown>): PrivateCidrState {
+    if (!isPlainRecord(rec.middlewares)) return 'off'
+    const cidr = rec.middlewares.cidr_whitelist
+    if (!isPlainRecord(cidr) || !Array.isArray(cidr.allow) || cidr.allow.length === 0) {
+      return 'off'
+    }
+    const current = cidr.allow.map(String)
+    if (
+      current.length === DEFAULT_CIDR_ALLOW.length &&
+      DEFAULT_CIDR_ALLOW.every((item) => current.includes(item))
+    ) {
+      return 'on'
+    }
+    return 'mixed'
   }
 
   function isHealthcheckEnabled(rec: Record<string, unknown>): boolean {
@@ -188,10 +300,18 @@
 
   function togglePrivate(key: string) {
     updateRouteField(key, (draft) => {
-      if (isPrivateRoute(draft)) {
-        delete draft.bind
+      const state = getPrivateCidrState(draft)
+      if (state === 'mixed') return
+      const mws = isPlainRecord(draft.middlewares) ? { ...draft.middlewares } : {}
+      if (state === 'on') {
+        delete mws.cidr_whitelist
       } else {
-        draft.bind = '127.0.0.1'
+        mws.cidr_whitelist = { allow: [...DEFAULT_CIDR_ALLOW] }
+      }
+      if (Object.keys(mws).length === 0) {
+        delete draft.middlewares
+      } else {
+        draft.middlewares = mws
       }
     })
   }
@@ -240,16 +360,45 @@
           {i18n.t('config.sections.newRoute.description')}
         </p>
       </div>
-      <Button
-        variant="default"
-        size="sm"
-        disabled={!newRouteAlias.trim()}
-        onclick={handleCreateNewRoute}
-      >
-        <Plus class="h-3.5 w-3.5" />
-        <span>{i18n.t('config.provider.addRouteButton')}</span>
-      </Button>
+      <div class="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!newRouteAlias && Object.keys(newRouteDraft).length === 0}
+          onclick={handleResetNewRoute}
+        >
+          <RotateCcw class="h-3.5 w-3.5" />
+          <span>{i18n.t('config.provider.resetDraft')}</span>
+        </Button>
+        <Button
+          variant="default"
+          size="sm"
+          disabled={!trimmedNewAlias || isNewDuplicateAlias}
+          onclick={handleCreateNewRoute}
+        >
+          <Plus class="h-3.5 w-3.5" />
+          <span>{i18n.t('config.provider.addRouteButton')}</span>
+        </Button>
+      </div>
     </div>
+
+    {#if isNewDuplicateAlias}
+      <Alert variant="destructive">
+        {i18n.t('config.provider.duplicateAlias', { alias: trimmedNewAlias })}
+      </Alert>
+    {:else if newValidateState === 'valid'}
+      <Alert variant="success" title={i18n.t('config.routeForm.routeValid')}>
+        {#snippet icon()}
+          <CheckCircle2 class="h-4 w-4" />
+        {/snippet}
+        {i18n.t('config.routeForm.routeValidDesc')}
+      </Alert>
+    {:else if newValidateState === 'error' && newValidateError}
+      <GoDoxyErrorAlert
+        error={newValidateError}
+        title={i18n.t('config.validationError')}
+      />
+    {/if}
 
     <RouteEditForm
       alias={newRouteAlias}
@@ -298,7 +447,8 @@
           {@const scheme = typeof rec.scheme === 'string' && rec.scheme ? rec.scheme : 'http'}
           {@const liveStatus = liveStatusMap.get(key)}
           {@const isStream = scheme === 'tcp' || scheme === 'udp'}
-          {@const priv = isPrivateRoute(rec)}
+          {@const isFS = scheme === 'fileserver'}
+          {@const privState = getPrivateCidrState(rec)}
           {@const hcOn = isHealthcheckEnabled(rec)}
           {@const dashOn = isDashboardEnabled(rec)}
           {@const hpIcon = isPlainRecord(rec.homepage) ? (rec.homepage.icon as string | undefined) : undefined}
@@ -356,20 +506,26 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                aria-pressed={priv}
-                onclick={() => togglePrivate(key)}
-                class={cn(
-                  'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer',
-                  priv
-                    ? 'border-border bg-accent text-foreground'
-                    : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                )}
-              >
-                <Lock class="h-3 w-3" />
-                <span>Private</span>
-              </button>
+              {#if !isStream && !isFS}
+                <button
+                  type="button"
+                  disabled={privState === 'mixed'}
+                  aria-pressed={privState === 'mixed' ? 'mixed' : privState === 'on'}
+                  title={privState === 'mixed' ? i18n.t('config.provider.customCidrTooltip') : undefined}
+                  onclick={() => togglePrivate(key)}
+                  class={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors',
+                    privState === 'mixed'
+                      ? 'cursor-not-allowed border-border/70 bg-muted/40 text-muted-foreground opacity-70'
+                      : privState === 'on'
+                        ? 'cursor-pointer border-border bg-accent text-foreground'
+                        : 'cursor-pointer border-border/50 bg-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                  )}
+                >
+                  <Lock class="h-3 w-3" />
+                  <span>{i18n.t('config.provider.chips.private')}</span>
+                </button>
+              {/if}
               <button
                 type="button"
                 aria-pressed={hcOn}
@@ -382,7 +538,7 @@
                 )}
               >
                 <Activity class="h-3 w-3" />
-                <span>Healthcheck</span>
+                <span>{i18n.t('config.provider.chips.healthcheck')}</span>
               </button>
               {#if !isStream}
                 <button
@@ -397,7 +553,7 @@
                   )}
                 >
                   <LayoutGrid class="h-3 w-3" />
-                  <span>Dashboard</span>
+                  <span>{i18n.t('config.provider.chips.dashboard')}</span>
                 </button>
               {/if}
             </div>
@@ -417,6 +573,7 @@
   bind:open={editDialogOpen}
   initialAlias={editingKey}
   initialRoute={editingRoute}
+  existingAliases={Object.keys(routes).filter((k) => k !== editingKey)}
   {middlewareItemSchema}
   onSave={handleSaveEdited}
 />

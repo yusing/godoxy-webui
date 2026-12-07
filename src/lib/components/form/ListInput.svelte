@@ -3,7 +3,13 @@
   import { i18n } from '@/i18n/index.svelte'
   import { Button, Input, Select, type SelectOption } from '@/lib/ui'
   import { cn } from '@/lib/utils'
-  import { type JSONSchema, getAllowedValues, getDescription, getTitle } from '@/types/schema'
+  import {
+    type JSONSchema,
+    getAllowedValues,
+    getDescription,
+    getTitle,
+    isEnumOnlySchema,
+  } from '@/types/schema'
   import { getItemsSchema, resolveEffectiveSchema } from './schema-helpers'
 
   interface Props {
@@ -39,6 +45,8 @@
   }: Props = $props()
 
   let draft = $state('')
+  const uid = $props.id()
+  const datalistId = `${uid}-suggestions`
 
   const effectiveSchema = $derived(resolveEffectiveSchema(schema))
   const itemSchema = $derived(resolveEffectiveSchema(getItemsSchema(effectiveSchema)))
@@ -49,7 +57,10 @@
   const itemAllowed = $derived(
     getAllowedValues(itemSchema).filter((v): v is string => typeof v === 'string' && v.length > 0)
   )
-  const itemOptions = $derived<SelectOption[]>(itemAllowed.map((v) => ({ value: v, label: v })))
+  const isEnumOnly = $derived(isEnumOnlySchema(itemSchema))
+  const itemOptions = $derived<SelectOption[]>(
+    isEnumOnly ? itemAllowed.map((v) => ({ value: v, label: v })) : []
+  )
 
   const resolvedPlaceholder = $derived.by(() => {
     if (placeholder !== undefined) return placeholder
@@ -140,6 +151,7 @@
               value={item}
               placeholder={resolvedPlaceholder}
               {disabled}
+              list={!isEnumOnly && itemAllowed.length > 0 ? datalistId : undefined}
               aria-label={`${resolvedLabel} #${idx + 1}`}
               oninput={(e) => updateItem(idx, (e.currentTarget as HTMLInputElement).value)}
               class="flex-1 font-mono text-xs"
@@ -168,6 +180,7 @@
         bind:value={draft}
         placeholder={resolvedPlaceholder}
         {disabled}
+        list={!isEnumOnly && itemAllowed.length > 0 ? datalistId : undefined}
         aria-label={addLabel ?? i18n.t('form.addItem')}
         onkeydown={handleDraftKeydown}
         class="flex-1 font-mono text-xs"
@@ -178,4 +191,12 @@
       <span>{addLabel ?? i18n.t('form.add')}</span>
     </Button>
   </div>
+
+  {#if !isEnumOnly && itemAllowed.length > 0}
+    <datalist id={datalistId}>
+      {#each itemAllowed as suggestion (suggestion)}
+        <option value={suggestion}></option>
+      {/each}
+    </datalist>
+  {/if}
 </div>

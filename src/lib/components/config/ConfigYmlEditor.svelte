@@ -11,7 +11,8 @@
     isPlainRecord,
     type FormSectionDef,
   } from '@/lib/components/form'
-  import { Badge, RadioGroup, Switch, type RadioOption } from '@/lib/ui'
+  import { Badge, RadioGroup, Select, Switch, type RadioOption, type SelectOption } from '@/lib/ui'
+  import { getDescription, getTitle, type JSONSchema } from '@/types/schema'
   import AutocertConfigForm from './AutocertConfigForm.svelte'
   import AutocertInfo from './AutocertInfo.svelte'
   import {
@@ -62,6 +63,8 @@
   const providersProps = $derived(cfgProps.providers?.properties ?? {})
   const defaultsProps = $derived(cfgProps.defaults?.properties ?? {})
 
+  const UNSET = '__godoxy_unset__'
+
   const aclObj = $derived<Record<string, unknown>>(isPlainRecord(config.acl) ? config.acl : {})
   const entrypointObj = $derived<Record<string, unknown>>(
     isPlainRecord(config.entrypoint) ? config.entrypoint : {}
@@ -71,6 +74,66 @@
   )
   const defaultsObj = $derived<Record<string, unknown>>(
     isPlainRecord(config.defaults) ? config.defaults : {}
+  )
+
+  const mtlsProfileOptions = $derived.by<SelectOption[]>(() => {
+    const names = isPlainRecord(config.inbound_mtls_profiles)
+      ? Object.keys(config.inbound_mtls_profiles).filter(Boolean)
+      : []
+    const current =
+      typeof entrypointObj.inbound_mtls_profile === 'string'
+        ? entrypointObj.inbound_mtls_profile
+        : ''
+    if (current && !names.includes(current)) {
+      names.push(current)
+    }
+    return [
+      { value: UNSET, label: i18n.t('form.noneOption') },
+      ...names.map((name) => ({ value: name, label: name })),
+    ]
+  })
+
+  const notificationProviderNames = $derived.by<string[]>(() => {
+    const raw = providersObj.notification
+    if (!Array.isArray(raw)) return []
+    const names: string[] = []
+    for (const item of raw) {
+      if (!isPlainRecord(item)) continue
+      const candidate =
+        (typeof item.name === 'string' && item.name.trim()) ||
+        (typeof item.provider === 'string' && item.provider.trim()) ||
+        ''
+      if (candidate && !names.includes(candidate)) {
+        names.push(candidate)
+      }
+    }
+    return names
+  })
+
+  const aclNotifyObj = $derived<Record<string, unknown>>(
+    isPlainRecord(aclObj.notify) ? aclObj.notify : {}
+  )
+  const aclNotifyProps = $derived(aclProps.notify?.properties ?? {})
+  const aclNotifyToSchema = $derived.by<JSONSchema | undefined>(() => {
+    const base = aclNotifyProps.to
+    if (!base || notificationProviderNames.length === 0) return base
+    return {
+      ...base,
+      items: {
+        anyOf: [
+          { type: 'string' },
+          ...notificationProviderNames.map((name) => ({ type: 'string', const: name })),
+        ],
+      },
+    }
+  })
+
+  const proxyProtocolObj = $derived<Record<string, unknown>>(
+    isPlainRecord(entrypointObj.proxy_protocol) ? entrypointObj.proxy_protocol : {}
+  )
+  const proxyProtocolProps = $derived(entrypointProps.proxy_protocol?.properties ?? {})
+  const proxyProtocolMode = $derived(
+    typeof proxyProtocolObj.mode === 'string' ? proxyProtocolObj.mode : undefined
   )
 
   const aclDefaultOptions = $derived<RadioOption[]>([
@@ -224,12 +287,44 @@
           onChange={(val) => updateAcl('deny', val)}
         />
 
-        <div class="rounded-md border border-border bg-muted/20 p-3.5">
-          <MapInput
-            schema={aclProps.notify}
-            fieldKey="notify"
-            value={isPlainRecord(aclObj.notify) ? aclObj.notify : undefined}
-            onChange={(val) => updateAcl('notify', val)}
+        <div class="space-y-3 rounded-md border border-border bg-muted/20 p-3.5">
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold text-foreground">
+              {getTitle(aclProps.notify, 'notify', i18n.tSchema)}
+            </div>
+            {#if getDescription(aclProps.notify, i18n.tSchema)}
+              <p class="text-xs text-muted-foreground">
+                {getDescription(aclProps.notify, i18n.tSchema)}
+              </p>
+            {/if}
+          </div>
+          <FieldInput
+            schema={aclNotifyProps.include_allowed}
+            fieldKey="include_allowed"
+            value={aclNotifyObj.include_allowed}
+            onChange={(val) => {
+              const next = { ...aclNotifyObj, include_allowed: val }
+              updateAcl('notify', cleanRecord(next))
+            }}
+          />
+          <FieldInput
+            schema={aclNotifyProps.interval}
+            fieldKey="interval"
+            value={aclNotifyObj.interval}
+            onChange={(val) => {
+              const next = { ...aclNotifyObj, interval: val }
+              updateAcl('notify', cleanRecord(next))
+            }}
+          />
+          <ListInput
+            schema={aclNotifyToSchema}
+            fieldKey="to"
+            values={Array.isArray(aclNotifyObj.to) ? aclNotifyObj.to.map(String) : undefined}
+            placeholder={notificationProviderNames[0] ?? 'discord'}
+            onChange={(val) => {
+              const next = { ...aclNotifyObj, to: val }
+              updateAcl('notify', cleanRecord(next))
+            }}
           />
         </div>
 
@@ -244,12 +339,30 @@
       </div>
     {:else if section.id === 'entrypoint'}
       <div class="space-y-4">
-        <FieldInput
-          schema={entrypointProps.inbound_mtls_profile}
-          fieldKey="inbound_mtls_profile"
-          value={entrypointObj.inbound_mtls_profile}
-          onChange={(val) => updateEntrypoint('inbound_mtls_profile', val)}
-        />
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-foreground">
+            {getTitle(entrypointProps.inbound_mtls_profile, 'inbound_mtls_profile', i18n.tSchema)}
+          </div>
+          <Select
+            value={typeof entrypointObj.inbound_mtls_profile === 'string' &&
+            entrypointObj.inbound_mtls_profile
+              ? entrypointObj.inbound_mtls_profile
+              : UNSET}
+            options={mtlsProfileOptions}
+            ariaLabel={getTitle(
+              entrypointProps.inbound_mtls_profile,
+              'inbound_mtls_profile',
+              i18n.tSchema
+            )}
+            onValueChange={(val) =>
+              updateEntrypoint('inbound_mtls_profile', val === UNSET ? undefined : val)}
+          />
+          {#if getDescription(entrypointProps.inbound_mtls_profile, i18n.tSchema)}
+            <p class="text-xs text-muted-foreground">
+              {getDescription(entrypointProps.inbound_mtls_profile, i18n.tSchema)}
+            </p>
+          {/if}
+        </div>
 
         <FieldInput
           schema={entrypointProps.strict_sni}
@@ -258,37 +371,77 @@
           onChange={(val) => updateEntrypoint('strict_sni', val)}
         />
 
-        <div class="rounded-md border border-border bg-muted/20 p-3.5">
-          <MapInput
-            schema={entrypointProps.proxy_protocol}
-            fieldKey="proxy_protocol"
-            value={isPlainRecord(entrypointObj.proxy_protocol)
-              ? entrypointObj.proxy_protocol
-              : undefined}
-            onChange={(val) => updateEntrypoint('proxy_protocol', val)}
+        <div class="space-y-3 rounded-md border border-border bg-muted/20 p-3.5">
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold text-foreground">
+              {getTitle(entrypointProps.proxy_protocol, 'proxy_protocol', i18n.tSchema)}
+            </div>
+            {#if getDescription(entrypointProps.proxy_protocol, i18n.tSchema)}
+              <p class="text-xs text-muted-foreground">
+                {getDescription(entrypointProps.proxy_protocol, i18n.tSchema)}
+              </p>
+            {/if}
+          </div>
+          <FieldInput
+            schema={proxyProtocolProps.mode}
+            fieldKey="mode"
+            value={proxyProtocolMode}
+            onChange={(val) => {
+              if (val === undefined) {
+                updateEntrypoint('proxy_protocol', undefined)
+                return
+              }
+              const next: Record<string, unknown> = {
+                ...proxyProtocolObj,
+                mode: val,
+              }
+              if (val === 'disabled') {
+                delete next.trusted_proxies
+              }
+              updateEntrypoint('proxy_protocol', cleanRecord(next))
+            }}
           />
+          {#if proxyProtocolMode !== 'disabled'}
+            <ListInput
+              schema={proxyProtocolProps.trusted_proxies}
+              fieldKey="trusted_proxies"
+              values={Array.isArray(proxyProtocolObj.trusted_proxies)
+                ? proxyProtocolObj.trusted_proxies.map(String)
+                : undefined}
+              placeholder="10.0.0.0/8"
+              onChange={(val) => {
+                const next: Record<string, unknown> = {
+                  ...proxyProtocolObj,
+                  trusted_proxies: val,
+                }
+                updateEntrypoint('proxy_protocol', cleanRecord(next))
+              }}
+            />
+          {/if}
         </div>
 
-        <div class="flex items-start justify-between gap-4 rounded-md border border-border/70 bg-muted/15 px-3 py-2.5">
-          <div class="min-w-0 space-y-0.5">
-            <div class="flex items-center gap-2 text-xs font-medium text-foreground">
-              <span>{i18n.t('config.entrypoint.supportProxyProtocol')}</span>
-              <Badge variant="warning" class="text-[10px]">
-                {i18n.t('config.deprecated')}
-              </Badge>
+        {#if entrypointObj.support_proxy_protocol !== undefined}
+          <div class="flex items-start justify-between gap-4 rounded-md border border-border/70 bg-muted/15 px-3 py-2.5">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 text-xs font-medium text-foreground">
+                <span>{i18n.t('config.entrypoint.supportProxyProtocol')}</span>
+                <Badge variant="warning" class="text-[10px]">
+                  {i18n.t('config.deprecated')}
+                </Badge>
+              </div>
+              <p class="text-xs text-muted-foreground">
+                {i18n.t('config.entrypoint.supportProxyProtocolDesc')}
+              </p>
             </div>
-            <p class="text-xs text-muted-foreground">
-              {i18n.t('config.entrypoint.supportProxyProtocolDesc')}
-            </p>
+            <Switch
+              checked={entrypointObj.support_proxy_protocol === true}
+              ariaLabel={i18n.t('config.entrypoint.supportProxyProtocol')}
+              onCheckedChange={(checked) =>
+                updateEntrypoint('support_proxy_protocol', checked ? true : undefined)
+              }
+            />
           </div>
-          <Switch
-            checked={entrypointObj.support_proxy_protocol === true}
-            ariaLabel={i18n.t('config.entrypoint.supportProxyProtocol')}
-            onCheckedChange={(checked) =>
-              updateEntrypoint('support_proxy_protocol', checked ? true : undefined)
-            }
-          />
-        </div>
+        {/if}
 
         <div class="rounded-md border border-border bg-muted/20 p-3.5">
           <MapInput

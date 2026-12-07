@@ -16,6 +16,7 @@
     open?: boolean
     initialAlias: string
     initialRoute: Record<string, unknown>
+    existingAliases?: string[]
     middlewareItemSchema?: JSONSchema | null
     onSave: (alias: string, route: Record<string, unknown>) => void
   }
@@ -24,6 +25,7 @@
     open = $bindable(false),
     initialAlias,
     initialRoute,
+    existingAliases = [],
     middlewareItemSchema,
     onSave,
   }: Props = $props()
@@ -35,6 +37,12 @@
   let validateError = $state<GoDoxyErrorInput>(null)
   let wsSub = $state<WSSubscription | null>(null)
   let formScrollEl = $state<HTMLDivElement | null>(null)
+  let mobileFormScrollEl = $state<HTMLDivElement | null>(null)
+
+  const trimmedAlias = $derived(draftAlias.trim())
+  const isDuplicateAlias = $derived(
+    trimmedAlias.length > 0 && existingAliases.includes(trimmedAlias)
+  )
 
   $effect(() => {
     if (open) {
@@ -126,8 +134,7 @@
   })
 
   function handleSave() {
-    const trimmedAlias = draftAlias.trim()
-    if (!trimmedAlias) return
+    if (!trimmedAlias || isDuplicateAlias) return
     onSave(trimmedAlias, draftRoute)
     open = false
   }
@@ -223,12 +230,13 @@
           {i18n.t('config.routeForm.previewAndValidate')}
         </button>
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <div bind:this={mobileFormScrollEl} class="min-h-0 flex-1 overflow-y-auto">
         {#if mobileView === 'form'}
           <RouteEditForm
             alias={draftAlias}
             route={draftRoute}
             {middlewareItemSchema}
+            scrollRoot={mobileFormScrollEl}
             onAliasChange={(next) => {
               draftAlias = next
             }}
@@ -244,6 +252,11 @@
   {/if}
 
   {#snippet footer()}
+    {#if isDuplicateAlias}
+      <p class="mr-auto text-xs text-destructive">
+        {i18n.t('config.provider.duplicateAlias', { alias: trimmedAlias })}
+      </p>
+    {/if}
     <Button
       variant="ghost"
       size="sm"
@@ -253,7 +266,12 @@
     >
       {i18n.t('dirtyGuard.cancel')}
     </Button>
-    <Button variant="default" size="sm" disabled={!draftAlias.trim()} onclick={handleSave}>
+    <Button
+      variant="default"
+      size="sm"
+      disabled={!trimmedAlias || isDuplicateAlias}
+      onclick={handleSave}
+    >
       {i18n.t('config.routeForm.applyChanges')}
     </Button>
   {/snippet}

@@ -4,6 +4,10 @@
     "logout": "Logout",
     "backToDashboard": "Back to Dashboard"
   },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
   "nav": {
     "home": "Home",
     "apps": "Apps",
@@ -686,7 +690,7 @@
       "sslCertKey": "Client Private Key Path",
       "sslProtocols": "Allowed TLS Protocols",
       "inboundMtlsProfile": "Inbound mTLS Profile",
-      "noMtlsProfiles": "No inbound_mtls_profiles configured in config.yml.",
+      "noMtlsProfiles": "No inbound mTLS profiles configured in config.yml.",
       "hcDisable": "Disable Healthcheck",
       "hcPath": "Healthcheck Path",
       "hcUseGet": "Use GET instead of HEAD",
@@ -728,13 +732,21 @@
       "duplicated": "Duplicated as {{alias}}",
       "duplicateAlias": "Route \"{{alias}}\" already exists.",
       "addedRoute": "Added route {{alias}}",
-      "addRouteButton": "Add Route to File"
+      "addRouteButton": "Add Route to File",
+      "resetDraft": "Reset",
+      "customCidrTooltip": "Custom CIDR allowlist configured; edit in route settings.",
+      "chips": {
+        "private": "Private",
+        "healthcheck": "Healthcheck",
+        "dashboard": "Dashboard"
+      }
     },
     "middleware": {
       "newChainPlaceholder": "New middleware chain name...",
       "addChain": "Add Chain",
       "noChains": "No middleware chains defined yet.",
-      "deleteChain": "Delete chain {{name}}"
+      "deleteChain": "Delete chain {{name}}",
+      "renameChain": "Chain Name"
     }
   },
   "settings": {

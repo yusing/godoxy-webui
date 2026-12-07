@@ -10,6 +10,7 @@
     getDescription,
     getInputType,
     getTitle,
+    isEnumOnlySchema,
   } from '@/types/schema'
   import { resolveEffectiveSchema } from './schema-helpers'
 
@@ -46,6 +47,8 @@
   const UNSET_SENTINEL = '__godoxy_unset__'
 
   let revealSecret = $state(false)
+  const uid = $props.id()
+  const datalistId = `${uid}-suggestions`
 
   const effectiveSchema = $derived(resolveEffectiveSchema(schema))
   const resolvedLabel = $derived(label ?? getTitle(effectiveSchema, fieldKey, i18n.tSchema))
@@ -59,6 +62,7 @@
       (v): v is string | number => v !== null && typeof v !== 'boolean'
     )
   )
+  const isEnumOnly = $derived(isEnumOnlySchema(effectiveSchema))
 
   const isSecretField = $derived(
     sensitive ||
@@ -179,7 +183,7 @@
       </div>
     {/if}
 
-    {#if allowedValues.length > 0}
+    {#if isEnumOnly && allowedValues.length > 0}
       <Select
         value={currentSelectValue}
         options={selectOptions}
@@ -231,10 +235,18 @@
         type="text"
         value={currentTextValue}
         placeholder={resolvedPlaceholder}
+        list={!isEnumOnly && allowedValues.length > 0 ? datalistId : undefined}
         {disabled}
         aria-label={resolvedLabel}
         oninput={handleTextInput}
       />
+      {#if !isEnumOnly && allowedValues.length > 0}
+        <datalist id={datalistId}>
+          {#each allowedValues as suggestion (suggestion)}
+            <option value={String(suggestion)}></option>
+          {/each}
+        </datalist>
+      {/if}
     {/if}
 
     {#if resolvedDescription}

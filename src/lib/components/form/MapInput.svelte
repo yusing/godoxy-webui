@@ -10,6 +10,8 @@
     getInputType,
     getRequired,
     getTitle,
+    hasObjectAndStringBranches,
+    resolveValueSchema,
   } from '@/types/schema'
   import FieldInput from './FieldInput.svelte'
   import ListInput from './ListInput.svelte'
@@ -75,6 +77,7 @@
   )
   const additionalType = $derived(getInputType(additionalSchema))
   const additionalIsObject = $derived(additionalType === 'object')
+  const allowsMixedObjectAndString = $derived(hasObjectAndStringBranches(additionalSchema))
 
   const resolvedLabel = $derived(
     label ?? (fieldKey ? getTitle(effectiveSchema, fieldKey, i18n.tSchema) : '')
@@ -124,16 +127,41 @@
     emitRecord(next)
   }
 
+  function renameDynamicKey(oldKey: string, rawNextKey: string): boolean {
+    const trimmed = rawNextKey.trim()
+    if (!trimmed || trimmed === oldKey || Object.hasOwn(recordValue, trimmed)) {
+      return false
+    }
+    const next: Record<string, unknown> = {}
+    for (const key of Object.keys(recordValue)) {
+      if (!Object.hasOwn(recordValue, key)) continue
+      if (key === oldKey) {
+        next[trimmed] = recordValue[key]
+      } else {
+        next[key] = recordValue[key]
+      }
+    }
+    if (collapsedKeys.has(oldKey)) {
+      collapsedKeys.delete(oldKey)
+      collapsedKeys.add(trimmed)
+    }
+    emitRecord(next)
+    return true
+  }
+
   function addDynamicEntry() {
     const trimmedKey = newKey.trim()
     if (!trimmedKey || Object.hasOwn(recordValue, trimmedKey)) return
     const next = { ...recordValue }
-    if (additionalIsObject) {
+    const trimmedVal = newVal.trim()
+    if (allowsMixedObjectAndString) {
+      next[trimmedKey] = trimmedVal.length > 0 ? trimmedVal : {}
+    } else if (additionalIsObject) {
       next[trimmedKey] = {}
     } else if (additionalType === 'array') {
       next[trimmedKey] = []
     } else {
-      next[trimmedKey] = newVal.trim()
+      next[trimmedKey] = trimmedVal
     }
     newKey = ''
     newVal = ''
@@ -208,24 +236,50 @@
   {#if hasAdditional}
     <div class="space-y-2">
       {#each dynamicEntries as [entryKey, entryVal] (entryKey)}
-        {#if additionalIsObject}
+        {@const entrySchema = resolveValueSchema(additionalSchema, entryVal)}
+        {@const entryType = getInputType(entrySchema)}
+        {@const entryIsObject = allowsMixedObjectAndString
+          ? isPlainRecord(entryVal)
+          : entryType === 'object' || isPlainRecord(entryVal)}
+        {#if entryIsObject}
           {@const isCollapsed = collapsedKeys.has(entryKey)}
           <div class="rounded-md border border-border bg-card">
             <div
               class="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2"
             >
-              <button
-                type="button"
-                onclick={() => toggleCollapse(entryKey)}
-                class="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-semibold text-foreground cursor-pointer"
-              >
-                {#if isCollapsed}
-                  <ChevronRight class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                {:else}
-                  <ChevronDown class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                {/if}
-                <span class="truncate font-mono">{entryKey}</span>
-              </button>
+              <div class="flex min-w-0 flex-1 items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick={() => toggleCollapse(entryKey)}
+                  aria-expanded={!isCollapsed}
+                  aria-label={entryKey}
+                  class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {#if isCollapsed}
+                    <ChevronRight class="h-3.5 w-3.5" />
+                  {:else}
+                    <ChevronDown class="h-3.5 w-3.5" />
+                  {/if}
+                </button>
+                <Input
+                  value={entryKey}
+                  {disabled}
+                  aria-label={keyPlaceholder ?? i18n.t('form.keyPlaceholder')}
+                  class="h-7 max-w-[14rem] font-mono text-xs font-semibold"
+                  onblur={(e) => {
+                    const input = e.currentTarget as HTMLInputElement
+                    if (!renameDynamicKey(entryKey, input.value)) {
+                      input.value = entryKey
+                    }
+                  }}
+                  onkeydown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      ;(e.currentTarget as HTMLInputElement).blur()
+                    }
+                  }}
+                />
+              </div>
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -240,7 +294,7 @@
             {#if !isCollapsed}
               <div class="p-3">
                 <MapInputSelf
-                  schema={additionalSchema}
+                  schema={entrySchema}
                   value={isPlainRecord(entryVal) ? entryVal : {}}
                   setUndefinedWhenEmpty={false}
                   {disabled}
@@ -249,12 +303,27 @@
               </div>
             {/if}
           </div>
-        {:else if additionalType === 'array'}
+        {:else if entryType === 'array'}
           <div class="rounded-md border border-border bg-card p-3">
             <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="truncate font-mono text-xs font-semibold text-foreground">
-                {entryKey}
-              </span>
+              <Input
+                value={entryKey}
+                {disabled}
+                aria-label={keyPlaceholder ?? i18n.t('form.keyPlaceholder')}
+                class="h-7 max-w-[14rem] font-mono text-xs font-semibold"
+                onblur={(e) => {
+                  const input = e.currentTarget as HTMLInputElement
+                  if (!renameDynamicKey(entryKey, input.value)) {
+                    input.value = entryKey
+                  }
+                }}
+                onkeydown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    ;(e.currentTarget as HTMLInputElement).blur()
+                  }
+                }}
+              />
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -267,7 +336,7 @@
               </Button>
             </div>
             <ListInput
-              schema={additionalSchema}
+              schema={entrySchema}
               values={Array.isArray(entryVal) ? entryVal.map(String) : []}
               setUndefinedWhenEmpty={false}
               {disabled}
@@ -276,15 +345,28 @@
           </div>
         {:else}
           <div class="flex items-center gap-1.5">
-            <div
-              class="flex h-9 min-w-[7rem] max-w-[12rem] shrink-0 items-center truncate rounded-md border border-border bg-muted/50 px-2.5 font-mono text-xs font-medium text-foreground"
+            <Input
+              value={entryKey}
+              {disabled}
               title={entryKey}
-            >
-              {entryKey}
-            </div>
+              aria-label={keyPlaceholder ?? i18n.t('form.keyPlaceholder')}
+              class="h-9 min-w-[7rem] max-w-[12rem] shrink-0 font-mono text-xs font-medium"
+              onblur={(e) => {
+                const input = e.currentTarget as HTMLInputElement
+                if (!renameDynamicKey(entryKey, input.value)) {
+                  input.value = entryKey
+                }
+              }}
+              onkeydown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  ;(e.currentTarget as HTMLInputElement).blur()
+                }
+              }}
+            />
             <div class="min-w-0 flex-1">
               <FieldInput
-                schema={additionalSchema}
+                schema={entrySchema}
                 label=""
                 value={entryVal}
                 placeholder={valuePlaceholder}
@@ -320,7 +402,7 @@
           }}
           class="min-w-[8rem] flex-1 font-mono text-xs"
         />
-        {#if !additionalIsObject && additionalType !== 'array'}
+        {#if allowsMixedObjectAndString || (!additionalIsObject && additionalType !== 'array')}
           <Input
             bind:value={newVal}
             placeholder={valuePlaceholder ?? i18n.t('form.valuePlaceholder')}
