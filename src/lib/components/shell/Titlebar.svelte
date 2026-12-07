@@ -86,25 +86,25 @@
       case 'idle':
         return {
           dot: 'bg-muted-foreground/60',
-          pill: 'border-border bg-muted/60 text-muted-foreground',
+          pill: '',
           label: i18n.t('status.idle'),
         }
       case 'connected':
         return {
           dot: 'bg-tone-running',
-          pill: 'border-tone-running/25 bg-tone-running/10 text-tone-running',
+          pill: '',
           label: i18n.t('status.connected'),
         }
       case 'reconnecting':
         return {
           dot: 'bg-tone-napping animate-pulse',
-          pill: 'border-tone-napping/30 bg-tone-napping/10 text-tone-napping hover:bg-tone-napping/20 cursor-pointer',
+          pill: 'hover:bg-accent hover:text-foreground cursor-pointer',
           label: i18n.t('status.reconnecting'),
         }
       default:
         return {
           dot: 'bg-tone-stopped',
-          pill: 'border-tone-stopped/30 bg-tone-stopped/10 text-tone-stopped hover:bg-tone-stopped/20 cursor-pointer',
+          pill: 'hover:bg-accent hover:text-foreground cursor-pointer',
           label: i18n.t('status.offline'),
         }
     }
@@ -178,7 +178,7 @@
         href={releasesUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground tabular-nums transition-colors hover:border-primary/40 hover:text-foreground sm:inline-flex"
+        class="hidden font-mono text-[11px] font-medium text-muted-foreground tabular-nums transition-colors hover:text-foreground sm:inline-flex"
       >
         {version}
       </a>
@@ -236,7 +236,7 @@
             }
           }}
           class={cn(
-            'inline-flex h-7 items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium transition-colors',
+            'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors',
             wsPillStyles.pill
           )}
         >
@@ -366,7 +366,7 @@
         onclick={() => {
           mobileMenuOpen = false
         }}
-        class="inline-flex w-fit rounded-full border border-border bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground tabular-nums"
+        class="inline-flex w-fit font-mono text-xs text-muted-foreground tabular-nums hover:text-foreground"
       >
         {version}
       </a>

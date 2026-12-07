@@ -37,49 +37,33 @@
     }
   })
 
-  const styles: Record<NormalizedHealth, { dot: string; badge: string }> = {
-    healthy: {
-      dot: 'bg-tone-running',
-      badge: 'border-tone-running/30 bg-tone-running/12 text-tone-running',
-    },
-    unhealthy: {
-      dot: 'bg-tone-stopped',
-      badge: 'border-tone-stopped/30 bg-tone-stopped/12 text-tone-stopped',
-    },
-    napping: {
-      dot: 'bg-tone-napping',
-      badge: 'border-tone-napping/30 bg-tone-napping/12 text-tone-napping',
-    },
-    starting: {
-      dot: 'bg-tone-starting animate-pulse',
-      badge: 'border-tone-starting/30 bg-tone-starting/12 text-tone-starting',
-    },
-    unknown: {
-      dot: 'bg-muted-foreground/60',
-      badge: 'border-border bg-muted text-muted-foreground',
-    },
+  const dotClasses: Record<NormalizedHealth, string> = {
+    healthy: 'bg-tone-running',
+    unhealthy: 'bg-tone-stopped',
+    napping: 'bg-tone-napping',
+    starting: 'bg-tone-starting animate-pulse',
+    unknown: 'bg-muted-foreground/60',
   }
 
   const fullLabel = $derived(i18n.t(`health.${normalized}`))
   const displayLabel = $derived(compact ? i18n.t(`health.compact.${normalized}`) : fullLabel)
 </script>
 
+<!-- Same dot + muted text style as the shared Badge. -->
 <span
   class={cn(
-    'inline-flex items-center gap-1.5 rounded-full border font-medium leading-none whitespace-nowrap',
+    'inline-flex items-center gap-1.5 font-medium leading-none whitespace-nowrap text-muted-foreground',
     compact
-      ? 'px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide'
+      ? 'font-mono text-[10px] font-semibold tracking-wide'
       : size === 'sm'
-        ? 'px-2 py-0.5 text-[11px]'
-        : 'px-2.5 py-1 text-xs',
-    styles[normalized].badge,
+        ? 'text-[11px]'
+        : 'text-xs',
     className
   )}
   title={fullLabel}
 >
-  {#if !compact}
-    <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', styles[normalized].dot)}></span>
-  {/if}
+  <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', dotClasses[normalized])} aria-hidden="true"
+  ></span>
   {#if showLabel}
     <span>{displayLabel}</span>
   {/if}

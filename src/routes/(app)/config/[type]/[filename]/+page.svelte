@@ -453,7 +453,7 @@
             >
               <span>{i18n.t('config.tabs.validation')}</span>
               {#if session.validateError}
-                <Badge variant="destructive" class="h-4 px-1 text-[10px]">1</Badge>
+                <Badge variant="destructive" class="text-[10px]">1</Badge>
               {/if}
             </button>
           </div>

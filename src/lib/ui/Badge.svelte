@@ -21,26 +21,40 @@
 
   let { variant = 'default', class: className = '', children, ...rest }: Props = $props()
 
-  const variantClasses: Record<BadgeVariant, string> = {
-    default: 'bg-primary text-primary-foreground border-transparent',
-    secondary: 'bg-secondary text-secondary-foreground border-transparent',
-    outline: 'bg-transparent text-foreground border-border',
-    destructive: 'bg-destructive/15 text-destructive border-destructive/30',
-    success: 'bg-success/15 text-success border-success/30',
-    warning: 'bg-warning/15 text-warning border-warning/30',
-    info: 'bg-info/15 text-info border-info/30',
-    muted: 'bg-muted text-muted-foreground border-border/60',
+  // Status variants render a colored dot before muted text. Neutral variants
+  // (counts, versions, labels) render plain text: a dot there carries no meaning.
+  const dotClasses: Partial<Record<BadgeVariant, string>> = {
+    destructive: 'bg-destructive',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    info: 'bg-info',
   }
+
+  const textClasses: Record<BadgeVariant, string> = {
+    default: 'text-foreground',
+    secondary: 'text-foreground',
+    outline: 'text-foreground',
+    destructive: 'text-muted-foreground',
+    success: 'text-muted-foreground',
+    warning: 'text-muted-foreground',
+    info: 'text-muted-foreground',
+    muted: 'text-muted-foreground',
+  }
+
+  const dotClass = $derived(dotClasses[variant])
 </script>
 
 <span
   class={cn(
-    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium leading-tight whitespace-nowrap',
-    variantClasses[variant],
+    'inline-flex items-center gap-1.5 text-xs font-medium leading-tight whitespace-nowrap',
+    textClasses[variant],
     className
   )}
   {...rest}
 >
+  {#if dotClass}
+    <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', dotClass)} aria-hidden="true"></span>
+  {/if}
   {@render children?.()}
 </span>
 

@@ -169,7 +169,7 @@
         <Activity class="h-4 w-4 shrink-0 text-primary" />
         <h2 class="text-sm font-semibold leading-none">{i18n.t('home.events.title')}</h2>
         <span
-          class="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums"
+          class="text-[11px] font-medium text-muted-foreground tabular-nums"
         >
           {events.length}
         </span>
@@ -195,7 +195,7 @@
           <div class="flex items-center gap-2">
             <h2 class="text-sm font-semibold leading-none">{i18n.t('home.events.title')}</h2>
             <span
-              class="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums"
+              class="text-[11px] font-medium text-muted-foreground tabular-nums"
             >
               {events.length}
             </span>
@@ -258,7 +258,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <Badge variant={toneToBadgeVariant(item.tone)} class="px-1.5 py-0 text-[10px]">
+                    <Badge variant={toneToBadgeVariant(item.tone)} class="text-[10px]">
                       {item.badge}
                     </Badge>
                     {#if item.routeAlias}

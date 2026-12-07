@@ -286,7 +286,7 @@
                 <Badge
                   variant={uptimeBadgeVariant(status)}
                   title={uptimeStatusTitle(status)}
-                  class="px-1.5 py-0 font-mono text-[10px] tabular-nums"
+                  class="font-mono text-[10px] tabular-nums"
                 >
                   {formatPercent(uptime.uptime)}
                 </Badge>

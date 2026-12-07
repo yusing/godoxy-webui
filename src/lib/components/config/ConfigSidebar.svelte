@@ -152,7 +152,7 @@
                 <Layers class="h-3.5 w-3.5" />
               {/if}
               <span>{i18n.t(`config.fileTypes.${group.type}`)}</span>
-              <Badge variant="outline" class="ml-auto px-1.5 py-0 text-[10px]">
+              <Badge variant="outline" class="ml-auto text-[10px] tabular-nums">
                 {group.files.length}
               </Badge>
             </div>
@@ -179,7 +179,7 @@
                   <span class="truncate">{fname}</span>
                   <span class="flex shrink-0 items-center gap-1.5">
                     {#if isUnsavedNew}
-                      <Badge variant="secondary" class="px-1 py-0 text-[10px]">
+                      <Badge variant="secondary" class="text-[10px]">
                         {i18n.t('config.newFileBadge')}
                       </Badge>
                     {/if}
