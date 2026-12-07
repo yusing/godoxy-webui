@@ -3,6 +3,7 @@
   import { page } from '$app/state'
   import type { Snippet } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
+  import { Badge, type BadgeVariant } from '@/lib/ui'
   import { cn } from '@/lib/utils'
 
   export interface FormSectionDef {
@@ -10,6 +11,8 @@
     label: string
     description?: string
     dirty?: boolean
+    badge?: string
+    badgeVariant?: BadgeVariant
   }
 
   interface Props {
@@ -187,19 +190,24 @@
     </nav>
   {/if}
 
-  <div class={cn('min-w-0 flex-1 space-y-6', contentClass)}>
+  <div class={cn('min-w-0 flex-1 divide-y divide-border/60', contentClass)}>
     {#each sections as section (section.id)}
       <section
         use:registerSection={section.id}
         data-section-id={section.id}
         class={cn(
-          'space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5',
+          'space-y-4 py-5 first:pt-0 last:pb-0',
           scrollRoot === null ? 'scroll-mt-16' : 'scroll-mt-14'
         )}
       >
-        <div class="space-y-0.5 border-b border-border/70 pb-3">
-          <div class="flex items-center gap-2">
+        <div class="space-y-0.5 pb-1">
+          <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-sm font-semibold text-foreground">{section.label}</h2>
+            {#if section.badge}
+              <Badge variant={section.badgeVariant ?? 'muted'} class="text-[10px]">
+                {section.badge}
+              </Badge>
+            {/if}
             {#if section.dirty}
               <span class="h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
             {/if}

@@ -174,7 +174,7 @@
           ? resolveBranchByKey(itemSchema, keyField, itemKey)
           : itemSchema}
         {@const isCollapsed = collapsedIndices.has(idx)}
-        <div class="rounded-lg border border-border bg-card">
+        <div class="rounded-md border-l-2 border-border/70 bg-muted/25">
           <div class="flex items-center justify-between gap-2 px-3 py-2">
             <button
               type="button"
@@ -226,7 +226,7 @@
           </div>
 
           {#if !isCollapsed}
-            <div class="space-y-3 border-t border-border/70 p-3">
+            <div class="space-y-3 border-t border-border/50 p-3">
               {#if isUnionItem}
                 <div class="space-y-1.5">
                   <div class="text-xs font-medium text-foreground">
@@ -281,7 +281,7 @@
         class="w-48"
       />
     {/if}
-    <Button variant="outline" size="sm" {disabled} onclick={addItem}>
+    <Button variant="outline" size="sm" {disabled} onclick={addItem} class="h-9 shrink-0">
       <Plus class="h-3.5 w-3.5" />
       <span>{addLabel ?? i18n.t('form.add')}</span>
     </Button>

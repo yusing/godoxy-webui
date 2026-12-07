@@ -243,17 +243,15 @@
           : entryType === 'object' || isPlainRecord(entryVal)}
         {#if entryIsObject}
           {@const isCollapsed = collapsedKeys.has(entryKey)}
-          <div class="rounded-md border border-border bg-card">
-            <div
-              class="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2"
-            >
+          <div class="rounded-md border-l-2 border-border/70 bg-muted/25 pl-3 pr-2.5 py-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2">
               <div class="flex min-w-0 flex-1 items-center gap-1.5">
                 <button
                   type="button"
                   onclick={() => toggleCollapse(entryKey)}
                   aria-expanded={!isCollapsed}
                   aria-label={entryKey}
-                  class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                  class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   {#if isCollapsed}
                     <ChevronRight class="h-3.5 w-3.5" />
@@ -265,7 +263,7 @@
                   value={entryKey}
                   {disabled}
                   aria-label={keyPlaceholder ?? i18n.t('form.keyPlaceholder')}
-                  class="h-7 max-w-[14rem] font-mono text-xs font-semibold"
+                  class="h-8 max-w-[14rem] font-mono text-xs font-semibold"
                   onblur={(e) => {
                     const input = e.currentTarget as HTMLInputElement
                     if (!renameDynamicKey(entryKey, input.value)) {
@@ -286,13 +284,13 @@
                 {disabled}
                 aria-label={i18n.t('form.removeItem')}
                 onclick={() => removeDynamicKey(entryKey)}
-                class="h-6 w-6 text-muted-foreground hover:text-destructive"
+                class="h-7 w-7 text-muted-foreground hover:text-destructive"
               >
                 <Trash2 class="h-3.5 w-3.5" />
               </Button>
             </div>
             {#if !isCollapsed}
-              <div class="p-3">
+              <div class="border-t border-border/50 pt-2.5">
                 <MapInputSelf
                   schema={entrySchema}
                   value={isPlainRecord(entryVal) ? entryVal : {}}
@@ -304,13 +302,13 @@
             {/if}
           </div>
         {:else if entryType === 'array'}
-          <div class="rounded-md border border-border bg-card p-3">
+          <div class="rounded-md border-l-2 border-border/70 bg-muted/25 pl-3 pr-2.5 py-2.5">
             <div class="mb-2 flex items-center justify-between gap-2">
               <Input
                 value={entryKey}
                 {disabled}
                 aria-label={keyPlaceholder ?? i18n.t('form.keyPlaceholder')}
-                class="h-7 max-w-[14rem] font-mono text-xs font-semibold"
+                class="h-8 max-w-[14rem] font-mono text-xs font-semibold"
                 onblur={(e) => {
                   const input = e.currentTarget as HTMLInputElement
                   if (!renameDynamicKey(entryKey, input.value)) {
@@ -330,7 +328,7 @@
                 {disabled}
                 aria-label={i18n.t('form.removeItem')}
                 onclick={() => removeDynamicKey(entryKey)}
-                class="h-6 w-6 text-muted-foreground hover:text-destructive"
+                class="h-7 w-7 text-muted-foreground hover:text-destructive"
               >
                 <Trash2 class="h-3.5 w-3.5" />
               </Button>
@@ -422,7 +420,7 @@
           size="sm"
           disabled={disabled || !newKey.trim() || Object.hasOwn(recordValue, newKey.trim())}
           onclick={addDynamicEntry}
-          class="shrink-0"
+          class="h-9 shrink-0"
         >
           <Plus class="h-3.5 w-3.5" />
           <span>{addLabel ?? i18n.t('form.add')}</span>

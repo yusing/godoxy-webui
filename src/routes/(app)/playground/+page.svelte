@@ -157,6 +157,7 @@
 
   async function runPlayground() {
     if (running) return
+    rightTab = 'results'
     commitStatusCodeInput()
     if (!rules.trim()) {
       result = null
@@ -194,10 +195,17 @@
     }
   })
 
+  let rightTab = $state<'results' | 'quickRef'>('results')
+
   const tabItems = $derived([
     { value: 'rules', label: i18n.t('playground.tabs.rules') },
     { value: 'request', label: i18n.t('playground.tabs.mockRequest') },
     { value: 'response', label: i18n.t('playground.tabs.mockResponse') },
+  ])
+
+  const rightTabItems = $derived([
+    { value: 'results', label: i18n.t('playground.results.title') },
+    { value: 'quickRef', label: i18n.t('playground.quickRef.title') },
   ])
 </script>
 
@@ -482,8 +490,14 @@
   </div>
 
   <!-- Right Column: Results & Quick Reference -->
-  <div class="min-h-0 space-y-4 p-4 xl:overflow-y-auto">
-    <ResultsDisplay {result} loading={running} {requestError} />
-    <QuickReferenceCard />
+  <div class="min-h-0 p-4 xl:overflow-y-auto">
+    <Tabs bind:value={rightTab} items={rightTabItems} class="space-y-3">
+      <TabsPrimitive.Content value="results" class="outline-none">
+        <ResultsDisplay {result} loading={running} {requestError} />
+      </TabsPrimitive.Content>
+      <TabsPrimitive.Content value="quickRef" class="outline-none">
+        <QuickReferenceCard />
+      </TabsPrimitive.Content>
+    </Tabs>
   </div>
 </div>

@@ -535,6 +535,8 @@
     "deprecated": "Deprecated",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
+    "showYaml": "Show YAML",
+    "hideYaml": "Hide YAML",
     "sectionsHeading": "Sections",
     "filesHeading": "Files",
     "searchFiles": "Search files...",
@@ -724,6 +726,14 @@
       "startEndpoint": "Start Endpoint",
       "noLoadingPage": "Disable Loading Page",
       "dependsOn": "Depends On (comma-separated)",
+      "hints": {
+        "scheme": "Transport protocol used when proxying upstream traffic.",
+        "alias": "Subdomain prefix or hostname key used to match incoming requests.",
+        "host": "Target container IP, hostname, or LAN address.",
+        "listenPort": "Public entrypoint port to bind (optional for HTTP/HTTPS).",
+        "proxyPort": "Internal backend service port to forward traffic to.",
+        "hcPath": "HTTP path queried by periodic health probes."
+      },
       "sections": {
         "general": "General",
         "fileserver": "File Server",
@@ -765,6 +775,10 @@
   "settings": {
     "title": "Settings",
     "description": "Manage UI preferences and GoDoxy WebUI route settings.",
+    "scope": {
+      "local": "Saved in browser",
+      "server": "Saved to config.yml"
+    },
     "sections": {
       "appearance": {
         "title": "Appearance",

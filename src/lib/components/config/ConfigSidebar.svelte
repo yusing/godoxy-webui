@@ -1,14 +1,9 @@
 <script lang="ts">
   import {
-    Check,
     FileCode2,
     FilePlus2,
     FolderCog,
-    GitCompare,
     Layers,
-    Loader2,
-    RefreshCw,
-    Save,
     Search,
   } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
@@ -29,16 +24,16 @@
     sections: readonly ConfigSectionMeta[]
     activeSection: string
     changedPaths: string[]
-    isDirty: boolean
-    isSaving: boolean
-    saveJustSucceeded: boolean
-    isLoading: boolean
+    isDirty?: boolean
+    isSaving?: boolean
+    saveJustSucceeded?: boolean
+    isLoading?: boolean
     onSelectSection: (sectionId: string) => void
     onSelectFile: (type: ConfigFileType, filename: string) => void
     onCreateFile: (type: 'provider' | 'middleware', filename: string) => void
-    onReload: () => void
-    onOpenDiff: () => void
-    onSave: () => void
+    onReload?: () => void
+    onOpenDiff?: () => void
+    onSave?: () => void
   }
 
   let {
@@ -47,16 +42,10 @@
     sections,
     activeSection,
     changedPaths,
-    isDirty,
-    isSaving,
-    saveJustSucceeded,
-    isLoading,
+    isDirty = false,
     onSelectSection,
     onSelectFile,
     onCreateFile,
-    onReload,
-    onOpenDiff,
-    onSave,
   }: Props = $props()
 
   let searchQuery = $state('')
@@ -168,65 +157,6 @@
         </div>
       </form>
     </Popover>
-
-    <Tooltip text={i18n.t('config.reload')}>
-      {#snippet children({ props })}
-        <Button
-          {...props}
-          variant="outline"
-          size="icon-sm"
-          disabled={isLoading}
-          aria-label={i18n.t('config.reload')}
-          onclick={onReload}
-        >
-          <RefreshCw class={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
-        </Button>
-      {/snippet}
-    </Tooltip>
-
-    <Tooltip text={i18n.t('config.diff.button')}>
-      {#snippet children({ props })}
-        <Button
-          {...props}
-          variant="outline"
-          size="icon-sm"
-          class="relative"
-          aria-label={i18n.t('config.diff.button')}
-          onclick={onOpenDiff}
-        >
-          <GitCompare class="h-3.5 w-3.5" />
-          {#if changedPaths.length > 0}
-            <span
-              class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
-            >
-              {changedPaths.length}
-            </span>
-          {/if}
-        </Button>
-      {/snippet}
-    </Tooltip>
-
-    <Button
-      variant={isDirty ? 'default' : 'outline'}
-      size="sm"
-      disabled={isSaving || (!isDirty && !activeFile.isNewFile)}
-      onclick={onSave}
-      class="ml-auto h-8 gap-1.5 px-2.5 text-xs"
-    >
-      {#if isSaving}
-        <Loader2 class="h-3.5 w-3.5 animate-spin" />
-        <span>{i18n.t('config.saving')}</span>
-      {:else if saveJustSucceeded}
-        <Check class="h-3.5 w-3.5 text-tone-running" />
-        <span>{i18n.t('config.saved')}</span>
-      {:else}
-        <Save class="h-3.5 w-3.5" />
-        <span>{i18n.t('config.save')}</span>
-        <kbd class="hidden rounded border border-current/25 px-1 font-mono text-[10px] sm:inline">
-          ⌘S
-        </kbd>
-      {/if}
-    </Button>
   </div>
 
   <div class="min-h-0 flex-1 overflow-y-auto p-2.5 space-y-4">

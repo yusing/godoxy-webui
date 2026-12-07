@@ -108,21 +108,29 @@
       id: 'appearance',
       label: i18n.t('settings.sections.appearance.title'),
       description: i18n.t('settings.sections.appearance.description'),
+      badge: i18n.t('settings.scope.local'),
+      badgeVariant: 'muted',
     },
     {
       id: 'apps',
       label: i18n.t('settings.sections.apps.title'),
       description: i18n.t('settings.sections.apps.description'),
+      badge: i18n.t('settings.scope.local'),
+      badgeVariant: 'muted',
     },
     {
       id: 'routes-list',
       label: i18n.t('settings.sections.routesList.title'),
       description: i18n.t('settings.sections.routesList.description'),
+      badge: i18n.t('settings.scope.local'),
+      badgeVariant: 'muted',
     },
     {
       id: 'webui-route',
       label: i18n.t('settings.sections.webuiRoute.title'),
       description: i18n.t('settings.sections.webuiRoute.description'),
+      badge: i18n.t('settings.scope.server'),
+      badgeVariant: 'info',
       dirty: webuiSession.isDirty,
     },
   ])
@@ -434,7 +442,7 @@
             {webuiSession.loadError}
           </Alert>
         {:else}
-          <div class="space-y-5">
+          <div class="space-y-5 rounded-lg border border-primary/25 bg-primary/[0.03] p-4 sm:p-5">
             <ListInput
               label={i18n.t('settings.webuiRoute.aliases')}
               description={i18n.t('settings.webuiRoute.aliasesDesc')}
@@ -460,7 +468,7 @@
               />
             </div>
 
-            <div class="rounded-md border border-border bg-muted/20 p-3.5">
+            <div class="rounded-md border-l-2 border-border/70 bg-muted/25 p-3.5">
               <MapInput
                 schema={webuiAccessLogSchema}
                 fieldKey="access_log"

@@ -287,7 +287,7 @@
           onChange={(val) => updateAcl('deny', val)}
         />
 
-        <div class="space-y-3 rounded-md border border-border bg-muted/20 p-3.5">
+        <div class="space-y-3 rounded-md border-l-2 border-border/70 bg-muted/25 p-3.5">
           <div class="space-y-0.5">
             <div class="text-xs font-semibold text-foreground">
               {getTitle(aclProps.notify, 'notify', i18n.tSchema)}
@@ -328,7 +328,7 @@
           />
         </div>
 
-        <div class="rounded-md border border-border bg-muted/20 p-3.5">
+        <div class="rounded-md border-l-2 border-border/70 bg-muted/25 p-3.5">
           <MapInput
             schema={aclProps.log}
             fieldKey="log"
@@ -371,7 +371,7 @@
           onChange={(val) => updateEntrypoint('strict_sni', val)}
         />
 
-        <div class="space-y-3 rounded-md border border-border bg-muted/20 p-3.5">
+        <div class="space-y-3 rounded-md border-l-2 border-border/70 bg-muted/25 p-3.5">
           <div class="space-y-0.5">
             <div class="text-xs font-semibold text-foreground">
               {getTitle(entrypointProps.proxy_protocol, 'proxy_protocol', i18n.tSchema)}
@@ -443,7 +443,7 @@
           </div>
         {/if}
 
-        <div class="rounded-md border border-border bg-muted/20 p-3.5">
+        <div class="rounded-md border-l-2 border-border/70 bg-muted/25 p-3.5">
           <MapInput
             schema={entrypointProps.access_log}
             fieldKey="access_log"

@@ -535,6 +535,8 @@
     "deprecated": "已弃用",
     "collapseSidebar": "收起侧边栏",
     "expandSidebar": "展开侧边栏",
+    "showYaml": "显示 YAML",
+    "hideYaml": "隐藏 YAML",
     "sectionsHeading": "配置分区",
     "filesHeading": "配置文件",
     "searchFiles": "搜索文件...",
@@ -724,6 +726,14 @@
       "startEndpoint": "启动端点",
       "noLoadingPage": "禁用加载页",
       "dependsOn": "依赖服务（逗号分隔）",
+      "hints": {
+        "scheme": "转发上游流量时使用的传输协议。",
+        "alias": "用于匹配入站请求的子域名前缀或主机名。",
+        "host": "目标容器 IP、主机名或局域网地址。",
+        "listenPort": "监听入口端口（HTTP/HTTPS 可留空）。",
+        "proxyPort": "转发目标的后端服务端口。",
+        "hcPath": "定期健康检查请求访问的 HTTP 路径。"
+      },
       "sections": {
         "general": "常规",
         "fileserver": "文件服务器",
@@ -765,6 +775,10 @@
   "settings": {
     "title": "设置",
     "description": "管理界面偏好设置与 GoDoxy WebUI 路由配置。",
+    "scope": {
+      "local": "保存在浏览器",
+      "server": "保存至 config.yml"
+    },
     "sections": {
       "appearance": {
         "title": "外观",

@@ -223,6 +223,7 @@
             ariaLabel={i18n.t('config.routeForm.scheme')}
             onValueChange={(val) => updateField('scheme', val === 'http' ? undefined : val)}
           />
+          <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.scheme')}</p>
         </div>
 
         <div class="space-y-1.5">
@@ -238,6 +239,7 @@
             aria-label={i18n.t('config.routeForm.alias')}
             oninput={(e) => onAliasChange?.((e.currentTarget as HTMLInputElement).value)}
           />
+          <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.alias')}</p>
         </div>
 
         {#if isHTTP || isStream}
@@ -265,6 +267,7 @@
               aria-label={i18n.t('config.routeForm.host')}
               oninput={(e) => updateField('host', (e.currentTarget as HTMLInputElement).value)}
             />
+            <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.host')}</p>
           </div>
 
           <div class="space-y-1.5">
@@ -278,6 +281,7 @@
               aria-label={i18n.t('config.routeForm.listenPort')}
               oninput={(e) => updatePort((e.currentTarget as HTMLInputElement).value, parsedPort.proxyPort)}
             />
+            <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.listenPort')}</p>
           </div>
 
           <div class="space-y-1.5">
@@ -291,6 +295,7 @@
               aria-label={i18n.t('config.routeForm.proxyPort')}
               oninput={(e) => updatePort(parsedPort.listenPort, (e.currentTarget as HTMLInputElement).value)}
             />
+            <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.proxyPort')}</p>
           </div>
 
           <div class="space-y-1.5 @md:col-span-2">
@@ -608,6 +613,7 @@
                 placeholder="/"
                 oninput={(e) => updateNested('healthcheck', 'path', (e.currentTarget as HTMLInputElement).value)}
               />
+              <p class="text-[11px] text-muted-foreground">{i18n.t('config.routeForm.hints.hcPath')}</p>
             </div>
 
             <div class="flex items-center justify-between gap-3 @md:pt-5">

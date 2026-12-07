@@ -535,6 +535,8 @@
     "deprecated": "已棄用",
     "collapseSidebar": "收合側邊欄",
     "expandSidebar": "展開側邊欄",
+    "showYaml": "顯示 YAML",
+    "hideYaml": "隱藏 YAML",
     "sectionsHeading": "設定分區",
     "filesHeading": "設定檔案",
     "searchFiles": "搜尋檔案...",
@@ -724,6 +726,14 @@
       "startEndpoint": "啟動端點",
       "noLoadingPage": "停用載入頁面",
       "dependsOn": "相依服務（以逗號分隔）",
+      "hints": {
+        "scheme": "轉發上游流量時使用的傳輸通訊協定。",
+        "alias": "用於比對連入請求的子網域前綴或主機名稱。",
+        "host": "目標容器 IP、主機名稱或區域網路位址。",
+        "listenPort": "監聽入口連接埠（HTTP/HTTPS 可留空）。",
+        "proxyPort": "轉發目標的後端服務連接埠。",
+        "hcPath": "定期健康檢查請求存取的 HTTP 路徑。"
+      },
       "sections": {
         "general": "一般",
         "fileserver": "檔案伺服器",
@@ -765,6 +775,10 @@
   "settings": {
     "title": "設定",
     "description": "管理介面偏好設定與 GoDoxy WebUI 路由設定。",
+    "scope": {
+      "local": "儲存於瀏覽器",
+      "server": "儲存至 config.yml"
+    },
     "sections": {
       "appearance": {
         "title": "外觀",
