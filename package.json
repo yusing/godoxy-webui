@@ -15,7 +15,7 @@
     "lint": "oxlint && eslint \"src/**/*.svelte\" \".storybook/**/*.svelte\"",
     "storybook": "storybook dev -p 6006",
     "test": "bun test && bun run test:stories",
-    "test:stories": "vitest run --project=storybook",
+    "test:stories": "playwright install chromium && vitest run --project=storybook",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {

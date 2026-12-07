@@ -69,9 +69,11 @@
           primaryFailed = true
         },
         onClose: (event) => {
-          if (!primaryLoaded && !event.wasClean) {
-            primaryFailed = true
-          }
+          if (primaryLoaded) return
+          // A clean close before any message means the server has no series for
+          // this metric (e.g. no GPU); show it as empty instead of loading forever.
+          if (event.wasClean) primaryLoaded = true
+          else primaryFailed = true
         },
         onMessage: (payload) => {
           const agg = unwrapSystemInfoAggregate(payload)
@@ -96,9 +98,9 @@
             secondaryFailed = true
           },
           onClose: (event) => {
-            if (!secondaryLoaded && !event.wasClean) {
-              secondaryFailed = true
-            }
+            if (secondaryLoaded) return
+            if (event.wasClean) secondaryLoaded = true
+            else secondaryFailed = true
           },
           onMessage: (payload) => {
             const agg = unwrapSystemInfoAggregate(payload)
