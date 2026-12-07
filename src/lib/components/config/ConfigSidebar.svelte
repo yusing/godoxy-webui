@@ -1,20 +1,10 @@
 <script lang="ts">
-  import {
-    FileCode2,
-    FilePlus2,
-    FolderCog,
-    Layers,
-    Search,
-  } from '@lucide/svelte'
+  import { FileCode2, FolderCog, Layers, Search } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { ConfigFileRef, ConfigFileType } from '@/lib/config-session.svelte'
-  import { Badge, Button, Input, Popover, RadioGroup, Tooltip, type RadioOption } from '@/lib/ui'
+  import { Badge, Input } from '@/lib/ui'
   import { cn } from '@/lib/utils'
-  import {
-    sectionHasChanges,
-    validateNewConfigFilename,
-    type ConfigSectionMeta,
-  } from './config-helpers'
+  import { sectionHasChanges, type ConfigSectionMeta } from './config-helpers'
 
   export type FileListMap = Record<ConfigFileType, string[]>
 
@@ -25,15 +15,8 @@
     activeSection: string
     changedPaths: string[]
     isDirty?: boolean
-    isSaving?: boolean
-    saveJustSucceeded?: boolean
-    isLoading?: boolean
     onSelectSection: (sectionId: string) => void
     onSelectFile: (type: ConfigFileType, filename: string) => void
-    onCreateFile: (type: 'provider' | 'middleware', filename: string) => void
-    onReload?: () => void
-    onOpenDiff?: () => void
-    onSave?: () => void
   }
 
   let {
@@ -45,29 +28,9 @@
     isDirty = false,
     onSelectSection,
     onSelectFile,
-    onCreateFile,
   }: Props = $props()
 
   let searchQuery = $state('')
-  let addOpen = $state(false)
-  let newFileType = $state<'provider' | 'middleware'>('provider')
-  let newFileName = $state('')
-
-  const newFileTypeOptions = $derived<RadioOption[]>([
-    { value: 'provider', label: i18n.t('config.fileTypes.provider') },
-    { value: 'middleware', label: i18n.t('config.fileTypes.middleware') },
-  ])
-
-  const newFileValidation = $derived(
-    validateNewConfigFilename(newFileName, files[newFileType] ?? [])
-  )
-
-  const newFileErrorText = $derived.by(() => {
-    if (!newFileName.trim()) return ''
-    if (newFileValidation === 'invalid') return i18n.t('config.addFile.invalidName')
-    if (newFileValidation === 'duplicate') return i18n.t('config.addFile.duplicateName')
-    return ''
-  })
 
   const filteredGroups = $derived.by(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -85,80 +48,9 @@
       return { type, files: matched }
     })
   })
-
-  function handleCreateSubmit(event: SubmitEvent) {
-    event.preventDefault()
-    if (newFileValidation !== null) return
-    const target = `${newFileName.trim()}.yml`
-    const targetType = newFileType
-    addOpen = false
-    newFileName = ''
-    onCreateFile(targetType, target)
-  }
 </script>
 
 <div class="flex h-full min-h-0 flex-col">
-  <!-- Toolbar -->
-  <div class="flex flex-wrap items-center gap-1 border-b border-border p-2.5">
-    <Popover bind:open={addOpen} align="start">
-      {#snippet trigger({ props })}
-        <Tooltip text={i18n.t('config.addFile.trigger')}>
-          {#snippet children({ props: tipProps })}
-            <Button
-              {...props}
-              {...tipProps}
-              variant="outline"
-              size="icon-sm"
-              aria-label={i18n.t('config.addFile.trigger')}
-            >
-              <FilePlus2 class="h-3.5 w-3.5" />
-            </Button>
-          {/snippet}
-        </Tooltip>
-      {/snippet}
-      <form onsubmit={handleCreateSubmit} class="space-y-3">
-        <div class="text-xs font-semibold text-foreground">{i18n.t('config.addFile.title')}</div>
-        <RadioGroup
-          value={newFileType}
-          options={newFileTypeOptions}
-          orientation="horizontal"
-          onValueChange={(v) => {
-            if (v === 'provider' || v === 'middleware') newFileType = v
-          }}
-        />
-        <div class="space-y-1">
-          <div class="flex items-center gap-1">
-            <Input
-              bind:value={newFileName}
-              placeholder={i18n.t('config.addFile.placeholder')}
-              aria-label={i18n.t('config.addFile.placeholder')}
-              class="h-8 font-mono text-xs"
-            />
-            <span class="shrink-0 font-mono text-xs text-muted-foreground">.yml</span>
-          </div>
-          {#if newFileErrorText}
-            <p class="text-[11px] text-destructive">{newFileErrorText}</p>
-          {/if}
-        </div>
-        <div class="flex justify-end gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onclick={() => {
-              addOpen = false
-            }}
-          >
-            {i18n.t('dirtyGuard.cancel')}
-          </Button>
-          <Button type="submit" size="xs" disabled={newFileValidation !== null}>
-            {i18n.t('config.addFile.create')}
-          </Button>
-        </div>
-      </form>
-    </Popover>
-  </div>
-
   <div class="min-h-0 flex-1 overflow-y-auto p-2.5 space-y-4">
     <!-- Active file sections -->
     <div class="space-y-1">

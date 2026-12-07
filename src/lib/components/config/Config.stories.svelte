@@ -12,6 +12,7 @@
   import type { JSONSchema } from '@/types/schema'
   import AutocertConfigForm from './AutocertConfigForm.svelte'
   import { CONFIG_SECTIONS, type LoadedConfigSchemas } from './config-helpers'
+  import ConfigAddFileButton from './ConfigAddFileButton.svelte'
   import ConfigSidebar from './ConfigSidebar.svelte'
   import ConfigYmlEditor from './ConfigYmlEditor.svelte'
   import DiffReviewModal from './DiffReviewModal.svelte'
@@ -116,15 +117,21 @@
       {activeSection}
       changedPaths={['autocert.domains', 'match_domains']}
       isDirty={true}
-      isSaving={false}
-      saveJustSucceeded={false}
-      isLoading={false}
       onSelectSection={(id) => (activeSection = id)}
       onSelectFile={(type, filename) => toast(`Opened ${type}/${filename}`)}
+    />
+  </div>
+</Story>
+
+<Story name="ConfigAddFileButton">
+  <div class="flex justify-end p-2">
+    <ConfigAddFileButton
+      files={{
+        config: ['config.yml'],
+        provider: ['homelab.yml', 'media.yml'],
+        middleware: ['security.yml'],
+      }}
       onCreateFile={(type, filename) => toast(`Created ${type}/${filename}`)}
-      onReload={() => toast('Reloaded config')}
-      onOpenDiff={() => (diffOpen = true)}
-      onSave={() => toast.success('Saved config.yml')}
     />
   </div>
 </Story>

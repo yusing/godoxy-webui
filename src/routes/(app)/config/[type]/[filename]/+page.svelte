@@ -18,6 +18,7 @@
   import { i18n } from '@/i18n/index.svelte'
   import { api } from '@/lib/api-client'
   import CodeMirrorEditor from '@/lib/components/common/CodeMirrorEditor.svelte'
+  import ConfigAddFileButton from '@/lib/components/config/ConfigAddFileButton.svelte'
   import ConfigSidebar, { type FileListMap } from '@/lib/components/config/ConfigSidebar.svelte'
   import ConfigYmlEditor from '@/lib/components/config/ConfigYmlEditor.svelte'
   import DiffReviewModal from '@/lib/components/config/DiffReviewModal.svelte'
@@ -331,17 +332,8 @@
     {activeSection}
     changedPaths={session.changedPaths}
     isDirty={session.isDirty}
-    isSaving={session.isSaving}
-    {saveJustSucceeded}
-    isLoading={session.isLoading}
     onSelectSection={handleSelectSection}
     onSelectFile={handleSelectFile}
-    onCreateFile={handleCreateFile}
-    onReload={handleReload}
-    onOpenDiff={() => {
-      diffOpen = true
-    }}
-    onSave={() => void handleSave()}
   />
 {/snippet}
 
@@ -356,22 +348,6 @@
     </Sheet>
   {:else if !sidebarCollapsed}
     <aside class="flex w-[280px] shrink-0 flex-col border-r border-border bg-card/50">
-      <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-        <span class="truncate font-mono text-xs font-semibold text-foreground">
-          {routeFilename}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={i18n.t('config.collapseSidebar')}
-          onclick={() => {
-            sidebarCollapsed = true
-          }}
-          class="h-7 w-7"
-        >
-          <PanelLeftClose class="h-4 w-4" />
-        </Button>
-      </div>
       <div class="min-h-0 flex-1">
         {@render sidebarContent()}
       </div>
@@ -397,6 +373,18 @@
             class="h-7 w-7 shrink-0"
           >
             <PanelLeftOpen class="h-4 w-4" />
+          </Button>
+        {:else}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={i18n.t('config.collapseSidebar')}
+            onclick={() => {
+              sidebarCollapsed = true
+            }}
+            class="h-7 w-7 shrink-0"
+          >
+            <PanelLeftClose class="h-4 w-4" />
           </Button>
         {/if}
         <span class="truncate font-mono text-xs font-semibold text-foreground">
@@ -483,6 +471,8 @@
             <span>{showYamlPane ? i18n.t('config.hideYaml') : i18n.t('config.showYaml')}</span>
           </Button>
         {/if}
+
+        <ConfigAddFileButton {files} onCreateFile={handleCreateFile} />
 
         <Tooltip text={i18n.t('config.reload')}>
           {#snippet children({ props })}
