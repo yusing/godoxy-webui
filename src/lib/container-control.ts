@@ -35,7 +35,15 @@ export function resolveContainerControlTarget(
 export function getProxmoxActionAvailability(
   status?: string | null
 ): ContainerActionAvailability {
-  const isRunning = status?.toLowerCase() === 'running'
+  const normalized = status?.trim().toLowerCase()
+  if (!normalized) {
+    return {
+      canStart: false,
+      canStop: false,
+      canRestart: false,
+    }
+  }
+  const isRunning = normalized === 'running'
   return {
     canStart: !isRunning,
     canStop: isRunning,

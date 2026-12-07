@@ -15,27 +15,37 @@
   } from '@/lib/format'
   import { themeController } from '@/lib/theme.svelte'
   import { Badge, Card } from '@/lib/ui'
+  import { cn } from '@/lib/utils'
   import ContainerControls from './ContainerControls.svelte'
   import RouteLatencyChart from './RouteLatencyChart.svelte'
   import RouteLogsCard from './RouteLogsCard.svelte'
   import RouteStatsBar from './RouteStatsBar.svelte'
+  import type { RoutesUptimePeriod } from './routes-store.svelte'
+
+  const UPTIME_PERIODS: readonly RoutesUptimePeriod[] = ['5m', '15m', '1h', '1d', '1mo']
 
   interface Props {
     route: RouteWithPublicURLs
     uptime?: RouteUptimeAggregate | null
+    uptimePeriod?: RoutesUptimePeriod
+    onPeriodChange?: (period: RoutesUptimePeriod) => void
   }
 
-  let { route, uptime = null }: Props = $props()
+  let {
+    route,
+    uptime = null,
+    uptimePeriod = '1h',
+    onPeriodChange,
+  }: Props = $props()
 
   let proxmoxStatus = $state<string | null>(null)
   let highlightedRulesHtml = $state<string | null>(null)
 
   const displayName = $derived(route.homepage?.name?.trim() || route.alias)
   const isStream = $derived(route.scheme === 'tcp' || route.scheme === 'udp')
+  const isHttpLike = $derived(!isStream && route.scheme !== 'fileserver')
   const showHomepageCard = $derived(!isStream && !route.excluded)
-  const showPortsCard = $derived(
-    isStream || Boolean(route.port?.listening || route.port?.proxy)
-  )
+  const showPortsCard = $derived(isStream || Boolean(route.port?.listening))
 
   const rulesSourceText = $derived.by(() => {
     if (!route.rules || route.rules.length === 0) return ''
@@ -43,8 +53,13 @@
       .map((rule) => {
         const lines: string[] = []
         if (rule.name) lines.push(`# ${rule.name}`)
-        if (rule.on) lines.push(`on ${rule.on}`)
-        if (rule.do) lines.push(`do ${rule.do}`)
+        const condition = rule.on?.trim() || 'default'
+        const body = (rule.do || '')
+          .trim()
+          .split('\n')
+          .map((line) => `  ${line}`)
+          .join('\n')
+        lines.push(`${condition} {\n${body}\n}`)
         return lines.join('\n')
       })
       .join('\n\n')
@@ -95,18 +110,38 @@
     }
   })
 
+  const lbConfig = $derived(route.load_balance ?? route.health?.extra?.config ?? null)
+  const lbOptionsYaml = $derived.by(() => {
+    if (!lbConfig?.options || Object.keys(lbConfig.options).length === 0) return ''
+    try {
+      return stringifyYaml(lbConfig.options).trim()
+    } catch {
+      return JSON.stringify(lbConfig.options, null, 2)
+    }
+  })
+
   const poolEntries = $derived.by(() => {
     const pool = route.health?.extra?.pool
     if (!pool || typeof pool !== 'object') return []
-    return Object.entries(pool).map(([name, val]) => {
+    return Object.entries(pool).map(([key, val]) => {
       const rec = val && typeof val === 'object' ? (val as Record<string, unknown>) : {}
+      const display = typeof rec.name === 'string' && rec.name.trim() ? rec.name.trim() : key
       return {
-        name,
+        key,
+        name: display,
         status: typeof rec.status === 'string' ? rec.status : 'unknown',
         latency: typeof rec.latency === 'number' ? rec.latency : null,
+        uptime: typeof rec.uptime === 'number' ? rec.uptime : null,
+        detail: typeof rec.detail === 'string' ? rec.detail : '',
         url: typeof rec.url === 'string' ? rec.url : '',
       }
     })
+  })
+
+  const liveSleepIn = $derived.by(() => {
+    const h = route.health as unknown as { sleep_in?: unknown; status?: string } | null | undefined
+    if (!h || h.status !== 'healthy') return 0
+    return typeof h.sleep_in === 'number' && h.sleep_in > 0 ? h.sleep_in : 0
   })
 
   const containerLabels = $derived(
@@ -155,8 +190,26 @@
           <HealthBadge status={route.health?.status ?? uptime?.current_status} />
           {#if uptime}
             <Badge variant="muted" class="font-mono text-xs tabular-nums">
-              {formatPercent(uptime.uptime)}
+              {formatPercent(uptime.uptime)} ({uptimePeriod})
             </Badge>
+          {/if}
+          {#if onPeriodChange}
+            <div class="inline-flex items-center rounded-md border border-border bg-muted/60 p-0.5">
+              {#each UPTIME_PERIODS as p (p)}
+                <button
+                  type="button"
+                  onclick={() => onPeriodChange(p)}
+                  class={cn(
+                    'rounded-sm px-1.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer',
+                    uptimePeriod === p
+                      ? 'bg-card font-medium text-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {p}
+                </button>
+              {/each}
+            </div>
           {/if}
           {#if route.excluded}
             <Badge variant="warning">{i18n.t('routes.cards.excluded')}</Badge>
@@ -194,6 +247,11 @@
 
         <dt class="text-muted-foreground">{i18n.t('routes.cards.scheme')}</dt>
         <dd><Badge variant="outline" class="font-mono uppercase">{route.scheme}</Badge></dd>
+
+        {#if route.host}
+          <dt class="text-muted-foreground">{i18n.t('routes.cards.host')}</dt>
+          <dd class="break-all font-mono text-foreground">{route.host}</dd>
+        {/if}
 
         {#if route.purl}
           <dt class="text-muted-foreground">{i18n.t('routes.cards.proxyUrl')}</dt>
@@ -309,11 +367,11 @@
           <dd class="break-words font-mono text-foreground">{route.health.detail}</dd>
         {/if}
 
-        {#if route.idlewatcher && route.idlewatcher.idle_timeout > 0}
+        {#if liveSleepIn > 0}
           <dt class="text-muted-foreground">{i18n.t('home.sleepCountdown')}</dt>
           <dd class="inline-flex items-center gap-1 font-mono text-tone-napping">
             <Moon class="h-3 w-3" />
-            <span>{formatRoundedGoDuration(route.idlewatcher.idle_timeout)}</span>
+            <span>{formatRoundedGoDuration(liveSleepIn)}</span>
           </dd>
         {/if}
       </dl>
@@ -322,39 +380,47 @@
     <!-- 5. Configuration -->
     <Card title={i18n.t('routes.cards.configuration')}>
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs tabular-nums">
-        <dt class="text-muted-foreground">{i18n.t('routes.cards.disableCompression')}</dt>
-        <dd>{boolBadge(route.disable_compression)}</dd>
-
-        <dt class="text-muted-foreground">{i18n.t('routes.cards.noTlsVerify')}</dt>
-        <dd>{boolBadge(route.no_tls_verify)}</dd>
-
-        {#if route.max_conns_per_host > 0}
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.maxConns')}</dt>
-          <dd class="font-mono">{route.max_conns_per_host}</dd>
-        {/if}
-
-        {#if route.response_header_timeout > 0}
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.responseHeaderTimeout')}</dt>
-          <dd class="font-mono">{formatGoDuration(route.response_header_timeout)}</dd>
-        {/if}
-
-        {#if route.inbound_mtls_profile}
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.inboundMtls')}</dt>
-          <dd class="font-mono">{route.inbound_mtls_profile}</dd>
-        {/if}
-
-        {#if route.ssl_server_name}
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.sslServerName')}</dt>
-          <dd class="font-mono">{route.ssl_server_name}</dd>
-        {/if}
-
-        {#if route.ssl_protocols && route.ssl_protocols.length > 0}
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.sslProtocols')}</dt>
-          <dd class="flex flex-wrap gap-1">
-            {#each route.ssl_protocols as proto (proto)}
-              <Badge variant="muted" class="font-mono text-[10px]">{proto}</Badge>
-            {/each}
+        {#if isHttpLike}
+          <dt class="text-muted-foreground">{i18n.t('routes.cards.compression')}</dt>
+          <dd>
+            {route.disable_compression ? i18n.t('routes.cards.disabled') : i18n.t('routes.cards.enabled')}
           </dd>
+
+          <dt class="text-muted-foreground">{i18n.t('routes.cards.tlsVerify')}</dt>
+          <dd>
+            {route.no_tls_verify ? i18n.t('routes.cards.skipped') : i18n.t('routes.cards.enabled')}
+          </dd>
+
+          {#if route.max_conns_per_host > 0}
+            <dt class="text-muted-foreground">{i18n.t('routes.cards.maxConns')}</dt>
+            <dd class="font-mono">{route.max_conns_per_host}</dd>
+          {/if}
+
+          {#if route.response_header_timeout > 0}
+            <dt class="text-muted-foreground">{i18n.t('routes.cards.responseHeaderTimeout')}</dt>
+            <dd class="font-mono">{formatGoDuration(route.response_header_timeout)}</dd>
+          {/if}
+
+          {#if route.inbound_mtls_profile}
+            <dt class="text-muted-foreground">{i18n.t('routes.cards.inboundMtls')}</dt>
+            <dd class="font-mono">{route.inbound_mtls_profile}</dd>
+          {/if}
+        {/if}
+
+        {#if route.scheme === 'https'}
+          {#if route.ssl_server_name}
+            <dt class="text-muted-foreground">{i18n.t('routes.cards.sslServerName')}</dt>
+            <dd class="font-mono">{route.ssl_server_name}</dd>
+          {/if}
+
+          {#if route.ssl_protocols && route.ssl_protocols.length > 0}
+            <dt class="text-muted-foreground">{i18n.t('routes.cards.sslProtocols')}</dt>
+            <dd class="flex flex-wrap gap-1">
+              {#each route.ssl_protocols as proto (proto)}
+                <Badge variant="muted" class="font-mono text-[10px]">{proto}</Badge>
+              {/each}
+            </dd>
+          {/if}
         {/if}
 
         {#if route.rule_file}
@@ -362,7 +428,7 @@
           <dd class="font-mono">{route.rule_file}</dd>
         {/if}
 
-        {#if route.spa}
+        {#if route.scheme === 'fileserver' && route.spa}
           <dt class="text-muted-foreground">SPA</dt>
           <dd>{boolBadge(route.spa)}{route.index ? ` (${route.index})` : ''}</dd>
         {/if}
@@ -373,8 +439,10 @@
     {#if route.healthcheck}
       <Card title={i18n.t('routes.cards.healthCheck')}>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs tabular-nums">
-          <dt class="text-muted-foreground">{i18n.t('routes.cards.disabled')}</dt>
-          <dd>{boolBadge(route.healthcheck.disable)}</dd>
+          <dt class="text-muted-foreground">{i18n.t('routes.cards.healthCheck')}</dt>
+          <dd>
+            {route.healthcheck.disable ? i18n.t('routes.cards.disabled') : i18n.t('routes.cards.enabled')}
+          </dd>
 
           {#if route.healthcheck.path}
             <dt class="text-muted-foreground">{i18n.t('routes.cards.path')}</dt>
@@ -491,6 +559,26 @@
               </Badge>
             </dd>
 
+            {#if route.container.docker_cfg?.url}
+              <dt class="text-muted-foreground">{i18n.t('routes.cards.dockerUrl')}</dt>
+              <dd class="break-all font-mono text-foreground">{route.container.docker_cfg.url}</dd>
+            {/if}
+
+            {#if route.container.public_hostname}
+              <dt class="text-muted-foreground">{i18n.t('routes.cards.publicHostname')}</dt>
+              <dd class="break-all font-mono text-foreground">{route.container.public_hostname}</dd>
+            {/if}
+
+            {#if route.container.private_hostname}
+              <dt class="text-muted-foreground">{i18n.t('routes.cards.privateHostname')}</dt>
+              <dd class="break-all font-mono text-foreground">{route.container.private_hostname}</dd>
+            {/if}
+
+            {#if route.container.exclude && route.container.exclude !== 'none'}
+              <dt class="text-muted-foreground">{i18n.t('routes.cards.excludeMode')}</dt>
+              <dd><Badge variant="warning">{route.container.exclude}</Badge></dd>
+            {/if}
+
             {#if route.container.network}
               <dt class="text-muted-foreground">{i18n.t('routes.cards.network')}</dt>
               <dd class="font-mono">
@@ -578,46 +666,62 @@
     {/if}
 
     <!-- 11. Load Balancer & Pool Servers -->
-    {#if route.load_balance || poolEntries.length > 0}
+    {#if lbConfig || poolEntries.length > 0}
       <Card title={i18n.t('routes.cards.loadBalancer')}>
         <div class="space-y-3 text-xs">
-          {#if route.load_balance}
+          {#if lbConfig}
             <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 tabular-nums">
-              {#if route.load_balance.link}
+              {#if lbConfig.link}
                 <dt class="text-muted-foreground">{i18n.t('routes.cards.link')}</dt>
-                <dd class="font-mono">{route.load_balance.link}</dd>
+                <dd class="font-mono">{lbConfig.link}</dd>
               {/if}
-              {#if route.load_balance.mode}
+              {#if lbConfig.mode}
                 <dt class="text-muted-foreground">{i18n.t('routes.cards.mode')}</dt>
-                <dd class="font-mono">{route.load_balance.mode}</dd>
+                <dd class="font-mono">{lbConfig.mode}</dd>
               {/if}
               <dt class="text-muted-foreground">{i18n.t('routes.cards.weight')}</dt>
-              <dd class="font-mono">{route.load_balance.weight}</dd>
+              <dd class="font-mono">{lbConfig.weight}</dd>
               <dt class="text-muted-foreground">{i18n.t('routes.cards.sticky')}</dt>
               <dd>
-                {boolBadge(route.load_balance.sticky)}
-                {#if route.load_balance.sticky && route.load_balance.sticky_max_age > 0}
+                {boolBadge(lbConfig.sticky)}
+                {#if lbConfig.sticky && lbConfig.sticky_max_age > 0}
                   <span class="ml-1 font-mono text-muted-foreground">
-                    ({formatGoDuration(route.load_balance.sticky_max_age)})
+                    ({formatGoDuration(lbConfig.sticky_max_age)})
                   </span>
                 {/if}
               </dd>
             </dl>
+            {#if lbOptionsYaml}
+              <div class="space-y-1">
+                <div class="font-medium text-muted-foreground">{i18n.t('routes.cards.options')}</div>
+                <pre
+                  class="max-h-36 overflow-auto rounded border border-border bg-muted/40 p-2 font-mono text-[11px] text-foreground"
+                >{lbOptionsYaml}</pre>
+              </div>
+            {/if}
           {/if}
 
           {#if poolEntries.length > 0}
             <div class="space-y-1.5">
               <div class="font-medium text-muted-foreground">{i18n.t('routes.cards.poolServers')}</div>
               <div class="space-y-1">
-                {#each poolEntries as entry (entry.name)}
+                {#each poolEntries as entry (entry.key)}
                   <div class="flex items-center justify-between gap-2 rounded border border-border bg-muted/40 px-2.5 py-1.5 tabular-nums">
                     <div class="min-w-0">
                       <div class="truncate font-mono font-medium text-foreground">{entry.name}</div>
                       {#if entry.url}
                         <div class="truncate font-mono text-[10px] text-muted-foreground">{entry.url}</div>
                       {/if}
+                      {#if entry.detail}
+                        <div class="truncate text-[10px] text-destructive">{entry.detail}</div>
+                      {/if}
                     </div>
                     <div class="flex shrink-0 items-center gap-2">
+                      {#if entry.uptime !== null && entry.uptime > 0}
+                        <span class="font-mono text-[10px] text-muted-foreground">
+                          {formatGoDuration(entry.uptime * 1e9)}
+                        </span>
+                      {/if}
                       {#if entry.latency !== null}
                         <span class="font-mono text-[10px] text-muted-foreground">
                           {Math.round(entry.latency)}ms

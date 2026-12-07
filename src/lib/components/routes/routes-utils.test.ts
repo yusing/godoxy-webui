@@ -15,6 +15,16 @@ describe('routes-utils', () => {
       data: [{ alias: 'app2', uptime: 1, downtime: 0, idle: 0, avg_latency: 5, current_status: 'healthy', statuses: [] }],
     })
     expect(byArray.get('app2')?.uptime).toBe(1)
+
+    const byStatusMap = normalizeUptimePayload({
+      statuses: {
+        app3: { status: 'healthy', latency: 8, sleep_in: 0, uptime: 120 },
+      },
+      timestamp: 1700000000,
+    })
+    expect(byStatusMap.get('app3')?.current_status).toBe('healthy')
+    expect(byStatusMap.get('app3')?.statuses).toHaveLength(1)
+    expect(byStatusMap.get('app3')?.statuses[0]?.latency).toBe(8)
   })
 
   it('computes uptime bar count with floor((width + 2) / 8) and minimum 12', () => {

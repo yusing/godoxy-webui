@@ -64,6 +64,11 @@
     </div>
   </div>
 {:else}
-  <RouteDetailWorkspace {route} {uptime} />
+  <RouteDetailWorkspace
+    {route}
+    {uptime}
+    uptimePeriod={routesCtx.uptimePeriod}
+    onPeriodChange={(p) => routesCtx.setUptimePeriod(p)}
+  />
 {/if}
 

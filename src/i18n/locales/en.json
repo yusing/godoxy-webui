@@ -319,6 +319,18 @@
       "startEndpoint": "Start Endpoint",
       "dependsOn": "Depends On",
       "accessLog": "Access Log",
+      "host": "Host",
+      "dockerUrl": "Docker Host",
+      "publicHostname": "Public Hostname",
+      "privateHostname": "Private Hostname",
+      "excludeMode": "Exclude",
+      "compression": "Compression",
+      "tlsVerify": "TLS Verify",
+      "enabled": "Enabled",
+      "skipped": "Skipped",
+      "options": "Options",
+      "kernel": "Kernel",
+      "cpuModel": "CPU",
       "yes": "Yes",
       "no": "No"
     }

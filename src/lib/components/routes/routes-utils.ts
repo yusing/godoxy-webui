@@ -1,4 +1,9 @@
-import type { RouteStatus, RouteUptimeAggregate, RouteWithPublicURLs } from '@/lib/api'
+import type {
+  HealthInfoWithoutDetail,
+  RouteStatus,
+  RouteUptimeAggregate,
+  RouteWithPublicURLs,
+} from '@/lib/api'
 import type { RoutesDisplaySettings } from '@/lib/persisted.svelte'
 import { fuzzyMatch } from '@/lib/match'
 
@@ -18,6 +23,27 @@ export function normalizeUptimePayload(
           statuses: Array.isArray(agg.statuses) ? agg.statuses : [],
         })
       }
+    }
+    return map
+  }
+
+  // Fallback for un-periodized StatusByAlias payload: { statuses: Record<alias, HealthInfoWithoutDetail>, timestamp }
+  if (obj.statuses && typeof obj.statuses === 'object' && !Array.isArray(obj.statuses)) {
+    const ts = typeof obj.timestamp === 'number' ? obj.timestamp : 0
+    for (const [alias, raw] of Object.entries(obj.statuses as Record<string, unknown>)) {
+      if (!raw || typeof raw !== 'object') continue
+      const info = raw as Partial<HealthInfoWithoutDetail>
+      const status = info.status ?? 'unknown'
+      const latency = typeof info.latency === 'number' ? info.latency : 0
+      map.set(alias, {
+        alias,
+        uptime: status === 'healthy' ? 1 : 0,
+        downtime: status === 'unhealthy' || status === 'error' ? 1 : 0,
+        idle: status === 'napping' ? 1 : 0,
+        avg_latency: latency,
+        current_status: status === 'error' ? 'unhealthy' : status,
+        statuses: [{ timestamp: ts, status: status === 'error' ? 'unhealthy' : status, latency }],
+      })
     }
     return map
   }

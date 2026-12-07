@@ -319,6 +319,18 @@
       "startEndpoint": "啟動端點",
       "dependsOn": "相依項目",
       "accessLog": "存取日誌",
+      "host": "主機",
+      "dockerUrl": "Docker 主機",
+      "publicHostname": "公網主機名稱",
+      "privateHostname": "內網主機名稱",
+      "excludeMode": "排除策略",
+      "compression": "壓縮",
+      "tlsVerify": "TLS 驗證",
+      "enabled": "已啟用",
+      "skipped": "已略過",
+      "options": "選項",
+      "kernel": "核心",
+      "cpuModel": "CPU",
       "yes": "是",
       "no": "否"
     }

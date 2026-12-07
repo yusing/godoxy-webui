@@ -45,6 +45,16 @@ describe('container-control', () => {
       canStop: false,
       canRestart: false,
     })
+    expect(getProxmoxActionAvailability(null)).toEqual({
+      canStart: false,
+      canStop: false,
+      canRestart: false,
+    })
+    expect(getProxmoxActionAvailability('')).toEqual({
+      canStart: false,
+      canStop: false,
+      canRestart: false,
+    })
     expect(getDockerActionAvailability('running').canStop).toBe(true)
   })
 })

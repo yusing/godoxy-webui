@@ -319,6 +319,18 @@
       "startEndpoint": "启动端点",
       "dependsOn": "依赖项",
       "accessLog": "访问日志",
+      "host": "主机",
+      "dockerUrl": "Docker 主机",
+      "publicHostname": "公网主机名",
+      "privateHostname": "内网主机名",
+      "excludeMode": "排除策略",
+      "compression": "压缩",
+      "tlsVerify": "TLS 校验",
+      "enabled": "已启用",
+      "skipped": "已跳过",
+      "options": "选项",
+      "kernel": "内核",
+      "cpuModel": "CPU",
       "yes": "是",
       "no": "否"
     }

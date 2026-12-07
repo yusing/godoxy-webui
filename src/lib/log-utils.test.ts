@@ -60,4 +60,21 @@ describe('log-utils', () => {
     )
     expect(formatLineForTerminal('plain line\r\n')).toBe('plain line')
   })
+
+  test('formatLineForTerminal parses structured JSON logs and preserves ANSI lines', () => {
+    const jsonLine =
+      '2026-12-05T19:01:53Z {"level":"error","msg":"upstream failed","status":502}'
+    const formatted = formatLineForTerminal(jsonLine)
+    expect(formatted).toContain('\x1b[2m2026-12-05T19:01:53Z\x1b[22m')
+    expect(formatted).toContain('[ERROR]')
+    expect(formatted).toContain('msg')
+    expect(formatted).toContain('"upstream failed"')
+    expect(formatted).toContain('502')
+
+    const levelLine = formatLineForTerminal('[WARN] slow query')
+    expect(levelLine).toContain('\x1b[33m[WARN]\x1b[0m')
+
+    const ansiLine = '\x1b[36m[INFO]\x1b[0m already colored {"k":"v"}'
+    expect(formatLineForTerminal(ansiLine)).toBe(ansiLine)
+  })
 })

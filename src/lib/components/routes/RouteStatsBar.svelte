@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Cpu, HardDrive, MemoryStick, Network, Server } from '@lucide/svelte'
+  import { Clock, Cpu, HardDrive, MemoryStick, Network, Server } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type {
     ContainerStatsResponse,
@@ -13,7 +13,7 @@
     type ComputedDockerStats,
     type ParsedProxmoxLxcStats,
   } from '@/lib/stats-utils'
-  import { Badge } from '@/lib/ui'
+  import { Badge, Skeleton } from '@/lib/ui'
   import { wsManager } from '@/lib/ws-manager.svelte'
 
   interface Props {
@@ -71,6 +71,7 @@
     }
   })
 
+  const hasStatsSource = $derived(Boolean(dockerId || proxmoxNode))
   function pveStatusVariant(status: string) {
     if (status === 'running') return 'success' as const
     if (status === 'stopped') return 'destructive' as const
@@ -150,6 +151,29 @@
     <span class="rounded-md border border-border bg-muted px-2.5 py-1 text-muted-foreground">
       {i18n.t('routes.loadAvg')}: {proxmoxNodeStats.load_avg_1m} / {proxmoxNodeStats.load_avg_5m} / {proxmoxNodeStats.load_avg_15m}
     </span>
+    {#if proxmoxNodeStats.uptime}
+      <span class="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-muted-foreground">
+        <Clock class="h-3 w-3" />
+        <span>{proxmoxNodeStats.uptime}</span>
+      </span>
+    {/if}
+    {#if proxmoxNodeStats.kernel_version}
+      <span class="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-muted-foreground">
+        {i18n.t('routes.cards.kernel')}: {proxmoxNodeStats.kernel_version}
+      </span>
+    {/if}
+    {#if proxmoxNodeStats.cpu_model}
+      <span class="rounded-md border border-border bg-muted px-2.5 py-1 text-muted-foreground">
+        {i18n.t('routes.cards.cpuModel')}: {proxmoxNodeStats.cpu_model}
+      </span>
+    {/if}
+  </div>
+{:else if hasStatsSource}
+  <div class="flex flex-wrap items-center gap-2">
+    <Skeleton class="h-7 w-20" />
+    <Skeleton class="h-7 w-36" />
+    <Skeleton class="h-7 w-32" />
+    <Skeleton class="h-7 w-32" />
   </div>
 {/if}
 
