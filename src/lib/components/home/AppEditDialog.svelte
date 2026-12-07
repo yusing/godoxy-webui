@@ -1,6 +1,6 @@
 <script lang="ts">
   import { i18n } from '@/i18n/index.svelte'
-  import type { HomepageItem } from '@/lib/api'
+  import type { HomepageItem, HomepageItemConfig } from '@/lib/api'
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
   import { isValidIconUrl } from '@/lib/match'
@@ -12,6 +12,7 @@
     item: HomepageItem | null
     categories?: string[]
     themeAware?: boolean
+    onOptimisticSave?: (alias: string, patch: Partial<HomepageItem>) => () => void
     onSaved?: () => void
   }
 
@@ -20,6 +21,7 @@
     item,
     categories = [],
     themeAware = false,
+    onOptimisticSave,
     onSaved,
   }: Props = $props()
 
@@ -44,29 +46,39 @@
     event.preventDefault()
     if (!item || iconInvalid || saving) return
 
+    const nextName = name.trim()
+    const nextCategory = category.trim()
+    const nextDescription = description.trim()
+    const nextIcon = icon.trim()
+
     saving = true
+    const rollback = onOptimisticSave?.(item.alias, {
+      name: nextName || item.alias,
+      category: nextCategory,
+      description: nextDescription,
+      icon: nextIcon,
+      show: item.show,
+    })
+
     try {
       await api.homepage.setItem({
         which: item.alias,
         value: {
-          name: name.trim(),
-          category: category.trim(),
-          description: description.trim(),
-          icon: icon.trim(),
+          name: nextName,
+          category: nextCategory,
+          description: nextDescription,
+          ...(nextIcon ? { icon: nextIcon } : {}),
           url: item.url,
-          show: true,
+          show: item.show,
           favorite: item.favorite,
           widget_config: item.widget_config ?? undefined,
-        },
-      })
-      await api.homepage.setItemVisible({
-        which: [item.alias],
-        value: true,
+        } as HomepageItemConfig,
       })
       toast.success(i18n.t('home.edit.saved'))
       open = false
       onSaved?.()
     } catch (err) {
+      rollback?.()
       toast.error(normalizeGoDoxyError(err, i18n.t('home.edit.saveFailed')).message)
     } finally {
       saving = false
@@ -141,7 +153,13 @@
         <label for="app-edit-icon" class="text-xs font-medium text-foreground">
           {i18n.t('home.edit.icon')}
         </label>
-        <IconSearchField id="app-edit-icon" bind:value={icon} {themeAware} />
+        <IconSearchField
+          id="app-edit-icon"
+          bind:value={icon}
+          defaultKeyword={item.name || item.alias}
+          {open}
+          {themeAware}
+        />
       </div>
     </form>
   {/if}

@@ -1,3 +1,5 @@
+import { normalizeTimestampMs } from './format'
+
 export interface IdentifiableEvent {
   uuid: string
 }
@@ -100,11 +102,12 @@ export class EventListBuffer<T extends IdentifiableEvent> {
 }
 
 export function getAdaptiveRelTimeIntervalMs(
-  timestamp: number,
+  timestamp: number | string,
   now: number = Date.now()
 ): number {
-  const tsMs = timestamp > 1e12 ? timestamp : timestamp * 1000
-  const nowMs = now > 1e12 ? now : now * 1000
+  const tsMs = normalizeTimestampMs(timestamp)
+  const nowMs = normalizeTimestampMs(now)
+  if (!Number.isFinite(tsMs) || !Number.isFinite(nowMs)) return 600_000
   const ageMs = Math.abs(nowMs - tsMs)
 
   if (ageMs < 60_000) return 1000

@@ -1,11 +1,13 @@
+import { i18n } from '@/i18n/index.svelte'
 import type { HealthJSON, Route } from '@/lib/api'
+import { normalizeTimestampMs } from '@/lib/format'
 
 export type HomeEventLevel = 'debug' | 'info' | 'warn' | 'error'
 
 interface HomeEventBase {
   uuid: string
   level: HomeEventLevel
-  timestamp: number
+  timestamp: string | number
 }
 
 export interface HealthHomeEvent extends HomeEventBase {
@@ -106,18 +108,94 @@ function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : value != null ? String(value) : ''
 }
 
+export function parseEventTimestampMs(ts: string | number): number {
+  return normalizeTimestampMs(ts)
+}
+
+function idleEventSummary(action: string, status?: string, message?: string): string {
+  switch (action) {
+    case 'starting':
+      return i18n.t('home.events.idle.waking')
+    case 'ready':
+      return i18n.t('home.events.idle.ready')
+    case 'napping':
+    case 'sleep':
+      return status === 'paused'
+        ? i18n.t('home.events.idle.paused')
+        : i18n.t('home.events.idle.sleep')
+    case 'awaken':
+      return i18n.t('home.events.idle.awaken')
+    case 'waking_dep': {
+      if (message) {
+        const dep = message.replace(/^Waking dependency:\s*/i, '')
+        if (dep !== message) return i18n.t('home.events.idle.wakingDep', { dep })
+        return message
+      }
+      return i18n.t('home.events.idle.wakingDepGeneric')
+    }
+    case 'dep_ready': {
+      if (message) {
+        const dep = message.replace(/^Dependency woke:\s*/i, '')
+        if (dep !== message) return i18n.t('home.events.idle.depReady', { dep })
+        return message
+      }
+      return i18n.t('home.events.idle.depReadyGeneric')
+    }
+    case 'container_woke':
+      return i18n.t('home.events.idle.containerWoke')
+    case 'waiting_ready':
+      return i18n.t('home.events.idle.waitingReady')
+    case 'error':
+    case 'sleep_error':
+      return i18n.t('home.events.idle.failed')
+    default:
+      return message || action.replaceAll('_', ' ')
+  }
+}
+
+function poolActionLabel(action: string): string {
+  if (action === 'added') return i18n.t('home.events.actions.added')
+  if (action === 'removed') return i18n.t('home.events.actions.removed')
+  if (action === 'reloaded') return i18n.t('home.events.actions.reloaded')
+  return action.replaceAll('_', ' ')
+}
+
 export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
   const data = asRecord(event.data)
 
   if (event.category === 'health') {
     const name = str(data.name) || 'service'
     const isDown = event.action === 'service_down'
-    const detail = str(data.detail) || str(data.url) || str(data.status)
+    const isUp = event.action === 'service_up'
+    const rawLatency = typeof data.latency === 'number' && Number.isFinite(data.latency) ? data.latency : null
+    if (isUp) {
+      const upSummary =
+        rawLatency !== null && rawLatency > 0
+          ? i18n.t('home.events.isUp', { latency: `${Math.round(rawLatency)}ms` })
+          : i18n.t('home.events.isUpNoLatency')
+      return {
+        title: name,
+        detail: str(data.detail) && str(data.detail) !== 'OK' ? `${upSummary} · ${str(data.detail)}` : upSummary,
+        badge: i18n.t('health.healthy'),
+        tone: 'success',
+        routeAlias: str(data.name) || undefined,
+      }
+    }
+    if (isDown) {
+      const reason = str(data.detail) || str(data.url) || str(data.status)
+      return {
+        title: name,
+        detail: reason || i18n.t('home.events.wentDown'),
+        badge: i18n.t('home.events.wentDown'),
+        tone: 'destructive',
+        routeAlias: str(data.name) || undefined,
+      }
+    }
     return {
       title: name,
-      detail,
-      badge: event.action,
-      tone: isDown ? 'destructive' : event.action === 'service_up' ? 'success' : 'info',
+      detail: str(data.detail) || str(data.url) || str(data.status),
+      badge: event.action.replaceAll('_', ' '),
+      tone: 'info',
       routeAlias: str(data.name) || undefined,
     }
   }
@@ -128,7 +206,7 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
     return {
       title: ip,
       detail: reason,
-      badge: `ACL · ${event.action}`,
+      badge: event.action === 'blocked' ? i18n.t('home.events.ipBlocked') : `ACL · ${event.action}`,
       tone: event.action === 'blocked' ? 'destructive' : 'warning',
     }
   }
@@ -138,11 +216,16 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
     const url = str(data.request_url)
     const source = str(data.source)
     const reason = str(data.reason)
-    const detailParts = [source, reason].filter(Boolean)
+    const blockedPrefix = source ? i18n.t('home.events.blockedBy', { source }) : 'HTTP'
+    const detailParts = [
+      ip && url ? ip : '',
+      url && source ? i18n.t('home.events.toUrl', { url }) : '',
+      reason,
+    ].filter(Boolean)
     return {
       title: url || ip || 'HTTP',
-      detail: [ip && url ? ip : '', ...detailParts].filter(Boolean).join(' · '),
-      badge: `HTTP · ${event.action}`,
+      detail: detailParts.join(' · '),
+      badge: event.action === 'blocked' ? blockedPrefix : `HTTP · ${event.action}`,
       tone: event.action === 'blocked' ? 'destructive' : 'warning',
     }
   }
@@ -150,12 +233,11 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
   if (event.category === 'idle_event') {
     const target = str(data.route) || str(data.container) || 'container'
     const err = str(data.error)
-    const msg = str(data.message) || str(data.status)
-    const detail = err || msg
+    const summary = idleEventSummary(event.action, str(data.status), str(data.message))
     return {
       title: target,
-      detail,
-      badge: event.action,
+      detail: err || summary,
+      badge: summary,
       tone: err ? 'destructive' : 'info',
       routeAlias: str(data.route) || undefined,
     }
@@ -165,16 +247,20 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
     const provider = str(data.provider) || 'provider'
     const actor = str(data.actor)
     const type = str(data.type)
+    const actionLabel = poolActionLabel(event.action)
     return {
-      title: provider,
-      detail: [type, actor].filter(Boolean).join(' · '),
-      badge: event.action,
+      title: actor || provider,
+      detail: [type, actor ? i18n.t('home.events.provider', { provider }) : '']
+        .filter(Boolean)
+        .join(' · '),
+      badge: actionLabel,
       tone: event.level === 'error' ? 'destructive' : event.level === 'warn' ? 'warning' : 'info',
     }
   }
 
   if (event.category.startsWith('pool.')) {
     const poolName = event.category.slice('pool.'.length)
+    const actionLabel = poolActionLabel(event.action)
     if (event.action === 'removed') {
       const title = str(data.display) || str(data.name) || poolName
       const detail =
@@ -184,7 +270,7 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
       return {
         title,
         detail,
-        badge: 'removed',
+        badge: actionLabel,
         tone: 'warning',
       }
     }
@@ -193,18 +279,24 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
       const name = str(data.name) || str(data.id) || 'proxmox'
       return {
         title: name,
-        detail: str(data.id) && str(data.id) !== name ? str(data.id) : 'Proxmox node',
-        badge: event.action,
+        detail: str(data.id) && str(data.id) !== name ? str(data.id) : 'Proxmox',
+        badge: actionLabel,
         tone: 'info',
       }
     }
 
+    const routeTypeMap: Record<string, string> = {
+      'pool.http_routes': i18n.t('home.events.routeTypes.http'),
+      'pool.stream_routes': i18n.t('home.events.routeTypes.stream'),
+      'pool.excluded_routes': i18n.t('home.events.routeTypes.excluded'),
+    }
+    const routeTypeLabel = routeTypeMap[event.category] ?? poolName
     const alias = str(data.alias) || str(data.host) || poolName
     const purl = str(data.purl) || str(data.excluded_reason)
     return {
       title: alias,
-      detail: purl || poolName,
-      badge: event.action,
+      detail: purl || routeTypeLabel,
+      badge: actionLabel,
       tone: event.category === 'pool.excluded_routes' ? 'muted' : 'success',
       routeAlias: str(data.alias) || undefined,
     }
@@ -219,10 +311,15 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
           ? 'info'
           : 'muted'
 
+  const summaryParts = Object.entries(data)
+    .filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object')
+    .slice(0, 3)
+    .map(([k, v]) => `${k}: ${String(v)}`)
+
   return {
-    title: event.category || 'event',
-    detail: Object.keys(data).length > 0 ? JSON.stringify(data) : '',
-    badge: event.action || event.level,
+    title: (event.category || 'event').replaceAll('_', ' '),
+    detail: summaryParts.join(' · '),
+    badge: (event.action || event.level).replaceAll('_', ' '),
     tone: fallbackTone,
   }
 }
@@ -230,11 +327,16 @@ export function presentHomeEvent(event: HomeEvent): PresentedHomeEvent {
 export function isHomeEvent(value: unknown): value is HomeEvent {
   if (!value || typeof value !== 'object') return false
   const obj = value as Record<string, unknown>
+  const hasValidTs =
+    (typeof obj.timestamp === 'number' && Number.isFinite(obj.timestamp)) ||
+    (typeof obj.timestamp === 'string' &&
+      obj.timestamp.trim().length > 0 &&
+      Number.isFinite(Date.parse(obj.timestamp)))
   return (
     typeof obj.uuid === 'string' &&
     obj.uuid.length > 0 &&
     typeof obj.category === 'string' &&
     typeof obj.action === 'string' &&
-    typeof obj.timestamp === 'number'
+    hasValidTs
   )
 }

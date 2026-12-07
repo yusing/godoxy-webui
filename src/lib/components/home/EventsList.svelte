@@ -7,7 +7,13 @@
   import { cn } from '@/lib/utils'
   import { viewport } from '@/lib/viewport.svelte'
   import { wsManager } from '@/lib/ws-manager.svelte'
-  import { isHomeEvent, presentHomeEvent, type EventTone, type HomeEvent } from './events'
+  import {
+    isHomeEvent,
+    parseEventTimestampMs,
+    presentHomeEvent,
+    type EventTone,
+    type HomeEvent,
+  } from './events'
 
   let events = $state<HomeEvent[]>([])
   let connectedOnce = $state(false)
@@ -82,7 +88,7 @@
     if (dragStartY === null) return
     const delta = event.clientY - dragStartY
     dragDeltaY = delta
-    if (Math.abs(delta) > 8) {
+    if (Math.abs(delta) >= 20) {
       didDrag = true
     }
   }
@@ -94,9 +100,13 @@
     dragDeltaY = 0
 
     if (!mobileExpanded && delta < -20) {
+      didDrag = true
       mobileExpanded = true
     } else if (mobileExpanded && delta > 28) {
+      didDrag = true
       mobileExpanded = false
+    } else {
+      didDrag = false
     }
   }
 
@@ -125,6 +135,11 @@
   }
 
   const latestEvent = $derived(events[0] ? presentHomeEvent(events[0]) : null)
+
+  function formatIsoDatetime(ts: string | number): string | undefined {
+    const ms = parseEventTimestampMs(ts)
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined
+  }
 </script>
 
 {#if !viewport.isLg && mobileExpanded}
@@ -207,11 +222,20 @@
   {#if viewport.isLg || mobileExpanded}
     <div class="min-h-0 flex-1 overflow-y-auto p-2.5">
       {#if !connectedOnce && events.length === 0}
-        <div class="space-y-2">
-          {#each [1, 2, 3, 4] as idx (idx)}
-            <Skeleton class="h-14 w-full" />
-          {/each}
-        </div>
+        {#if wsManager.status === 'offline'}
+          <div
+            class="flex h-full min-h-32 flex-col items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"
+          >
+            <Activity class="h-5 w-5 opacity-50" />
+            <p>{i18n.t('home.events.offline')}</p>
+          </div>
+        {:else}
+          <div class="space-y-2">
+            {#each [1, 2, 3, 4] as idx (idx)}
+              <Skeleton class="h-14 w-full" />
+            {/each}
+          </div>
+        {/if}
       {:else if events.length === 0}
         <div
           class="flex h-full min-h-32 flex-col items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"
@@ -258,9 +282,7 @@
                 </div>
                 <time
                   class="shrink-0 text-[10px] text-muted-foreground tabular-nums whitespace-nowrap"
-                  datetime={new Date(
-                    ev.timestamp > 1e12 ? ev.timestamp : ev.timestamp * 1000
-                  ).toISOString()}
+                  datetime={formatIsoDatetime(ev.timestamp)}
                 >
                   {formatRelTime(ev.timestamp, nowTick, i18n.locale)}
                 </time>

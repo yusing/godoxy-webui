@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'bun:test'
-import { isHomeEvent, presentHomeEvent, type HomeEvent } from './events'
+import { isHomeEvent, parseEventTimestampMs, presentHomeEvent, type HomeEvent } from './events'
 
 describe('presentHomeEvent', () => {
-  it('handles health service_up and service_down', () => {
+  it('handles health service_up with latency and service_down', () => {
     const up = presentHomeEvent({
       uuid: '1',
       level: 'info',
-      timestamp: 1700000000,
+      timestamp: '2026-12-06T11:00:00Z',
       category: 'health',
       action: 'service_up',
-      data: { name: 'grafana', url: 'http://10.0.0.2:3000', detail: 'OK' },
+      data: { name: 'grafana', url: 'http://10.0.0.2:3000', detail: 'OK', latency: 12 },
     })
     expect(up.tone).toBe('success')
     expect(up.title).toBe('grafana')
+    expect(up.detail).toContain('12ms')
+    expect(up.badge).toBe('Healthy')
     expect(up.routeAlias).toBe('grafana')
 
     const down = presentHomeEvent({
@@ -54,16 +56,17 @@ describe('presentHomeEvent', () => {
     expect(http.detail).toContain('forbidden')
   })
 
-  it('handles idle_event destructive on error', () => {
+  it('handles idle_event localized summaries and destructive on error', () => {
     const ok = presentHomeEvent({
       uuid: '5',
       level: 'info',
       timestamp: 1700000004,
       category: 'idle_event',
-      action: 'wake',
-      data: { container: 'jellyfin', route: 'jellyfin', status: 'started' },
+      action: 'waking_dep',
+      data: { container: 'jellyfin', route: 'jellyfin', message: 'Waking dependency: postgres' },
     })
     expect(ok.tone).toBe('info')
+    expect(ok.badge).toBe('is waking postgres')
     expect(ok.routeAlias).toBe('jellyfin')
 
     const err = presentHomeEvent({
@@ -84,11 +87,13 @@ describe('presentHomeEvent', () => {
       level: 'info',
       timestamp: 1700000006,
       category: 'provider_event',
-      action: 'reload',
+      action: 'reloaded',
       data: { provider: 'docker', type: 'container', actor: 'nginx' },
     })
-    expect(prov.title).toBe('docker')
-    expect(prov.detail).toBe('container · nginx')
+    expect(prov.title).toBe('nginx')
+    expect(prov.detail).toContain('container')
+    expect(prov.detail).toContain('docker')
+    expect(prov.badge).toBe('reloaded')
 
     const pve = presentHomeEvent({
       uuid: '8',
@@ -126,7 +131,15 @@ describe('presentHomeEvent', () => {
     expect(removed.tone).toBe('warning')
   })
 
-  it('validates HomeEvent shape with isHomeEvent', () => {
+  it('validates HomeEvent shape with both RFC3339 string and numeric timestamps', () => {
+    const rfcEvent: HomeEvent = {
+      uuid: 'abc-rfc',
+      level: 'info',
+      timestamp: '2026-12-06T11:30:00Z',
+      category: 'health',
+      action: 'service_up',
+      data: {},
+    }
     const valid: HomeEvent = {
       uuid: 'abc',
       level: 'info',
@@ -135,7 +148,12 @@ describe('presentHomeEvent', () => {
       action: 'service_up',
       data: {},
     }
+    expect(isHomeEvent(rfcEvent)).toBe(true)
     expect(isHomeEvent(valid)).toBe(true)
+    expect(parseEventTimestampMs('2026-12-06T11:30:00Z')).toBe(Date.parse('2026-12-06T11:30:00Z'))
+    expect(isHomeEvent({ uuid: 'x', category: 'a', action: 'b', timestamp: 'not-a-timestamp' })).toBe(
+      false
+    )
     expect(isHomeEvent({ uuid: '', category: 'a', action: 'b', timestamp: 1 })).toBe(false)
     expect(isHomeEvent(null)).toBe(false)
   })

@@ -102,12 +102,46 @@
     "events": {
       "title": "Events",
       "empty": "No recent events",
-      "collapse": "Collapse events drawer"
+      "offline": "Disconnected from event stream",
+      "collapse": "Collapse events drawer",
+      "provider": "Provider: {{provider}}",
+      "ipBlocked": "IP Blocked",
+      "blockedBy": "{{source}} blocked",
+      "toUrl": "to {{url}}",
+      "wentDown": "went down",
+      "isUp": "is up ({{latency}})",
+      "isUpNoLatency": "is up",
+      "removed": "removed",
+      "actions": {
+        "added": "added",
+        "removed": "removed",
+        "reloaded": "reloaded"
+      },
+      "routeTypes": {
+        "http": "HTTP route",
+        "stream": "Stream route",
+        "excluded": "Excluded route"
+      },
+      "idle": {
+        "waking": "is starting",
+        "ready": "is ready",
+        "paused": "was paused",
+        "sleep": "went to sleep",
+        "awaken": "woke up",
+        "wakingDep": "is waking {{dep}}",
+        "wakingDepGeneric": "is waking a dependency",
+        "depReady": "dependency ready: {{dep}}",
+        "depReadyGeneric": "dependency is ready",
+        "containerWoke": "started",
+        "waitingReady": "is waiting to become ready",
+        "failed": "failed"
+      }
     },
     "categories": {
       "all": "All",
       "favorites": "Favorites",
       "hidden": "Hidden",
+      "others": "Others",
       "more": "More categories...",
       "noMatch": "No matching categories",
       "uncategorized": "Uncategorized"
@@ -120,7 +154,8 @@
     },
     "empty": {
       "noMatches": "No apps match your search.",
-      "noApps": "No apps in this category."
+      "noApps": "No apps in this category.",
+      "offline": "Unable to connect to GoDoxy."
     },
     "sleepCountdown": "Idle sleep countdown",
     "hints": {
@@ -168,6 +203,8 @@
       "clearIcon": "Clear icon",
       "invalidIconUrl": "Enter an http(s):// URL, /path, or @selfhst|@walkxcode|@target/...(.svg|.webp|.png).",
       "catalogResults": "Icon catalog",
+      "iconEmpty": "No matching icons found",
+      "iconSearchError": "Failed to search icon catalog",
       "save": "Save",
       "saved": "App updated",
       "saveFailed": "Failed to save app"

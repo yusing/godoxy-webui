@@ -37,13 +37,6 @@
 
   const diskSelection = $derived(selectDisks(systemInfo?.disks, secondDrivePref.value))
 
-  $effect(() => {
-    if (!systemInfo) return
-    if (secondDrivePref.value && diskSelection.selectedSecondDrive !== secondDrivePref.value) {
-      secondDrivePref.value = ''
-    }
-  })
-
   const cpuPercent = $derived(
     systemInfo ? Math.round((systemInfo.cpu_average ?? 0) * 100) / 100 : null
   )
@@ -110,7 +103,10 @@
         </div>
       </div>
     {:else}
-      <Skeleton class="h-5 w-16" />
+      <div class="space-y-1.5">
+        <Skeleton class="h-6 w-16" />
+        <Skeleton class="h-1.5 w-full" />
+      </div>
     {/if}
   </div>
 
@@ -139,7 +135,10 @@
         </div>
       </div>
     {:else}
-      <Skeleton class="h-5 w-24" />
+      <div class="space-y-1.5">
+        <Skeleton class="h-6 w-24" />
+        <Skeleton class="h-1.5 w-full" />
+      </div>
     {/if}
   </div>
 
@@ -183,7 +182,10 @@
         {/if}
       </div>
     {:else}
-      <Skeleton class="h-5 w-24" />
+      <div class="space-y-1.5">
+        <Skeleton class="h-6 w-24" />
+        <Skeleton class="h-1.5 w-full" />
+      </div>
     {/if}
   </div>
 
@@ -216,7 +218,10 @@
         </div>
       </div>
     {:else}
-      <Skeleton class="h-5 w-24" />
+      <div class="space-y-1">
+        <Skeleton class="h-4 w-24" />
+        <Skeleton class="h-4 w-20" />
+      </div>
     {/if}
   </div>
 </section>

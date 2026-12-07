@@ -102,12 +102,46 @@
     "events": {
       "title": "事件",
       "empty": "暂无近期事件",
-      "collapse": "收起事件抽屉"
+      "offline": "事件流连接已断开",
+      "collapse": "收起事件抽屉",
+      "provider": "提供者：{{provider}}",
+      "ipBlocked": "已拦截 IP",
+      "blockedBy": "{{source}} 已拦截",
+      "toUrl": "访问 {{url}}",
+      "wentDown": "已下线",
+      "isUp": "已恢复（{{latency}}）",
+      "isUpNoLatency": "已恢复",
+      "removed": "已移除",
+      "actions": {
+        "added": "已添加",
+        "removed": "已移除",
+        "reloaded": "已重载"
+      },
+      "routeTypes": {
+        "http": "HTTP 路由",
+        "stream": "流式路由",
+        "excluded": "已排除路由"
+      },
+      "idle": {
+        "waking": "正在启动",
+        "ready": "已就绪",
+        "paused": "已暂停",
+        "sleep": "已进入休眠",
+        "awaken": "已唤醒",
+        "wakingDep": "正在唤醒依赖 {{dep}}",
+        "wakingDepGeneric": "正在唤醒依赖",
+        "depReady": "依赖已就绪：{{dep}}",
+        "depReadyGeneric": "依赖已就绪",
+        "containerWoke": "已启动",
+        "waitingReady": "正在等待就绪",
+        "failed": "失败"
+      }
     },
     "categories": {
       "all": "全部",
       "favorites": "收藏",
       "hidden": "已隐藏",
+      "others": "其他",
       "more": "更多分类...",
       "noMatch": "无匹配分类",
       "uncategorized": "未分类"
@@ -120,7 +154,8 @@
     },
     "empty": {
       "noMatches": "没有匹配的应用。",
-      "noApps": "此分类下暂无应用。"
+      "noApps": "此分类下暂无应用。",
+      "offline": "无法连接到 GoDoxy。"
     },
     "sleepCountdown": "休眠倒计时",
     "hints": {
@@ -168,6 +203,8 @@
       "clearIcon": "清除图标",
       "invalidIconUrl": "请输入 http(s):// URL、/路径 或 @selfhst|@walkxcode|@target/...(.svg|.webp|.png)。",
       "catalogResults": "图标目录",
+      "iconEmpty": "未找到匹配的图标",
+      "iconSearchError": "搜索图标目录失败",
       "save": "保存",
       "saved": "应用已更新",
       "saveFailed": "保存应用失败"

@@ -102,12 +102,46 @@
     "events": {
       "title": "事件",
       "empty": "目前沒有近期事件",
-      "collapse": "收合事件抽屜"
+      "offline": "事件串流連線已中斷",
+      "collapse": "收合事件抽屜",
+      "provider": "提供者：{{provider}}",
+      "ipBlocked": "已封鎖 IP",
+      "blockedBy": "{{source}} 已封鎖",
+      "toUrl": "存取 {{url}}",
+      "wentDown": "已離線",
+      "isUp": "已恢復（{{latency}}）",
+      "isUpNoLatency": "已恢復",
+      "removed": "已移除",
+      "actions": {
+        "added": "已新增",
+        "removed": "已移除",
+        "reloaded": "已重新載入"
+      },
+      "routeTypes": {
+        "http": "HTTP 路由",
+        "stream": "串流路由",
+        "excluded": "已排除路由"
+      },
+      "idle": {
+        "waking": "正在啟動",
+        "ready": "已就緒",
+        "paused": "已暫停",
+        "sleep": "已進入休眠",
+        "awaken": "已喚醒",
+        "wakingDep": "正在喚醒相依服務 {{dep}}",
+        "wakingDepGeneric": "正在喚醒相依服務",
+        "depReady": "相依服務已就緒：{{dep}}",
+        "depReadyGeneric": "相依服務已就緒",
+        "containerWoke": "已啟動",
+        "waitingReady": "正在等待就緒",
+        "failed": "失敗"
+      }
     },
     "categories": {
       "all": "全部",
       "favorites": "收藏",
       "hidden": "已隱藏",
+      "others": "其他",
       "more": "更多分類...",
       "noMatch": "沒有相符的分類",
       "uncategorized": "未分類"
@@ -120,7 +154,8 @@
     },
     "empty": {
       "noMatches": "找不到相符的應用程式。",
-      "noApps": "此分類下目前沒有應用程式。"
+      "noApps": "此分類下目前沒有應用程式。",
+      "offline": "無法連線至 GoDoxy。"
     },
     "sleepCountdown": "休眠倒數",
     "hints": {
@@ -168,6 +203,8 @@
       "clearIcon": "清除圖示",
       "invalidIconUrl": "請輸入 http(s):// URL、/路徑 或 @selfhst|@walkxcode|@target/...(.svg|.webp|.png)。",
       "catalogResults": "圖示目錄",
+      "iconEmpty": "找不到相符的圖示",
+      "iconSearchError": "搜尋圖示目錄失敗",
       "save": "儲存",
       "saved": "應用程式已更新",
       "saveFailed": "儲存應用程式失敗"

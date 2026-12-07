@@ -50,12 +50,15 @@ describe('format', () => {
     expect(formatTemperature(100, 'fahrenheit')).toBe('212 °F')
   })
 
-  test('formatRelTime handles seconds and ms timestamps', () => {
+  test('formatRelTime handles seconds, ms, and RFC3339 string timestamps', () => {
     const ref = Date.UTC(2026, 11, 5, 12, 0, 0)
     expect(formatRelTime(0, ref)).toBe('never')
+    expect(formatRelTime('', ref)).toBe('never')
+    expect(formatRelTime('not-a-date', ref)).toBe('never')
     expect(formatRelTime(ref - 500, ref)).toBe('now')
     expect(formatRelTime(ref - 2000, ref)).toBe('just now')
     expect(formatRelTime((ref - 10_000) / 1000, ref)).toBe('10 seconds ago')
+    expect(formatRelTime('2026-12-05T11:59:50Z', ref)).toBe('10 seconds ago')
     expect(formatRelTime(ref + 120_000, ref)).toBe('in 2 minutes')
     expect(formatRelTime(ref - 3_600_000, ref)).toBe('1 hour ago')
 

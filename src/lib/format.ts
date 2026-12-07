@@ -78,7 +78,18 @@ export function formatTemperature(
   return `${celsius.toFixed(0)} °C`
 }
 
-function normalizeTimestampMs(ts: number): number {
+export function normalizeTimestampMs(ts: number | string): number {
+  if (typeof ts === 'string') {
+    const trimmed = ts.trim()
+    if (!trimmed) return Number.NaN
+    const num = Number(trimmed)
+    if (Number.isFinite(num)) {
+      return num <= 0 ? Number.NaN : num > 1e12 ? num : num * 1000
+    }
+    const parsed = Date.parse(trimmed)
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : Number.NaN
+  }
+  if (!Number.isFinite(ts) || ts <= 0) return Number.NaN
   return ts > 1e12 ? ts : ts * 1000
 }
 
@@ -86,15 +97,18 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-export function formatRelTime(ts: number, ref: number = Date.now(), locale?: string): string {
+export function formatRelTime(
+  ts: number | string,
+  ref: number | string = Date.now(),
+  locale?: string
+): string {
   const isZhTW = locale === 'zh-TW'
   const isZhCN = locale === 'zh-CN'
-  if (!Number.isFinite(ts) || ts <= 0) {
-    return isZhTW ? '從未' : isZhCN ? '从未' : 'never'
-  }
-
   const tsMs = normalizeTimestampMs(ts)
   const refMs = normalizeTimestampMs(ref)
+  if (!Number.isFinite(tsMs) || tsMs <= 0 || !Number.isFinite(refMs)) {
+    return isZhTW ? '從未' : isZhCN ? '从未' : 'never'
+  }
   const diffMs = refMs - tsMs
   const absMs = Math.abs(diffMs)
 
