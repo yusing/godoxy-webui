@@ -156,15 +156,15 @@
       <Menu class="h-4 w-4" />
     </Button>
 
+    <!-- eslint-disable svelte/no-navigation-without-resolve -->
     <a
-      href="https://github.com/yusing/godoxy"
-      target="_blank"
-      rel="noopener noreferrer"
+      href="/"
       class="flex items-center gap-2 rounded-md px-1 py-0.5 text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
     >
       <img src="/icon0.svg" alt="" width="20" height="20" class="h-5 w-5 shrink-0" />
       <span class="truncate">{isDev ? 'GoDoxy (dev)' : i18n.t('app.title')}</span>
     </a>
+    <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
     {#if version}
       <a

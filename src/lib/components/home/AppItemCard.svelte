@@ -1,6 +1,8 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import {
+    ArrowLeft,
+    ArrowRight,
     ChevronRight,
     EllipsisVertical,
     Eye,
@@ -46,12 +48,22 @@
     cardIndex?: number
     themeAware?: boolean
     showCategoryPill?: boolean
+    canReorder?: boolean
+    isFirst?: boolean
+    isLast?: boolean
+    isDragging?: boolean
+    isDropTarget?: boolean
     onSelect?: () => void
     onEdit: (item: HomepageItem) => void
     onMoveToCategory: (item: HomepageItem, category: string) => void
     onRequestNewCategory: (item: HomepageItem) => void
     onToggleVisible: (item: HomepageItem) => void
     onToggleFavorite: (item: HomepageItem) => void
+    onMoveOrder?: (item: HomepageItem, delta: -1 | 1) => void
+    onDragStart?: (item: HomepageItem, event: DragEvent) => void
+    onDragOver?: (item: HomepageItem, event: DragEvent) => void
+    onDrop?: (item: HomepageItem, event: DragEvent) => void
+    onDragEnd?: () => void
   }
 
   let {
@@ -62,12 +74,22 @@
     cardIndex = -1,
     themeAware = false,
     showCategoryPill = false,
+    canReorder = false,
+    isFirst = false,
+    isLast = false,
+    isDragging = false,
+    isDropTarget = false,
     onSelect,
     onEdit,
     onMoveToCategory,
     onRequestNewCategory,
     onToggleVisible,
     onToggleFavorite,
+    onMoveOrder,
+    onDragStart,
+    onDragOver,
+    onDrop,
+    onDragEnd,
   }: Props = $props()
 
   let contextOpen = $state(false)
@@ -177,11 +199,26 @@
     <div
       {...props}
       data-app-card-index={cardIndex >= 0 ? cardIndex : undefined}
+      draggable={canReorder}
+      ondragstart={(e) => {
+        if (canReorder) onDragStart?.(item, e)
+      }}
+      ondragover={(e) => {
+        if (canReorder) onDragOver?.(item, e)
+      }}
+      ondrop={(e) => {
+        if (canReorder) onDrop?.(item, e)
+      }}
+      ondragend={() => {
+        if (canReorder) onDragEnd?.()
+      }}
       class={cn(
         'group relative flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left shadow-xs transition-all select-none hover:border-primary/40 hover:bg-accent/30',
         active
           ? 'border-primary ring-2 ring-primary/25 bg-accent/25'
           : 'border-border/70',
+        isDropTarget && 'border-primary border-dashed ring-2 ring-primary/40',
+        isDragging && 'opacity-50',
         !item.show && 'opacity-75'
       )}
     >
@@ -358,6 +395,25 @@
               <span>{i18n.t('home.actions.edit')}</span>
             </DropdownMenuPrimitive.Item>
 
+            {#if canReorder && onMoveOrder}
+              <DropdownMenuPrimitive.Item
+                disabled={isFirst}
+                onSelect={() => onMoveOrder(item, -1)}
+                class={menuItemClass}
+              >
+                <ArrowLeft class="h-3.5 w-3.5 text-muted-foreground" />
+                <span>{i18n.t('home.actions.moveEarlier')}</span>
+              </DropdownMenuPrimitive.Item>
+              <DropdownMenuPrimitive.Item
+                disabled={isLast}
+                onSelect={() => onMoveOrder(item, 1)}
+                class={menuItemClass}
+              >
+                <ArrowRight class="h-3.5 w-3.5 text-muted-foreground" />
+                <span>{i18n.t('home.actions.moveLater')}</span>
+              </DropdownMenuPrimitive.Item>
+            {/if}
+
             <DropdownMenuPrimitive.Sub>
               <DropdownMenuPrimitive.SubTrigger class={menuItemClass}>
                 <FolderInput class="h-3.5 w-3.5 text-muted-foreground" />
@@ -463,6 +519,25 @@
     <Pencil class="h-3.5 w-3.5 text-muted-foreground" />
     <span>{i18n.t('home.actions.edit')}</span>
   </ContextMenuPrimitive.Item>
+
+  {#if canReorder && onMoveOrder}
+    <ContextMenuPrimitive.Item
+      disabled={isFirst}
+      onSelect={() => onMoveOrder(item, -1)}
+      class={menuItemClass}
+    >
+      <ArrowLeft class="h-3.5 w-3.5 text-muted-foreground" />
+      <span>{i18n.t('home.actions.moveEarlier')}</span>
+    </ContextMenuPrimitive.Item>
+    <ContextMenuPrimitive.Item
+      disabled={isLast}
+      onSelect={() => onMoveOrder(item, 1)}
+      class={menuItemClass}
+    >
+      <ArrowRight class="h-3.5 w-3.5 text-muted-foreground" />
+      <span>{i18n.t('home.actions.moveLater')}</span>
+    </ContextMenuPrimitive.Item>
+  {/if}
 
   <ContextMenuPrimitive.Sub>
     <ContextMenuPrimitive.SubTrigger class={menuItemClass}>

@@ -205,7 +205,10 @@
       "hidden": "已隱藏應用程式",
       "unhidden": "已顯示應用程式",
       "favorited": "已加入收藏",
-      "unfavorited": "已從收藏移除"
+      "unfavorited": "已從收藏移除",
+      "moveEarlier": "向前移動",
+      "moveLater": "向後移動",
+      "reorderFailed": "儲存自訂排序失敗"
     },
     "edit": {
       "title": "編輯應用程式",

@@ -20,7 +20,6 @@
   import { createPref, type HomeSearchEngine } from '@/lib/persisted.svelte'
   import {
     Button,
-    Combobox,
     Dialog,
     DropdownMenu,
     DropdownMenuPrimitive,
@@ -79,6 +78,9 @@
   let newCategoryName = $state('')
   let movingCategory = $state(false)
   let urlSyncTimer: ReturnType<typeof setTimeout> | null = null
+  let dragAlias = $state<string | null>(null)
+  let dropTargetAlias = $state<string | null>(null)
+  let tabsListEl = $state<HTMLElement | null>(null)
 
   // Keep state synced when URL changes externally (back/forward)
   $effect(() => {
@@ -276,12 +278,6 @@
     }
     return list
   })
-
-  const primaryTabs = $derived(allCategoryEntries.slice(0, 5))
-  const overflowTabs = $derived(allCategoryEntries.slice(5))
-  const overflowOptions = $derived(
-    overflowTabs.map((t) => ({ value: t.id, label: t.label }))
-  )
 
   const categoryFilteredItems = $derived.by<HomepageItem[]>(() => {
     if (activeCategory === CAT_ALL) return visibleItems
@@ -657,30 +653,123 @@
     }
   }
 
+  const canReorder = $derived(
+    sortMethodPref.value === 'custom' &&
+      !query.trim() &&
+      !shouldSegment &&
+      activeCategory !== CAT_HIDDEN &&
+      displayedItems.length > 1
+  )
+
+  $effect(() => {
+    const active = activeCategory
+    const listEl = tabsListEl
+    if (!listEl || !active) return
+    const tabEl = listEl.querySelector<HTMLElement>(
+      `[data-category-tab="${CSS.escape(active)}"]`
+    )
+    tabEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  })
+
+  async function reorderItems(sourceAlias: string, targetIndex: number) {
+    const currentList = [...displayedItems]
+    const fromIdx = currentList.findIndex((i) => i.alias === sourceAlias)
+    if (fromIdx < 0) return
+    const boundedTarget = Math.max(0, Math.min(currentList.length - 1, targetIndex))
+    if (fromIdx === boundedTarget) return
+
+    const [moved] = currentList.splice(fromIdx, 1)
+    if (!moved) return
+    currentList.splice(boundedTarget, 0, moved)
+
+    const orderField =
+      activeCategory === CAT_ALL
+        ? 'all_sort_order'
+        : activeCategory === CAT_FAVORITES
+          ? 'fav_sort_order'
+          : 'sort_order'
+
+    const updates = currentList
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item, idx }) => item[orderField] !== idx)
+      .map(({ item, idx }) => ({ alias: item.alias, idx }))
+
+    const snapshot = structuredClone($state.snapshot(rawCategories))
+    const reorderedMap = new SvelteMap(currentList.map((item, idx) => [item.alias, idx]))
+    const activeLower = activeCategory.toLowerCase()
+
+    rawCategories = rawCategories.map((cat) => {
+      const catName = cat.name?.trim() ?? ''
+      const matchesTarget =
+        (activeCategory === CAT_ALL && catName.toLowerCase() === CAT_ALL) ||
+        (activeCategory === CAT_FAVORITES && catName.toLowerCase() === CAT_FAVORITES) ||
+        (activeLower !== CAT_ALL && activeLower !== CAT_FAVORITES && catName === activeCategory)
+      if (!matchesTarget) return cat
+
+      const existing = [...(cat.items ?? [])]
+      const updated = existing.map((it) => {
+        const nextIdx = reorderedMap.get(it.alias)
+        return nextIdx === undefined ? it : { ...it, [orderField]: nextIdx }
+      })
+      updated.sort((a, b) => {
+        const posA = reorderedMap.get(a.alias)
+        const posB = reorderedMap.get(b.alias)
+        if (posA !== undefined && posB !== undefined) return posA - posB
+        if (posA !== undefined) return -1
+        if (posB !== undefined) return 1
+        return 0
+      })
+      return { ...cat, items: updated }
+    })
+
+    try {
+      await Promise.all(
+        updates.map(({ alias, idx }) => {
+          if (activeCategory === CAT_ALL) {
+            return api.homepage.setItemAllSortOrder({ which: alias, value: idx })
+          }
+          if (activeCategory === CAT_FAVORITES) {
+            return api.homepage.setItemFavSortOrder({ which: alias, value: idx })
+          }
+          return api.homepage.setItemSortOrder({ which: alias, value: idx })
+        })
+      )
+    } catch (err) {
+      rawCategories = snapshot
+      toast.error(normalizeGoDoxyError(err, i18n.t('home.actions.reorderFailed')).message)
+    }
+  }
+
+  function handleMoveOrder(item: HomepageItem, delta: -1 | 1) {
+    const idx = displayedItems.findIndex((i) => i.alias === item.alias)
+    if (idx < 0) return
+    void reorderItems(item.alias, idx + delta)
+  }
+
   function setSearchEngine(engine: HomeSearchEngine) {
     searchEnginePref.value = engine
   }
-
-  const isOverflowActive = $derived(overflowTabs.some((t) => t.id === activeCategory))
 </script>
 
 <section class="relative flex min-h-0 flex-1 flex-col gap-3">
-  <!-- Toolbar: Category Tabs + Overflow Combobox + Searchbox -->
+  <!-- Toolbar: Scrollable Category Tabs + Searchbox -->
   <div class="flex flex-wrap items-center gap-2">
-    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+    <div class="min-w-0 flex-1">
       <TabsPrimitive.Root
-        value={isOverflowActive ? '' : activeCategory}
+        value={activeCategory}
         onValueChange={(val) => {
           if (val) setCategory(val)
         }}
       >
         <TabsPrimitive.List
-          class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/70 p-1 text-muted-foreground"
+          bind:ref={tabsListEl}
+          class="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/70 p-1 text-muted-foreground"
         >
-          {#each primaryTabs as tab (tab.id)}
+          {#each allCategoryEntries as tab (tab.id)}
             <TabsPrimitive.Trigger
               value={tab.id}
-              class="relative inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+              data-category-tab={tab.id}
+              class="relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs"
             >
               <CategoryIcon category={tab.iconKey} class="h-3.5 w-3.5" />
               <span>{tab.label}</span>
@@ -694,19 +783,6 @@
           {/each}
         </TabsPrimitive.List>
       </TabsPrimitive.Root>
-
-      {#if overflowTabs.length > 0}
-        <Combobox
-          value={isOverflowActive ? activeCategory : ''}
-          onValueChange={(val) => {
-            if (val) setCategory(val)
-          }}
-          options={overflowOptions}
-          placeholder={i18n.t('home.categories.more')}
-          emptyText={i18n.t('home.categories.noMatch')}
-          class="w-40"
-        />
-      {/if}
     </div>
 
     <!-- Searchbox with Google/DDG fallback picker -->
@@ -899,6 +975,11 @@
             cardIndex={idx}
             themeAware={homeUiPref.value.iconThemeAware}
             showCategoryPill={activeCategory === CAT_ALL || activeCategory === CAT_FAVORITES}
+            {canReorder}
+            isFirst={idx === 0}
+            isLast={idx === displayedItems.length - 1}
+            isDragging={dragAlias === item.alias}
+            isDropTarget={dropTargetAlias === item.alias && dragAlias !== item.alias}
             onSelect={() => {
               activeIndex = idx
             }}
@@ -914,17 +995,48 @@
             }}
             onToggleVisible={handleToggleVisible}
             onToggleFavorite={handleToggleFavorite}
+            onMoveOrder={handleMoveOrder}
+            onDragStart={(it, event) => {
+              dragAlias = it.alias
+              dropTargetAlias = null
+              if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move'
+                event.dataTransfer.setData('text/plain', it.alias)
+              }
+            }}
+            onDragOver={(it, event) => {
+              if (!dragAlias || dragAlias === it.alias) return
+              event.preventDefault()
+              if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = 'move'
+              }
+              dropTargetAlias = it.alias
+            }}
+            onDrop={(it, event) => {
+              event.preventDefault()
+              const from = dragAlias || event.dataTransfer?.getData('text/plain') || ''
+              const toIdx = displayedItems.findIndex((candidate) => candidate.alias === it.alias)
+              dragAlias = null
+              dropTargetAlias = null
+              if (from && toIdx >= 0 && from !== it.alias) {
+                void reorderItems(from, toIdx)
+              }
+            }}
+            onDragEnd={() => {
+              dragAlias = null
+              dropTargetAlias = null
+            }}
           />
         {/each}
       </div>
     {/if}
   </div>
 
-  <!-- Dismissible keyboard hints bar on >= lg -->
+  <!-- Inline dismissible keyboard hints bar on >= lg -->
   {#if viewport.isLg && homeUiPref.value.showKeyboardHints}
-    <div class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+    <div class="flex justify-center pt-1">
       <div
-        class="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-border/70 bg-card/85 px-3.5 py-1.5 text-[11px] text-muted-foreground shadow-lg backdrop-blur-md"
+        class="inline-flex items-center gap-2.5 rounded-full border border-border/70 bg-card/85 px-3.5 py-1.5 text-[11px] text-muted-foreground shadow-xs"
       >
         <span class="inline-flex items-center gap-1">
           <span class="inline-flex items-center gap-0.5">

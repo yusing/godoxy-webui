@@ -205,7 +205,10 @@
       "hidden": "App hidden",
       "unhidden": "App shown",
       "favorited": "Added to favorites",
-      "unfavorited": "Removed from favorites"
+      "unfavorited": "Removed from favorites",
+      "moveEarlier": "Move Earlier",
+      "moveLater": "Move Later",
+      "reorderFailed": "Failed to save custom order"
     },
     "edit": {
       "title": "Edit App",
