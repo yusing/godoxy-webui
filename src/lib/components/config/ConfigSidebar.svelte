@@ -1,5 +1,22 @@
 <script lang="ts">
-  import { FileCode2, FolderCog, Layers, Search } from '@lucide/svelte'
+  import {
+    Bell,
+    Brain,
+    FileCode2,
+    FolderCog,
+    Globe,
+    Key,
+    Layers,
+    Link,
+    Plus,
+    Route,
+    Search,
+    Server,
+    Settings,
+    Shield,
+    SlidersHorizontal,
+  } from '@lucide/svelte'
+  import type { Component } from 'svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { ConfigFileRef, ConfigFileType } from '@/lib/config-session.svelte'
   import { Badge, Input } from '@/lib/ui'
@@ -29,6 +46,22 @@
     onSelectSection,
     onSelectFile,
   }: Props = $props()
+
+  // Section icons match the previous webui's config editor sidebar.
+  const SECTION_ICONS: Record<string, Component> = {
+    autocert: Shield,
+    'access-control': Key,
+    entrypoint: Globe,
+    'route-providers': Route,
+    proxmox: Server,
+    maxmind: Brain,
+    notifications: Bell,
+    'match-domains': Link,
+    'default-values': Settings,
+    'route-list': Route,
+    'new-route': Plus,
+    'middleware-list': SlidersHorizontal,
+  }
 
   let searchQuery = $state('')
 
@@ -72,7 +105,13 @@
                 : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
             )}
           >
-            <span class="truncate">{i18n.t(`${sec.i18nKey}.title`)}</span>
+            <span class="flex min-w-0 items-center gap-2">
+              {#if SECTION_ICONS[sec.id]}
+                {@const Icon = SECTION_ICONS[sec.id]}
+                <Icon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {/if}
+              <span class="truncate">{i18n.t(`${sec.i18nKey}.title`)}</span>
+            </span>
             {#if dirty}
               <span
                 class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
