@@ -47,7 +47,7 @@
     </div>
   {/if}
   {#if children}
-    <div class={cn(!/(?:^|s)p[xytrbl]?-/.test(contentClass) && 'p-4', contentClass)}>
+    <div class={cn(!/(?:^|\s)p[xytrbl]?-/.test(contentClass) && 'p-4', contentClass)}>
       {@render children()}
     </div>
   {/if}
