@@ -1,15 +1,22 @@
 <script lang="ts">
   import { page } from '$app/state'
   import {
+    BookOpen,
     Check,
     ExternalLink,
+    FileCode2,
     Globe,
+    LayoutGrid,
     LogOut,
     Menu,
     Monitor,
     Moon,
+    Play,
     RefreshCw,
+    Route,
     Search,
+    Server,
+    Settings,
     Sun,
   } from '@lucide/svelte'
   import { onMount } from 'svelte'
@@ -38,13 +45,13 @@
   const docsUrl = import.meta.env.VITE_DOCS_URL || 'https://docs.godoxy.dev'
 
   const navItems = $derived([
-    { href: '/', label: i18n.t('nav.apps'), exact: true, external: false },
-    { href: '/config', label: i18n.t('nav.config'), exact: false, external: false },
-    { href: '/routes', label: i18n.t('nav.routes'), exact: false, external: false },
-    { href: '/playground', label: i18n.t('nav.playground'), exact: false, external: false },
-    { href: '/servers', label: i18n.t('nav.servers'), exact: false, external: false },
-    { href: '/settings', label: i18n.t('nav.settings'), exact: false, external: false },
-    { href: docsUrl, label: i18n.t('nav.docs'), exact: false, external: true },
+    { href: '/', label: i18n.t('nav.apps'), icon: LayoutGrid, exact: true, external: false },
+    { href: '/config', label: i18n.t('nav.config'), icon: FileCode2, exact: false, external: false },
+    { href: '/routes', label: i18n.t('nav.routes'), icon: Route, exact: false, external: false },
+    { href: '/playground', label: i18n.t('nav.playground'), icon: Play, exact: false, external: false },
+    { href: '/servers', label: i18n.t('nav.servers'), icon: Server, exact: false, external: false },
+    { href: '/settings', label: i18n.t('nav.settings'), icon: Settings, exact: false, external: false },
+    { href: docsUrl, label: i18n.t('nav.docs'), icon: BookOpen, exact: false, external: true },
   ])
 
   const languageOptions: { value: UILanguage; label: string }[] = [
@@ -187,8 +194,9 @@
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
+          <item.icon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{item.label}</span>
           <ExternalLink class="h-3 w-3 opacity-60" />
         </a>
@@ -198,13 +206,14 @@
           href={item.href}
           aria-current={active ? 'page' : undefined}
           class={cn(
-            'inline-flex h-8 items-center rounded-md px-2.5 text-xs font-medium transition-colors',
+            'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
             active
               ? 'bg-secondary text-secondary-foreground'
               : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
           )}
         >
-          {item.label}
+          <item.icon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{item.label}</span>
         </a>
       {/if}
     {/each}
@@ -372,7 +381,10 @@
             rel="noopener noreferrer"
             class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
-            <span>{item.label}</span>
+            <span class="inline-flex items-center gap-2">
+              <item.icon class="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
+            </span>
             <ExternalLink class="h-3.5 w-3.5 opacity-60" />
           </a>
         {:else}
@@ -384,13 +396,14 @@
               mobileMenuOpen = false
             }}
             class={cn(
-              'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
+              'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
               active
                 ? 'bg-secondary text-secondary-foreground'
                 : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
             )}
           >
-            {item.label}
+            <item.icon class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{item.label}</span>
           </a>
         {/if}
       {/each}
