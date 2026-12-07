@@ -15,7 +15,7 @@
   let rulesText = $state('on path glob(/api/*)\n  do pass\non default\n  do error 403 "Forbidden"')
 </script>
 
-<Story name="Text Inputs">
+<Story name="Text Inputs" asChild>
   <div class="max-w-md space-y-4">
     <div class="space-y-1.5">
       <label class="text-xs font-medium text-muted-foreground" for="story-alias">Route Alias</label>
@@ -37,7 +37,7 @@
   </div>
 </Story>
 
-<Story name="Textarea">
+<Story name="Textarea" asChild>
   <div class="max-w-lg space-y-1.5">
     <label class="text-xs font-medium text-muted-foreground" for="story-rules">
       Routing Rules Snippet

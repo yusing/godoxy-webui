@@ -60,19 +60,19 @@
   )
 </script>
 
-<Story name="YAML Config">
+<Story name="YAML Config" asChild>
   <div class="max-w-2xl overflow-hidden rounded-lg border">
     <CodeMirrorEditor bind:value={yamlDoc} language="yaml" minHeight="220px" />
   </div>
 </Story>
 
-<Story name="GoDoxy Rules Block">
+<Story name="GoDoxy Rules Block" asChild>
   <div class="max-w-2xl overflow-hidden rounded-lg border">
     <CodeMirrorEditor bind:value={rulesDoc} language="rules-block" minHeight="200px" />
   </div>
 </Story>
 
-<Story name="JSON Read-Only">
+<Story name="JSON Read-Only" asChild>
   <div class="max-w-2xl overflow-hidden rounded-lg border">
     <CodeMirrorEditor value={jsonDoc} language="json" readonly minHeight="200px" />
   </div>

@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit'
   import { Button, toast } from '@/lib/ui'
-  import autocertSchemaRaw from '@/types/godoxy/autocert.schema.json'
+  import { AutocertSchema, MiddlewareComposeSchema } from '@/types/godoxy'
   import type { JSONSchema } from '@/types/schema'
   import AutocertConfigForm from './AutocertConfigForm.svelte'
   import { CONFIG_SECTIONS } from './config-helpers'
@@ -20,6 +20,8 @@
 <script lang="ts">
   let activeSection = $state('autocert')
   let diffOpen = $state(false)
+  const middlewareItemSchema = MiddlewareComposeSchema.definitions
+    ?.MiddlewareComposeItem as unknown as JSONSchema
 
   let autocertVal = $state<Record<string, unknown> | undefined>({
     provider: 'cloudflare',
@@ -121,7 +123,7 @@
 <Story name="AutocertConfigForm">
   <div class="max-w-2xl rounded-lg border bg-card p-5">
     <AutocertConfigForm
-      autocertSchema={autocertSchemaRaw as JSONSchema}
+      autocertSchema={AutocertSchema as unknown as JSONSchema}
       value={autocertVal}
       onChange={(next) => (autocertVal = next)}
     />
@@ -130,7 +132,11 @@
 
 <Story name="MiddlewareComposeEditor">
   <div class="max-w-3xl rounded-lg border bg-card p-5">
-    <MiddlewareComposeEditor compose={composeVal} onChange={(next) => (composeVal = next)} />
+    <MiddlewareComposeEditor
+      compose={composeVal}
+      {middlewareItemSchema}
+      onChange={(next) => (composeVal = next)}
+    />
   </div>
 </Story>
 
@@ -139,6 +145,7 @@
     <ProviderRoutesEditor
       routes={providerRoutes}
       activeSection={providerSection}
+      {middlewareItemSchema}
       onChange={(next) => (providerRoutes = next)}
       onSwitchSection={(sec) => (providerSection = sec)}
     />
@@ -150,6 +157,7 @@
     <RouteEditForm
       alias={routeAlias}
       route={routeDraft}
+      {middlewareItemSchema}
       onAliasChange={(next) => (routeAlias = next)}
       onChange={(next) => (routeDraft = next)}
     />

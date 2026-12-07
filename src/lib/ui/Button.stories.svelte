@@ -27,7 +27,7 @@
   {/snippet}
 </Story>
 
-<Story name="All Variants">
+<Story name="All Variants" asChild>
   <div class="flex flex-wrap items-center gap-3">
     <Button variant="default">Default</Button>
     <Button variant="secondary">Secondary</Button>
@@ -38,7 +38,7 @@
   </div>
 </Story>
 
-<Story name="Sizes & Icons">
+<Story name="Sizes & Icons" asChild>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center gap-3">
       <Button size="xs">Extra Small</Button>

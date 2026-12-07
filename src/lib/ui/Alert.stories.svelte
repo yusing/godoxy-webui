@@ -30,7 +30,7 @@
   {/snippet}
 </Story>
 
-<Story name="All Variants">
+<Story name="All Variants" asChild>
   <div class="max-w-xl space-y-3">
     <Alert variant="default" title="Default Notice">
       Changes are persisted to <code class="font-mono text-xs">config.yml</code> on save.

@@ -11,7 +11,7 @@
   })
 </script>
 
-<Story name="Basic">
+<Story name="Basic" asChild>
   <div class="max-w-md">
     <Card
       title="Autocert Provider"
@@ -37,7 +37,7 @@
   </div>
 </Story>
 
-<Story name="Custom Header">
+<Story name="Custom Header" asChild>
   <div class="max-w-md">
     <Card>
       {#snippet header()}

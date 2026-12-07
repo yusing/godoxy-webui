@@ -31,7 +31,7 @@
   {/snippet}
 </Story>
 
-<Story name="All Variants">
+<Story name="All Variants" asChild>
   <div class="flex flex-wrap items-center gap-2">
     <Badge variant="default">Default</Badge>
     <Badge variant="secondary">Secondary</Badge>
