@@ -435,6 +435,7 @@
     "run": "运行",
     "running": "运行中...",
     "runFailed": "执行规则演练场失败",
+    "emptyRules": "运行前请先输入至少一条路由规则。",
     "syntaxMode": "语法模式",
     "langBlock": "Block",
     "langYaml": "YAML",
@@ -485,7 +486,8 @@
       "searchPlaceholder": "搜索条件、动作、变量...",
       "noMatches": "没有匹配的规则参考项。",
       "phase": "阶段",
-      "terminates": "终止链"
+      "terminates": "终止链",
+      "details": "详情"
     }
   },
   "form": {

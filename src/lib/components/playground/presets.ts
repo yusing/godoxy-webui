@@ -117,18 +117,37 @@ default {
   {
     id: 'cors-preflight',
     name: 'CORS Preflight',
-    description: 'Handle OPTIONS preflight requests with CORS response headers.',
-    rules: `method OPTIONS {
-  set resp_header Access-Control-Allow-Origin "*"
-  set resp_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
-  set resp_header Access-Control-Allow-Headers "Authorization, Content-Type"
+    description: 'Handle OPTIONS preflight requests and CORS headers in separate rule blocks.',
+    rules: `method OPTIONS &
+header Origin https://example.com &
+header Access-Control-Request-Method {
+  set resp_header Access-Control-Allow-Origin $header(Origin)
+  set resp_header Access-Control-Allow-Methods GET,POST,PUT,PATCH,DELETE,OPTIONS
+  set resp_header Access-Control-Allow-Headers $header(Access-Control-Request-Headers)
+  set resp_header Access-Control-Allow-Credentials true
+  add resp_header Vary Origin
+}
+
+method OPTIONS &
+header Origin https://example.com &
+header Access-Control-Request-Method {
   error 204 ""
+}
+
+header Origin https://example.com {
+  set resp_header Access-Control-Allow-Origin $header(Origin)
+  set resp_header Access-Control-Allow-Credentials true
+  add resp_header Vary Origin
 }`,
     mockRequest: cloneMockRequest({
       method: 'OPTIONS',
       path: '/api/v1/data',
       host: 'api.example.com',
-      headers: { Origin: ['https://web.example.com'] },
+      headers: {
+        Origin: ['https://example.com'],
+        'Access-Control-Request-Method': ['GET'],
+        'Access-Control-Request-Headers': ['Content-Type'],
+      },
     }),
   },
   {
@@ -153,10 +172,17 @@ default {
   {
     id: 'maintenance-mode',
     name: 'Maintenance Mode',
-    description: 'Return 503 Service Unavailable for all non-admin clients.',
+    description: 'Return 503 Service Unavailable for non-admin clients using separate rule blocks.',
     rules: `!header X-Admin-Bypass secret {
   set resp_header Retry-After "300"
+}
+
+!header X-Admin-Bypass secret {
   error 503 "Service temporarily unavailable for maintenance"
+}
+
+default {
+  pass
 }`,
     mockRequest: cloneMockRequest({
       method: 'GET',
@@ -208,19 +234,14 @@ default {
   {
     id: 'env-based-upstream',
     name: 'Env-based Upstream',
-    description: 'Route traffic using an environment variable target when present.',
-    rules: `header X-Env staging {
-  proxy http://staging-api:8080
-}
-default {
-  set header X-Upstream-Env "production"
-  pass
+    description: 'Route traffic using SERVICE_HOST and SERVICE_PORT environment variables.',
+    rules: `path glob("/service/**") {
+  proxy https://\${SERVICE_HOST}:\${SERVICE_PORT}
 }`,
     mockRequest: cloneMockRequest({
       method: 'GET',
-      path: '/health',
+      path: '/service/health',
       host: 'api.example.com',
-      headers: { 'X-Env': ['staging'] },
     }),
   },
   {

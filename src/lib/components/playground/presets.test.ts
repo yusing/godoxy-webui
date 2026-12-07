@@ -74,4 +74,19 @@ describe('playground presets', () => {
     const cookieRows = cookiesToRows([{ name: 'session', value: 'xyz' }])
     expect(rowsToCookies(cookieRows)).toEqual([{ name: 'session', value: 'xyz' }])
   })
+
+  it('uses valid GoDoxy rule structures for CORS preflight, maintenance mode, and env upstream presets', () => {
+    const cors = findPresetByIdOrName('cors-preflight')!
+    expect(cors.rules).toContain('header Access-Control-Request-Method')
+    expect(cors.rules).toContain('error 204 ""')
+    expect(cors.mockRequest.headers['Access-Control-Request-Method']).toEqual(['GET'])
+
+    const maint = findPresetByIdOrName('maintenance-mode')!
+    const maintBlocks = maint.rules.split(/\n\s*\n/)
+    expect(maintBlocks.length).toBeGreaterThanOrEqual(2)
+    expect(maint.rules).toContain('error 503')
+
+    const envUpstream = findPresetByIdOrName('env-based-upstream')!
+    expect(envUpstream.rules).toContain('${SERVICE_HOST}:${SERVICE_PORT}')
+  })
 })

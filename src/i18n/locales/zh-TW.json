@@ -435,6 +435,7 @@
     "run": "執行",
     "running": "執行中...",
     "runFailed": "執行規則演練場失敗",
+    "emptyRules": "執行前請先輸入至少一條路由規則。",
     "syntaxMode": "語法模式",
     "langBlock": "Block",
     "langYaml": "YAML",
@@ -485,7 +486,8 @@
       "searchPlaceholder": "搜尋條件、動作、變數...",
       "noMatches": "沒有符合的規則參考項目。",
       "phase": "階段",
-      "terminates": "終止鏈"
+      "terminates": "終止鏈",
+      "details": "詳情"
     }
   },
   "form": {

@@ -4,6 +4,12 @@
   import { Button, Input } from '@/lib/ui'
   import type { KeyValueRow } from './presets'
 
+  interface DraftRow {
+    id: number
+    key: string
+    value: string
+  }
+
   interface Props {
     label: string
     rows: KeyValueRow[]
@@ -20,17 +26,43 @@
     valuePlaceholder = 'Value',
   }: Props = $props()
 
+  let nextRowId = 1
+  let draftRows = $state<DraftRow[]>([])
+  let lastCommittedSig = $state('')
+
+  function activeRowsSignature(list: KeyValueRow[]): string {
+    return JSON.stringify(
+      list
+        .filter((r) => r.key.trim().length > 0)
+        .map((r) => [r.key.trim(), r.value])
+    )
+  }
+
+  $effect(() => {
+    const incomingSig = activeRowsSignature(rows)
+    if (incomingSig !== lastCommittedSig) {
+      draftRows = rows.map((r) => ({ id: nextRowId++, key: r.key, value: r.value }))
+      lastCommittedSig = incomingSig
+    }
+  })
+
+  function commitRows(nextDrafts: DraftRow[]) {
+    draftRows = nextDrafts
+    const plain = nextDrafts.map(({ key, value }) => ({ key, value }))
+    lastCommittedSig = activeRowsSignature(plain)
+    onChange(plain)
+  }
+
   function addRow() {
-    onChange([...rows, { key: '', value: '' }])
+    draftRows = [...draftRows, { id: nextRowId++, key: '', value: '' }]
   }
 
-  function updateRow(index: number, field: 'key' | 'value', nextVal: string) {
-    const next = rows.map((row, idx) => (idx === index ? { ...row, [field]: nextVal } : row))
-    onChange(next)
+  function updateRow(id: number, field: 'key' | 'value', nextVal: string) {
+    commitRows(draftRows.map((row) => (row.id === id ? { ...row, [field]: nextVal } : row)))
   }
 
-  function removeRow(index: number) {
-    onChange(rows.filter((_, idx) => idx !== index))
+  function removeRow(id: number) {
+    commitRows(draftRows.filter((row) => row.id !== id))
   }
 </script>
 
@@ -43,30 +75,30 @@
     </Button>
   </div>
 
-  {#if rows.length === 0}
+  {#if draftRows.length === 0}
     <p class="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
       {i18n.t('playground.emptyEntries')}
     </p>
   {:else}
     <div class="space-y-1.5">
-      {#each rows as row, index (index)}
+      {#each draftRows as row (row.id)}
         <div class="flex items-center gap-1.5">
           <Input
             value={row.key}
-            oninput={(e) => updateRow(index, 'key', e.currentTarget.value)}
+            oninput={(e) => updateRow(row.id, 'key', e.currentTarget.value)}
             placeholder={keyPlaceholder}
             class="h-8 flex-1 font-mono text-xs"
           />
           <Input
             value={row.value}
-            oninput={(e) => updateRow(index, 'value', e.currentTarget.value)}
+            oninput={(e) => updateRow(row.id, 'value', e.currentTarget.value)}
             placeholder={valuePlaceholder}
             class="h-8 flex-1 font-mono text-xs"
           />
           <Button
             variant="ghost"
             size="icon-sm"
-            onclick={() => removeRow(index)}
+            onclick={() => removeRow(row.id)}
             aria-label={i18n.t('playground.removeEntry')}
             class="shrink-0 text-muted-foreground hover:text-destructive"
           >

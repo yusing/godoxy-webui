@@ -435,6 +435,7 @@
     "run": "Run",
     "running": "Running...",
     "runFailed": "Failed to execute playground rules",
+    "emptyRules": "Enter at least one routing rule before running.",
     "syntaxMode": "Syntax",
     "langBlock": "Block",
     "langYaml": "YAML",
@@ -485,7 +486,8 @@
       "searchPlaceholder": "Search matchers, actions, variables...",
       "noMatches": "No matching rules reference entries.",
       "phase": "Phase",
-      "terminates": "Terminates"
+      "terminates": "Terminates",
+      "details": "Details"
     }
   },
   "form": {

@@ -237,6 +237,21 @@
                     {i18n.tCheatsheet(`entries.${entry.id}.summary`, entry.summary)}
                   </p>
 
+                  {#if entry.description && entry.description.length > 0}
+                    <details class="text-[11px] text-muted-foreground">
+                      <summary class="cursor-pointer select-none font-medium text-foreground/80 hover:text-foreground">
+                        {i18n.t('playground.quickRef.details')}
+                      </summary>
+                      <div class="mt-1 space-y-1 border-l-2 border-border pl-2.5">
+                        {#each entry.description as paragraph, pIdx (pIdx)}
+                          <p class="leading-relaxed">
+                            {i18n.tCheatsheet(`entries.${entry.id}.description.${pIdx}`, paragraph)}
+                          </p>
+                        {/each}
+                      </div>
+                    </details>
+                  {/if}
+
                   {#if entry.args && entry.args.length > 0}
                     <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
                       {#each entry.args as arg (arg.name)}

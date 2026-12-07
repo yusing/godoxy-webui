@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from '$app/navigation'
+  import { replaceState } from '$app/navigation'
   import { page } from '$app/state'
   import { ChevronDown, Play, RotateCcw, Sparkles } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
@@ -50,6 +50,7 @@
   let result = $state<PlaygroundResponse | null>(null)
   let requestError = $state<GoDoxyErrorInput | null>(null)
   let appliedUrlPreset = $state<string | null>(null)
+  let statusCodeInput = $state(String(draftPref.value.mockResponse.statusCode))
 
   $effect(() => {
     return () => {
@@ -72,6 +73,7 @@
         rules = found.rules
         mockRequest = cloneMockRequest(found.mockRequest)
         mockResponse = cloneMockResponse(found.mockResponse)
+        statusCodeInput = String(mockResponse.statusCode)
         if (found.lang) lang = found.lang
       }
     }
@@ -87,6 +89,7 @@
   })
 
   function syncUrlParams(updates: { preset?: string | null; lang?: 'block' | 'yaml' }) {
+    if (typeof window === 'undefined') return
     const params = new URLSearchParams(page.url.search)
     if (updates.preset !== undefined) {
       if (updates.preset) {
@@ -101,7 +104,14 @@
     const query = params.toString()
     const target = query ? `${page.url.pathname}?${query}` : page.url.pathname
     // eslint-disable-next-line svelte/no-navigation-without-resolve
-    void goto(target, { replaceState: true })
+    replaceState(target, page.state)
+  }
+
+  function clearPresetParamOnEdit() {
+    if (appliedUrlPreset !== null || page.url.searchParams.has('preset')) {
+      appliedUrlPreset = null
+      syncUrlParams({ preset: null })
+    }
   }
 
   function applyPreset(preset: PlaygroundPreset) {
@@ -109,6 +119,7 @@
     rules = preset.rules
     mockRequest = cloneMockRequest(preset.mockRequest)
     mockResponse = cloneMockResponse(preset.mockResponse)
+    statusCodeInput = String(mockResponse.statusCode)
     const nextLang = preset.lang ?? 'block'
     lang = nextLang
     result = null
@@ -121,6 +132,7 @@
     rules = ''
     mockRequest = cloneMockRequest()
     mockResponse = cloneMockResponse()
+    statusCodeInput = String(mockResponse.statusCode)
     result = null
     requestError = null
     syncUrlParams({ preset: null })
@@ -128,11 +140,29 @@
 
   function setLang(next: 'block' | 'yaml') {
     lang = next
+    clearPresetParamOnEdit()
     syncUrlParams({ lang: next })
+  }
+
+  function commitStatusCodeInput() {
+    const parsed = Number(statusCodeInput.trim())
+    const normalized =
+      Number.isFinite(parsed) && parsed >= 100 && parsed <= 599 ? Math.trunc(parsed) : 200
+    statusCodeInput = String(normalized)
+    if (mockResponse.statusCode !== normalized) {
+      mockResponse = { ...mockResponse, statusCode: normalized }
+      clearPresetParamOnEdit()
+    }
   }
 
   async function runPlayground() {
     if (running) return
+    commitStatusCodeInput()
+    if (!rules.trim()) {
+      result = null
+      requestError = { message: i18n.t('playground.emptyRules') }
+      return
+    }
     running = true
     requestError = null
     try {
@@ -143,6 +173,7 @@
       })
       result = res.data
     } catch (err) {
+      result = null
       requestError = { ...normalizeGoDoxyError(err, i18n.t('playground.runFailed')) }
     } finally {
       running = false
@@ -272,6 +303,7 @@
             placeholder={i18n.t('playground.rulesPlaceholder')}
             minHeight="320px"
             maxHeight="60vh"
+            onChange={() => clearPresetParamOnEdit()}
             onRun={() => void runPlayground()}
           />
         </TabsPrimitive.Content>
@@ -287,6 +319,7 @@
                 value={mockRequest.method}
                 onValueChange={(v) => {
                   mockRequest = { ...mockRequest, method: v }
+                  clearPresetParamOnEdit()
                 }}
                 options={HTTP_METHODS}
                 ariaLabel={i18n.t('playground.mockRequest.method')}
@@ -301,6 +334,7 @@
                 value={mockRequest.path}
                 oninput={(e) => {
                   mockRequest = { ...mockRequest, path: e.currentTarget.value }
+                  clearPresetParamOnEdit()
                 }}
                 placeholder="/api/v1/resource"
                 class="font-mono text-xs"
@@ -315,6 +349,7 @@
                 value={mockRequest.host}
                 oninput={(e) => {
                   mockRequest = { ...mockRequest, host: e.currentTarget.value }
+                  clearPresetParamOnEdit()
                 }}
                 placeholder="localhost"
                 class="font-mono text-xs"
@@ -329,6 +364,7 @@
                 value={mockRequest.remoteIP}
                 oninput={(e) => {
                   mockRequest = { ...mockRequest, remoteIP: e.currentTarget.value }
+                  clearPresetParamOnEdit()
                 }}
                 placeholder="127.0.0.1"
                 class="font-mono text-xs"
@@ -341,6 +377,7 @@
             rows={multiMapToRows(mockRequest.headers)}
             onChange={(rows) => {
               mockRequest = { ...mockRequest, headers: rowsToMultiMap(rows) }
+              clearPresetParamOnEdit()
             }}
             keyPlaceholder="Header-Name"
             valuePlaceholder="value"
@@ -351,6 +388,7 @@
             rows={multiMapToRows(mockRequest.query)}
             onChange={(rows) => {
               mockRequest = { ...mockRequest, query: rowsToMultiMap(rows) }
+              clearPresetParamOnEdit()
             }}
             keyPlaceholder="param"
             valuePlaceholder="value"
@@ -361,6 +399,7 @@
             rows={cookiesToRows(mockRequest.cookies)}
             onChange={(rows) => {
               mockRequest = { ...mockRequest, cookies: rowsToCookies(rows) }
+              clearPresetParamOnEdit()
             }}
             keyPlaceholder="cookie_name"
             valuePlaceholder="value"
@@ -374,6 +413,7 @@
               value={mockRequest.body}
               onChange={(next) => {
                 mockRequest = { ...mockRequest, body: next }
+                clearPresetParamOnEdit()
               }}
               language="json"
               placeholder={i18n.t('playground.jsonBodyPlaceholder')}
@@ -394,14 +434,16 @@
               type="number"
               min={100}
               max={599}
-              value={String(mockResponse.statusCode)}
+              bind:value={statusCodeInput}
               oninput={(e) => {
-                const parsed = Number(e.currentTarget.value)
-                mockResponse = {
-                  ...mockResponse,
-                  statusCode: Number.isFinite(parsed) && parsed > 0 ? parsed : 200,
+                statusCodeInput = e.currentTarget.value
+                const parsed = Number(statusCodeInput.trim())
+                if (Number.isFinite(parsed) && parsed >= 100 && parsed <= 599) {
+                  mockResponse = { ...mockResponse, statusCode: Math.trunc(parsed) }
+                  clearPresetParamOnEdit()
                 }
               }}
+              onblur={commitStatusCodeInput}
               class="font-mono text-xs tabular-nums"
             />
           </label>
@@ -411,6 +453,7 @@
             rows={multiMapToRows(mockResponse.headers)}
             onChange={(rows) => {
               mockResponse = { ...mockResponse, headers: rowsToMultiMap(rows) }
+              clearPresetParamOnEdit()
             }}
             keyPlaceholder="Header-Name"
             valuePlaceholder="value"
@@ -424,6 +467,7 @@
               value={mockResponse.body}
               onChange={(next) => {
                 mockResponse = { ...mockResponse, body: next }
+                clearPresetParamOnEdit()
               }}
               language="json"
               placeholder={i18n.t('playground.jsonBodyPlaceholder')}
