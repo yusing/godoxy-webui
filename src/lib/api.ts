@@ -78,8 +78,6 @@ export interface ConfigAPIActivationReport {
   main: ConfigComponentActivation;
 }
 
-export type ConfigActivationHealth = "healthy" | "degraded" | "failed";
-
 export interface ConfigActivationReport {
   api: ConfigAPIActivationReport;
   metrics: ConfigComponentActivation;
@@ -95,12 +93,10 @@ export interface ConfigComponentActivation {
 
 export interface ConfigRuntimeSnapshot {
   activation: ConfigActivationReport;
-  health?: ConfigActivationHealth | null;
   status: ConfigRuntimeStatus;
 }
 
 export type ConfigRuntimeStatus =
-  | "preparing"
   | "activating"
   | "healthy"
   | "degraded"
