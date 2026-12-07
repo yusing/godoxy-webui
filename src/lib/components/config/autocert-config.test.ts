@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { AutocertSchema, ConfigSchema } from '@/types/godoxy'
-import type { JSONSchema } from '@/types/schema'
+import { type JSONSchema, isToggleType } from '@/types/schema'
 import {
   getAutocertProviderBranch,
   getAutocertProviders,
@@ -57,6 +57,7 @@ describe('schema-backed certificate provider settings', () => {
     const azuredns = getAutocertProviderBranch(autocertSchema, 'azuredns')
     const privateZone = azuredns?.properties?.options?.properties?.private_zone
     expect(privateZone?.anyOf).toEqual(expect.arrayContaining([{ type: 'boolean' }]))
+    expect(isToggleType(privateZone)).toBe(true)
 
     const local = getAutocertProviderBranch(autocertSchema, 'local')
     expect(local?.properties?.options).toBeUndefined()

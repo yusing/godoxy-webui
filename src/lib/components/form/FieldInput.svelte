@@ -5,6 +5,7 @@
   import { cn } from '@/lib/utils'
   import {
     type JSONSchema,
+    coerceBooleanValue,
     getAllowedValues,
     getDefaultValue,
     getDescription,
@@ -110,11 +111,7 @@
     return String(value)
   })
 
-  const currentBoolValue = $derived.by(() => {
-    if (typeof value === 'boolean') return value
-    if (typeof defaultValue === 'boolean') return defaultValue
-    return false
-  })
+  const currentBoolValue = $derived(coerceBooleanValue(value, defaultValue))
 
   const currentTextValue = $derived(value === undefined || value === null ? '' : String(value))
 

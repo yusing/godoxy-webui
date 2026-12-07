@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   type JSONSchema,
+  coerceBooleanValue,
   getAllowedValues,
   getDefaultValue,
   getDescription,
@@ -60,6 +61,24 @@ describe('schema introspection', () => {
     expect(getInputType({ properties: { a: { type: 'string' } } })).toBe('object')
     expect(getInputType({ items: { type: 'string' } })).toBe('array')
     expect(getInputType({ anyOf: [{ type: 'null' }, { type: 'number' }] })).toBe('number')
+
+    const boolOrStringUnion: JSONSchema = {
+      anyOf: [
+        { type: 'boolean' },
+        { const: 'true', type: 'string' },
+        { const: 'false', type: 'string' },
+      ],
+    }
+    expect(getInputType(boolOrStringUnion)).toBe('boolean')
+    expect(isToggleType(boolOrStringUnion)).toBe(true)
+    expect(isInputType(boolOrStringUnion)).toBe(false)
+
+    expect(coerceBooleanValue(true)).toBe(true)
+    expect(coerceBooleanValue(false, true)).toBe(false)
+    expect(coerceBooleanValue('true')).toBe(true)
+    expect(coerceBooleanValue('false', true)).toBe(false)
+    expect(coerceBooleanValue(undefined, 'true')).toBe(true)
+    expect(coerceBooleanValue(undefined, undefined)).toBe(false)
   })
 
   test('distinguishes closed enum schemas from mixed anyOf string+enum schemas', () => {

@@ -179,6 +179,40 @@ const VALID_INPUT_TYPES = new Set<SchemaInputType>([
   'object',
 ])
 
+function isBooleanLiteralBranch(branch: JSONSchema): boolean {
+  if (branch.type === 'boolean') return true
+  if (branch.const === true || branch.const === false || branch.const === 'true' || branch.const === 'false') {
+    return true
+  }
+  if (Array.isArray(branch.enum) && branch.enum.length > 0) {
+    return branch.enum.every(
+      (v) => v === true || v === false || v === 'true' || v === 'false'
+    )
+  }
+  return false
+}
+
+function isBooleanUnionSchema(schema: JSONSchema): boolean {
+  const branches = [...(schema.anyOf ?? []), ...(schema.oneOf ?? [])].filter(
+    (b) => b.type !== 'null'
+  )
+  if (branches.length === 0) return false
+  return (
+    branches.some((b) => b.type === 'boolean' || typeof b.const === 'boolean') &&
+    branches.every((b) => isBooleanLiteralBranch(b))
+  )
+}
+
+export function coerceBooleanValue(value: unknown, fallback?: unknown): boolean {
+  if (typeof value === 'boolean') return value
+  if (value === 'true') return true
+  if (value === 'false') return false
+  if (typeof fallback === 'boolean') return fallback
+  if (fallback === 'true') return true
+  if (fallback === 'false') return false
+  return false
+}
+
 export function getInputType(schema?: JSONSchema | null): SchemaInputType {
   if (!schema) return 'string'
 
@@ -199,6 +233,10 @@ export function getInputType(schema?: JSONSchema | null): SchemaInputType {
   }
   if (schema.items) {
     return 'array'
+  }
+
+  if (isBooleanUnionSchema(schema)) {
+    return 'boolean'
   }
 
   const allowed = getAllowedValues(schema).filter((v) => v !== null)
