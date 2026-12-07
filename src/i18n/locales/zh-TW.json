@@ -21,9 +21,11 @@
     "openMenu": "開啟導覽選單"
   },
   "status": {
+    "idle": "閒置",
     "connected": "已連線",
     "reconnecting": "重新連線中...",
     "offline": "已離線",
+    "idleHint": "目前無使用中的即時連線",
     "connectedHint": "WebSocket 已連線",
     "reconnectHint": "點擊重新連線 WebSocket"
   },
@@ -35,7 +37,8 @@
     "signIn": "登入",
     "signingIn": "登入中...",
     "requiredFields": "請輸入使用者名稱與密碼。",
-    "invalidCredentials": "使用者名稱或密碼無效。"
+    "invalidCredentials": "使用者名稱或密碼無效。",
+    "logoutFailed": "登出失敗，請重試。"
   },
   "theme": {
     "label": "佈景主題",
@@ -71,7 +74,9 @@
     "notFoundTitle": "找不到頁面",
     "notFoundDescription": "您請求的頁面不存在。",
     "unexpectedTitle": "發生錯誤",
-    "unexpectedDescription": "載入此頁面時發生未預期的錯誤。"
+    "unexpectedDescription": "載入此頁面時發生未預期的錯誤。",
+    "tryAgain": "重試",
+    "goBack": "返回上一頁"
   },
   "dashboard": {
     "placeholderDescription": "應用程式外殼已就緒。請使用導覽列或按 ⌘K 快速切換檢視。"
@@ -777,7 +782,7 @@
       "language": "語言",
       "themeAwareIcons": "主題自適應圖示",
       "themeAwareIconsDesc": "依目前主題自動請求淺色或深色圖示變體。",
-      "themeAwareIconsTooltip": "深色模式下向 /api/v1/favicon 請求 variant=light，淺色模式下請求 variant=dark。"
+      "themeAwareIconsTooltip": "深色模式下自動請求淺色圖示變體，淺色模式下請求深色圖示變體。"
     },
     "apps": {
       "sortMethod": "應用程式排序",

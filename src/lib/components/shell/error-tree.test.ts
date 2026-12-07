@@ -34,5 +34,18 @@ describe('error-tree', () => {
     expect(html).toContain('&lt;script&gt;')
     expect(html).toContain('<span')
   })
+
+  it('flattens arrays and nested err wrappers cleanly', () => {
+    const tree = buildErrorTree({
+      err: [
+        { subjects: ['routes', 'app'], err: 'duplicate alias' },
+        { message: 'port conflict' },
+      ],
+    } as unknown as Record<string, unknown>)
+    expect(tree).toHaveLength(2)
+    expect(tree[0]?.subject).toBe('routes.app')
+    expect(tree[0]?.message).toBe('duplicate alias')
+    expect(tree[1]?.message).toBe('port conflict')
+  })
 })
 

@@ -98,6 +98,20 @@ describe('persisted', () => {
     pref.destroy()
   })
 
+  test('migrates legacy unquoted string values when localStorage contains raw strings', () => {
+    const storage = createMemoryStorage()
+    storage.map.set('ui-theme', 'dark')
+    storage.map.set('home.sortMethod', 'clicks')
+
+    const themePref = createPref('ui-theme', { storage, channelFactory: () => null })
+    const sortPref = createPref('home.sortMethod', { storage, channelFactory: () => null })
+    expect(themePref.value).toBe('dark')
+    expect(sortPref.value).toBe('clicks')
+
+    themePref.destroy()
+    sortPref.destroy()
+  })
+
   test('defines all 11 spec preference keys with expected defaults', () => {
     expect(Object.keys(PREF_DEFAULTS).sort()).toEqual([
       'home.searchEngine',

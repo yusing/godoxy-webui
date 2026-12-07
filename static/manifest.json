@@ -4,12 +4,12 @@
   "description": "Beyond a reverse proxy.",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "/favicon.ico",
       "sizes": "48x48",
       "type": "image/x-icon"
     },
     {
-      "src": "icon0.svg",
+      "src": "/icon0.svg",
       "sizes": "1000x1000",
       "type": "image/svg+xml"
     },
@@ -26,7 +26,7 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#000000",
   "background_color": "#ffffff"

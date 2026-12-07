@@ -16,9 +16,8 @@
   })
 
   $effect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = languageController.locale
-    }
+    void languageController.preference
+    languageController.sync()
   })
 
   onMount(() => {

@@ -242,6 +242,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>{i18n.t('settings.title')} · {i18n.t('app.title')}</title>
+</svelte:head>
+
 <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
   <header class="mb-6 space-y-1">
     <h1 class="text-xl font-semibold tracking-tight text-foreground">

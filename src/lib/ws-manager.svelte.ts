@@ -2,7 +2,7 @@ import { dequal } from 'dequal'
 import { getCSRFWebSocketProtocols } from './csrf'
 import { handleUnexpectedWebSocketClose } from './session-recovery'
 
-export type WSConnectionStatus = 'connected' | 'reconnecting' | 'offline'
+export type WSConnectionStatus = 'idle' | 'connected' | 'reconnecting' | 'offline'
 
 export type WSQueryValue =
   | string
@@ -147,7 +147,7 @@ interface ManagedConnection {
 
 export class WebSocketManager {
   #connections = new Map<string, ManagedConnection>()
-  #status = $state<WSConnectionStatus>('connected')
+  #status = $state<WSConnectionStatus>('idle')
   #activeCount = $state(0)
   #config: Required<
     Pick<
@@ -373,8 +373,6 @@ export class WebSocketManager {
         }
       }
 
-      conn.status = 'reconnecting'
-      this.#syncGlobalStatus()
       this.#scheduleReconnect(conn)
     }
 
@@ -417,6 +415,9 @@ export class WebSocketManager {
       clearTimeout(conn.reconnectTimer)
     }
     conn.reconnectAttempt += 1
+    const browserOffline = typeof navigator !== 'undefined' && navigator.onLine === false
+    conn.status = browserOffline || conn.reconnectAttempt >= 3 ? 'offline' : 'reconnecting'
+    this.#syncGlobalStatus()
     const delay = computeBackoffMs(
       conn.reconnectAttempt,
       this.#config.backoffBaseMs,
@@ -473,19 +474,19 @@ export class WebSocketManager {
   #syncGlobalStatus(): void {
     this.#activeCount = this.#connections.size
     if (this.#connections.size === 0) {
-      this.#status = 'connected'
+      this.#status = 'idle'
       return
     }
-    let hasReconnecting = false
     let hasOffline = false
+    let hasReconnecting = false
     for (const conn of this.#connections.values()) {
-      if (conn.status === 'reconnecting') hasReconnecting = true
       if (conn.status === 'offline') hasOffline = true
+      if (conn.status === 'reconnecting') hasReconnecting = true
     }
-    if (hasReconnecting) {
-      this.#status = 'reconnecting'
-    } else if (hasOffline) {
+    if (hasOffline) {
       this.#status = 'offline'
+    } else if (hasReconnecting) {
+      this.#status = 'reconnecting'
     } else {
       this.#status = 'connected'
     }

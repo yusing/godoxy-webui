@@ -196,6 +196,42 @@ describe('ws-manager', () => {
     expect(sockets).toHaveLength(2)
 
     sub.unsubscribe()
+    expect(mgr.status).toBe('idle')
+    mgr.destroy()
+  })
+
+  test('starts idle with no connections and transitions to offline after >= 3 reconnect attempts', async () => {
+    const sockets: MockSocket[] = []
+    const mgr = new WebSocketManager({
+      webSocketFactory: (url, protocols) => {
+        const s = new MockSocket(url, protocols)
+        sockets.push(s)
+        return s
+      },
+      getLocation: () => ({ protocol: 'http:', host: 'localhost' }),
+      onUnexpectedClose: () => {},
+      pingIntervalMs: 60_000,
+      backoffBaseMs: 5,
+      backoffMaxMs: 10,
+    })
+
+    expect(mgr.status).toBe('idle')
+    const sub = mgr.subscribe({ endpoint: '/health', onMessage: () => {} })
+    expect(mgr.status).toBe('reconnecting')
+
+    sockets[0]?.triggerUnexpectedClose()
+    expect(mgr.status).toBe('reconnecting')
+
+    await new Promise((r) => setTimeout(r, 15))
+    sockets[1]?.triggerUnexpectedClose()
+    expect(mgr.status).toBe('reconnecting')
+
+    await new Promise((r) => setTimeout(r, 15))
+    sockets[2]?.triggerUnexpectedClose()
+    expect(mgr.status).toBe('offline')
+
+    sub.unsubscribe()
+    expect(mgr.status).toBe('idle')
     mgr.destroy()
   })
 })

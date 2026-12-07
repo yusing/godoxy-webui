@@ -40,7 +40,7 @@
 </script>
 
 <svelte:head>
-  <title>{i18n.t('auth.loginTitle')} — {i18n.t('app.title')}</title>
+  <title>{i18n.t('auth.loginTitle')} · {i18n.t('app.title')}</title>
 </svelte:head>
 
 <main class="flex min-h-dvh items-center justify-center bg-background p-4">

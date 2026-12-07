@@ -19,7 +19,7 @@
   import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
   import { performOIDCSafeLogout } from '@/lib/session-recovery'
   import { themeController } from '@/lib/theme.svelte'
-  import { Button, DropdownMenu, DropdownMenuPrimitive, Sheet, Tooltip } from '@/lib/ui'
+  import { Button, DropdownMenu, DropdownMenuPrimitive, Sheet, Tooltip, toast } from '@/lib/ui'
   import { cn } from '@/lib/utils'
   import { wsManager } from '@/lib/ws-manager.svelte'
 
@@ -34,6 +34,8 @@
   let loggingOut = $state(false)
 
   const isDev = import.meta.env.DEV
+  const releasesUrl = 'https://github.com/yusing/godoxy/releases'
+  const docsUrl = import.meta.env.VITE_DOCS_URL || 'https://docs.godoxy.dev'
 
   const navItems = $derived([
     { href: '/', label: i18n.t('nav.apps'), exact: true, external: false },
@@ -42,7 +44,7 @@
     { href: '/playground', label: i18n.t('nav.playground'), exact: false, external: false },
     { href: '/servers', label: i18n.t('nav.servers'), exact: false, external: false },
     { href: '/settings', label: i18n.t('nav.settings'), exact: false, external: false },
-    { href: '/docs', label: i18n.t('nav.docs'), exact: false, external: true },
+    { href: docsUrl, label: i18n.t('nav.docs'), exact: false, external: true },
   ])
 
   const languageOptions: { value: UILanguage; label: string }[] = [
@@ -65,8 +67,21 @@
   }
 
   const wsStatus = $derived(wsManager.status)
+  const wsStatusHint = $derived(
+    wsStatus === 'connected'
+      ? i18n.t('status.connectedHint')
+      : wsStatus === 'idle'
+        ? i18n.t('status.idleHint')
+        : i18n.t('status.reconnectHint')
+  )
   const wsPillStyles = $derived.by(() => {
     switch (wsStatus) {
+      case 'idle':
+        return {
+          dot: 'bg-muted-foreground/60',
+          pill: 'border-border bg-muted/60 text-muted-foreground',
+          label: i18n.t('status.idle'),
+        }
       case 'connected':
         return {
           dot: 'bg-tone-running',
@@ -115,9 +130,11 @@
       const ok = await performOIDCSafeLogout(form)
       if (!ok) {
         loggingOut = false
+        toast.error(i18n.t('auth.logoutFailed'))
       }
     } catch {
       loggingOut = false
+      toast.error(i18n.t('auth.logoutFailed'))
     }
   }
 </script>
@@ -150,14 +167,14 @@
     </a>
 
     {#if version}
-      <!-- eslint-disable svelte/no-navigation-without-resolve -->
       <a
-        href="/releases"
+        href={releasesUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         class="hidden rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground tabular-nums transition-colors hover:border-primary/40 hover:text-foreground sm:inline-flex"
       >
         {version}
       </a>
-      <!-- eslint-enable svelte/no-navigation-without-resolve -->
     {/if}
   </div>
 
@@ -168,7 +185,8 @@
       {#if item.external}
         <a
           href={item.href}
-          data-sveltekit-reload
+          target="_blank"
+          rel="noopener noreferrer"
           class="inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <span>{item.label}</span>
@@ -195,17 +213,16 @@
 
   <!-- Right: WS Pill, Command Palette, Language, Theme, Logout -->
   <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
-    <Tooltip
-      text={wsStatus === 'connected'
-        ? i18n.t('status.connectedHint')
-        : i18n.t('status.reconnectHint')}
-    >
+    <Tooltip text={wsStatusHint}>
       {#snippet children({ props })}
+        {@const triggerProps = props as { onclick?: (ev: MouseEvent) => void } & Record<string, unknown>}
         <button
-          {...props}
+          {...triggerProps}
           type="button"
-          onclick={() => {
-            if (wsStatus !== 'connected') {
+          aria-label={wsStatusHint}
+          onclick={(e) => {
+            triggerProps.onclick?.(e)
+            if (wsStatus !== 'connected' && wsStatus !== 'idle') {
               wsManager.reconnectAll()
             }
           }}
@@ -216,7 +233,7 @@
         >
           <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', wsPillStyles.dot)}></span>
           <span class="hidden lg:inline">{wsPillStyles.label}</span>
-          {#if wsStatus !== 'connected'}
+          {#if wsStatus !== 'connected' && wsStatus !== 'idle'}
             <RefreshCw class="h-3 w-3" />
           {/if}
         </button>
@@ -334,7 +351,9 @@
   <div class="flex flex-col gap-4">
     {#if version}
       <a
-        href="/releases"
+        href={releasesUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         onclick={() => {
           mobileMenuOpen = false
         }}
@@ -349,7 +368,8 @@
         {#if item.external}
           <a
             href={item.href}
-            data-sveltekit-reload
+            target="_blank"
+            rel="noopener noreferrer"
             class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <span>{item.label}</span>

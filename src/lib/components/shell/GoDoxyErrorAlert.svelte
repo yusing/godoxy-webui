@@ -31,6 +31,7 @@
 </script>
 
 {#snippet renderNodes(items: ErrorTreeNode[], depth: number)}
+  {@const hasSiblingWithChildren = items.some((item) => item.children.length > 0)}
   <ul class={cn('space-y-1', depth > 0 && 'mt-1 ml-3 border-l border-destructive/25 pl-2.5')}>
     {#each items as node (node.id)}
       {@const hasChildren = node.children.length > 0}
@@ -50,6 +51,8 @@
                 <ChevronDown class="h-3.5 w-3.5" />
               {/if}
             </button>
+          {:else if hasSiblingWithChildren}
+            <span class="h-4 w-4 shrink-0" aria-hidden="true"></span>
           {/if}
           <div class="min-w-0 flex-1 break-words whitespace-pre-wrap font-mono text-[11px] leading-snug">
             {#if node.subject}

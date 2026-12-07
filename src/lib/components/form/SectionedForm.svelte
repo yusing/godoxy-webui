@@ -40,6 +40,7 @@
 
   const sectionEls = new SvelteMap<string, HTMLElement>()
   let programmaticScrollUntil = 0
+  let initialScrollSettled = false
 
   function registerSection(node: HTMLElement, id: string) {
     sectionEls.set(id, node)
@@ -87,6 +88,17 @@
     const exists = sections.some((s) => s.id === activeSection)
     if (!exists) {
       activeSection = sections[0]!.id
+    }
+  })
+
+  $effect(() => {
+    if (initialScrollSettled || !activeSection || sections.length === 0) return
+    const el = sectionEls.get(activeSection)
+    if (!el) return
+    initialScrollSettled = true
+    if (activeSection !== sections[0]!.id) {
+      programmaticScrollUntil = Date.now() + 700
+      el.scrollIntoView({ behavior: 'auto', block: 'start' })
     }
   })
 
@@ -147,9 +159,10 @@
     <nav
       aria-label="Form sections"
       class={cn(
-        'sticky top-0 z-10 flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-background/95 py-2 backdrop-blur-sm',
+        'sticky z-10 flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-background/95 py-2 backdrop-blur-sm',
+        scrollRoot === null ? 'top-12 md:top-16' : 'top-0 md:top-4',
         navPosition === 'left' &&
-          'md:top-4 md:w-48 md:flex-col md:overflow-x-visible md:border-b-0 md:bg-transparent md:py-0 md:backdrop-blur-none'
+          'md:w-48 md:flex-col md:overflow-x-visible md:border-b-0 md:bg-transparent md:py-0 md:backdrop-blur-none'
       )}
     >
       {#each sections as section (section.id)}
@@ -179,7 +192,10 @@
       <section
         use:registerSection={section.id}
         data-section-id={section.id}
-        class="scroll-mt-14 space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5"
+        class={cn(
+          'space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5',
+          scrollRoot === null ? 'scroll-mt-16' : 'scroll-mt-14'
+        )}
       >
         <div class="space-y-0.5 border-b border-border/70 pb-3">
           <div class="flex items-center gap-2">

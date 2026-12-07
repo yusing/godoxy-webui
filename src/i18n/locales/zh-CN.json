@@ -21,9 +21,11 @@
     "openMenu": "打开导航菜单"
   },
   "status": {
+    "idle": "空闲",
     "connected": "已连接",
     "reconnecting": "正在重连...",
     "offline": "已离线",
+    "idleHint": "当前无活跃实时连接",
     "connectedHint": "WebSocket 已连接",
     "reconnectHint": "点击重新连接 WebSocket"
   },
@@ -35,7 +37,8 @@
     "signIn": "登录",
     "signingIn": "正在登录...",
     "requiredFields": "请输入用户名和密码。",
-    "invalidCredentials": "用户名或密码无效。"
+    "invalidCredentials": "用户名或密码无效。",
+    "logoutFailed": "退出登录失败，请重试。"
   },
   "theme": {
     "label": "主题",
@@ -71,7 +74,9 @@
     "notFoundTitle": "页面未找到",
     "notFoundDescription": "您请求的页面不存在。",
     "unexpectedTitle": "发生错误",
-    "unexpectedDescription": "加载此页面时发生意外错误。"
+    "unexpectedDescription": "加载此页面时发生意外错误。",
+    "tryAgain": "重试",
+    "goBack": "返回上一页"
   },
   "dashboard": {
     "placeholderDescription": "应用外壳已就绪。使用导航栏或按 ⌘K 在各视图之间快速切换。"
@@ -777,7 +782,7 @@
       "language": "语言",
       "themeAwareIcons": "主题自适应图标",
       "themeAwareIconsDesc": "根据当前主题自动请求浅色或深色图标变体。",
-      "themeAwareIconsTooltip": "深色模式下向 /api/v1/favicon 请求 variant=light，浅色模式下请求 variant=dark。"
+      "themeAwareIconsTooltip": "深色模式下自动请求浅色图标变体，浅色模式下请求深色图标变体。"
     },
     "apps": {
       "sortMethod": "应用排序",

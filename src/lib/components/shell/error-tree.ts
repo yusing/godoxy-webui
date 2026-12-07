@@ -83,6 +83,10 @@ export function buildErrorTree(input: GoDoxyErrorInput, idPrefix = 'err'): Error
     return [{ id: `${idPrefix}:str`, message: trimmed, children: [] }]
   }
 
+  if (Array.isArray(input)) {
+    return input.flatMap((item, idx) => buildErrorTree(item as GoDoxyErrorInput, `${idPrefix}:arr${idx}`))
+  }
+
   if (!isRecord(input)) {
     return [{ id: `${idPrefix}:raw`, message: String(input), children: [] }]
   }
@@ -125,8 +129,11 @@ export function buildErrorTree(input: GoDoxyErrorInput, idPrefix = 'err'): Error
   }
 
   // Case 3: { subject?: string, message?: string, err?: unknown, error?: unknown }
-  if (typeof input.error === 'string' || isRecord(input.error)) {
+  if (typeof input.error === 'string' || isRecord(input.error) || Array.isArray(input.error)) {
     return buildErrorTree(input.error as GoDoxyErrorInput, `${idPrefix}:wrapped`)
+  }
+  if ('err' in input && (isRecord(input.err) || Array.isArray(input.err))) {
+    return buildErrorTree(input.err as GoDoxyErrorInput, `${idPrefix}:wrapped_err`)
   }
 
   const subject = typeof input.subject === 'string' && input.subject.trim() ? input.subject.trim() : undefined

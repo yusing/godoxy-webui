@@ -181,7 +181,21 @@ export function createPersistedState<T>(
     try {
       const raw = storage.getItem(key)
       if (raw !== null) {
-        initial = JSON.parse(raw) as T
+        try {
+          initial = JSON.parse(raw) as T
+        } catch {
+          const trimmed = raw.trimStart()
+          if (
+            typeof defaultValue === 'string' &&
+            raw.length > 0 &&
+            !trimmed.startsWith('{') &&
+            !trimmed.startsWith('[')
+          ) {
+            initial = raw as unknown as T
+          } else {
+            initial = cloneDefault(defaultValue)
+          }
+        }
       }
     } catch {
       initial = cloneDefault(defaultValue)

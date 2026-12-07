@@ -19,6 +19,7 @@
   } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import { api } from '@/lib/api-client'
+  import { CONFIG_SECTIONS } from '@/lib/components/config/config-helpers'
   import { languageController } from '@/lib/language.svelte'
   import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
   import { themeController } from '@/lib/theme.svelte'
@@ -37,80 +38,80 @@
   let routeAliases = $state<string[]>([])
   let agentNames = $state<string[]>([])
   let configFiles = $state<{ type: 'config' | 'provider' | 'middleware'; filename: string }[]>([])
-  let loadedOnce = $state(false)
+  let isLoadingEntries = false
+  const docsUrl = import.meta.env.VITE_DOCS_URL || 'https://docs.godoxy.dev'
 
-  const configSections = [
-    'autocert',
-    'entrypoint',
-    'providers',
-    'homepage',
-    'acl',
-    'maxmind',
-    'notification',
-    'match_domains',
-    'webui',
-  ] as const
+  const configSections = $derived(
+    CONFIG_SECTIONS.map((s) => ({
+      id: s.id,
+      title: i18n.t(`${s.i18nKey}.title`),
+    }))
+  )
 
   async function loadDynamicEntries() {
-    const [appsRes, routesRes, agentsRes, filesRes] = await Promise.allSettled([
-      api.homepage.items(),
-      api.route.list(),
-      api.agent.list(),
-      api.file.list(),
-    ])
+    if (isLoadingEntries) return
+    isLoadingEntries = true
+    try {
+      const [appsRes, routesRes, agentsRes, filesRes] = await Promise.allSettled([
+        api.homepage.items(),
+        api.route.list(),
+        api.agent.list(),
+        api.file.list(),
+      ])
 
-    if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) {
-      const seen = new SvelteMap<string, { alias: string; name: string; url: string }>()
-      for (const cat of appsRes.value.data) {
-        for (const item of cat.items ?? []) {
-          if (item.show && item.url && !seen.has(item.alias)) {
-            seen.set(item.alias, {
-              alias: item.alias,
-              name: item.name || item.alias,
-              url: item.url,
-            })
+      if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data)) {
+        const seen = new SvelteMap<string, { alias: string; name: string; url: string }>()
+        for (const cat of appsRes.value.data) {
+          for (const item of cat.items ?? []) {
+            if (item.show && item.url && !seen.has(item.alias)) {
+              seen.set(item.alias, {
+                alias: item.alias,
+                name: item.name || item.alias,
+                url: item.url,
+              })
+            }
           }
         }
+        homepageApps = [...seen.values()].toSorted((a, b) => a.name.localeCompare(b.name))
       }
-      homepageApps = [...seen.values()].toSorted((a, b) => a.name.localeCompare(b.name))
-    }
 
-    if (routesRes.status === 'fulfilled' && Array.isArray(routesRes.value.data)) {
-      routeAliases = routesRes.value.data
-        .map((r) => r.alias)
-        .filter((a): a is string => typeof a === 'string' && a.length > 0)
-        .toSorted()
-    }
+      if (routesRes.status === 'fulfilled' && Array.isArray(routesRes.value.data)) {
+        routeAliases = routesRes.value.data
+          .map((r) => r.alias)
+          .filter((a): a is string => typeof a === 'string' && a.length > 0)
+          .toSorted()
+      }
 
-    if (agentsRes.status === 'fulfilled' && Array.isArray(agentsRes.value.data)) {
-      agentNames = agentsRes.value.data
-        .map((a) => a.name)
-        .filter((n): n is string => typeof n === 'string' && n.length > 0)
-        .toSorted()
-    }
+      if (agentsRes.status === 'fulfilled' && Array.isArray(agentsRes.value.data)) {
+        agentNames = agentsRes.value.data
+          .map((a) => a.name)
+          .filter((n): n is string => typeof n === 'string' && n.length > 0)
+          .toSorted()
+      }
 
-    if (filesRes.status === 'fulfilled' && filesRes.value.data) {
-      const data = filesRes.value.data
-      const next: { type: 'config' | 'provider' | 'middleware'; filename: string }[] = []
-      for (const filename of data.config ?? []) {
-        next.push({ type: 'config', filename })
+      if (filesRes.status === 'fulfilled' && filesRes.value.data) {
+        const data = filesRes.value.data
+        const next: { type: 'config' | 'provider' | 'middleware'; filename: string }[] = []
+        for (const filename of data.config ?? []) {
+          next.push({ type: 'config', filename })
+        }
+        for (const filename of data.provider ?? []) {
+          next.push({ type: 'provider', filename })
+        }
+        for (const filename of data.middleware ?? []) {
+          next.push({ type: 'middleware', filename })
+        }
+        configFiles = next
       }
-      for (const filename of data.provider ?? []) {
-        next.push({ type: 'provider', filename })
-      }
-      for (const filename of data.middleware ?? []) {
-        next.push({ type: 'middleware', filename })
-      }
-      configFiles = next
+    } finally {
+      isLoadingEntries = false
     }
   }
 
   $effect(() => {
-    if (open && !loadedOnce) {
-      loadedOnce = true
+    if (open) {
       void loadDynamicEntries()
-    }
-    if (!open) {
+    } else {
       query = ''
     }
   })
@@ -121,10 +122,10 @@
     void goto(path)
   }
 
-  function openExternal(path: string) {
+  function openExternal(url: string) {
     open = false
     if (typeof window !== 'undefined') {
-      window.location.assign(path)
+      window.open(url, '_blank', 'noopener,noreferrer')
     }
   }
 
@@ -188,7 +189,15 @@
         <Settings class="h-4 w-4 text-muted-foreground" />
         <span>{i18n.t('nav.settings')}</span>
       </Command.Item>
-      <Command.Item value="docs documentation wiki" onSelect={() => openExternal('/docs')} class={itemClass}>
+      <Command.Item
+        value="webui route settings aliases mtls"
+        onSelect={() => navigate('/settings?section=webui-route')}
+        class={itemClass}
+      >
+        <Sliders class="h-4 w-4 text-muted-foreground" />
+        <span>{i18n.t('settings.sections.webuiRoute.title')}</span>
+      </Command.Item>
+      <Command.Item value="docs documentation wiki" onSelect={() => openExternal(docsUrl)} class={itemClass}>
         <BookOpen class="h-4 w-4 text-muted-foreground" />
         <span>{i18n.t('nav.docs')}</span>
       </Command.Item>
@@ -275,14 +284,14 @@
           <span class="ml-auto text-[11px] text-muted-foreground">{file.type}</span>
         </Command.Item>
       {/each}
-      {#each configSections as section (section)}
+      {#each configSections as section (section.id)}
         <Command.Item
-          value="config section {section}"
-          onSelect={() => navigate(`/config/config/config.yml?section=${section}`)}
+          value="config section {section.id} {section.title}"
+          onSelect={() => navigate(`/config/config/config.yml?section=${section.id}`)}
           class={itemClass}
         >
           <Sliders class="h-4 w-4 text-muted-foreground" />
-          <span class="truncate font-mono text-xs">config.yml · {section}</span>
+          <span class="truncate font-mono text-xs">config.yml · {section.title}</span>
         </Command.Item>
       {/each}
     </Command.GroupItems>

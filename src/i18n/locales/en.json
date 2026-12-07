@@ -21,9 +21,11 @@
     "openMenu": "Open navigation menu"
   },
   "status": {
+    "idle": "Idle",
     "connected": "Connected",
     "reconnecting": "Reconnecting...",
     "offline": "Offline",
+    "idleHint": "No active live streams",
     "connectedHint": "WebSocket connected",
     "reconnectHint": "Click to reconnect WebSockets"
   },
@@ -35,7 +37,8 @@
     "signIn": "Sign in",
     "signingIn": "Signing in...",
     "requiredFields": "Username and password are required.",
-    "invalidCredentials": "Invalid username or password."
+    "invalidCredentials": "Invalid username or password.",
+    "logoutFailed": "Failed to sign out. Please try again."
   },
   "theme": {
     "label": "Theme",
@@ -71,7 +74,9 @@
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you requested does not exist.",
     "unexpectedTitle": "Something went wrong",
-    "unexpectedDescription": "An unexpected error occurred while loading this page."
+    "unexpectedDescription": "An unexpected error occurred while loading this page.",
+    "tryAgain": "Try Again",
+    "goBack": "Go Back"
   },
   "dashboard": {
     "placeholderDescription": "App shell ready. Use the navigation bar or press ⌘K to jump between views."
@@ -777,7 +782,7 @@
       "language": "Language",
       "themeAwareIcons": "Theme-Aware Icons",
       "themeAwareIconsDesc": "Request light/dark favicon variants matching the active theme.",
-      "themeAwareIconsTooltip": "Requests variant=light in dark mode and variant=dark in light mode from /api/v1/favicon."
+      "themeAwareIconsTooltip": "Requests light-theme app icons in dark mode and dark-theme icons in light mode."
     },
     "apps": {
       "sortMethod": "Sort Apps",
