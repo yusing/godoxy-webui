@@ -238,7 +238,10 @@
       "maximize": "Maximize logs",
       "restore": "Restore logs",
       "scrollTop": "Scroll to top",
-      "scrollBottom": "Scroll to bottom"
+      "scrollBottom": "Scroll to bottom",
+      "connecting": "Connecting to log stream...",
+      "connectionError": "Log stream disconnected or unavailable.",
+      "empty": "Waiting for log output..."
     },
     "cards": {
       "basicInfo": "Basic Info",
@@ -340,6 +343,7 @@
     "mainServer": "Main",
     "online": "Online",
     "offline": "Offline",
+    "loadError": "Failed to load agents list.",
     "waitingTelemetry": "Waiting for telemetry...",
     "toggleTempUnit": "Toggle temperature unit (°C / °F)",
     "gpu": "GPU",
@@ -374,7 +378,8 @@
       "network_transfer": "Network Transfer",
       "sensor_temperature": "Sensor Temperature",
       "gpu_usage": "GPU Usage",
-      "noData": "No telemetry samples for this period."
+      "noData": "No telemetry samples for this period.",
+      "unavailable": "Telemetry unavailable for this server."
     },
     "addAgent": {
       "trigger": "Add Agent",
@@ -399,6 +404,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "step1Create": "1. Create & Copy Compose",
+      "step1CreateInstall": "1. Create & Copy Command",
       "creating": "Creating...",
       "step2Verify": "2. Verify & Add Agent",
       "verifying": "Verifying...",

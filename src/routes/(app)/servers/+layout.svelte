@@ -25,12 +25,18 @@
     viewport.isXl ? 'h-[calc(100dvh-3rem)] flex-row' : 'flex-col'
   )}
 >
-  <ServersSidebar
-    {selectedAgent}
-    onAddAgent={() => {
-      addAgentOpen = true
-    }}
-  />
+  <div
+    class={cn(
+      viewport.isXl ? 'h-full w-[320px] 2xl:w-[350px] shrink-0 border-r border-border' : 'w-full border-b border-border'
+    )}
+  >
+    <ServersSidebar
+      {selectedAgent}
+      onAddAgent={() => {
+        addAgentOpen = true
+      }}
+    />
+  </div>
 
   <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
     {@render children()}

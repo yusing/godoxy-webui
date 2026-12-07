@@ -6,6 +6,7 @@ import { createPref } from '@/lib/persisted.svelte'
 import { wsManager } from '@/lib/ws-manager.svelte'
 
 export const MAIN_SERVER_KEY = 'GoDoxy'
+const AGENT_STALE_MS = 15_000
 
 const SERVERS_CONTEXT_KEY = Symbol('godoxy-servers-context')
 
@@ -15,12 +16,16 @@ export class ServersContext {
   agentsByName = new SvelteMap<string, Agent>()
   systemInfoByAgent = new SvelteMap<string, SystemInfo>()
   previousInfoByAgent = new SvelteMap<string, SystemInfo>()
+  lastSeenByAgent = new SvelteMap<string, number>()
   loaded = $state(false)
+  agentsLoadError = $state(false)
+  nowTick = $state(Date.now())
 
   temperatureUnit = createPref('servers.temperatureUnit')
   metricsPeriod = createPref('servers.metricsPeriod')
 
   #unsubAllInfo: (() => void) | null = null
+  #staleTimer: ReturnType<typeof setInterval> | null = null
   #disposed = false
 
   start(): () => void {
@@ -32,6 +37,8 @@ export class ServersContext {
       query: { interval: '3s' },
       onMessage: (payload) => {
         if (!payload || typeof payload !== 'object') return
+        const receivedAt = Date.now()
+        this.nowTick = receivedAt
         for (const [key, info] of Object.entries(payload)) {
           if (!Object.hasOwn(payload, key) || !info || typeof info !== 'object') continue
           const prev = this.systemInfoByAgent.get(key)
@@ -39,11 +46,15 @@ export class ServersContext {
             this.previousInfoByAgent.set(key, prev)
           }
           this.systemInfoByAgent.set(key, info)
+          this.lastSeenByAgent.set(key, receivedAt)
         }
       },
     })
 
     this.#unsubAllInfo = sub.unsubscribe
+    this.#staleTimer = setInterval(() => {
+      this.nowTick = Date.now()
+    }, 5000)
 
     return () => {
       this.destroy()
@@ -65,6 +76,9 @@ export class ServersContext {
     if (agentsRes.status === 'fulfilled') {
       const list = Array.isArray(agentsRes.value.data) ? agentsRes.value.data : []
       this.setAgents(list)
+      this.agentsLoadError = false
+    } else {
+      this.agentsLoadError = true
     }
 
     this.loaded = true
@@ -76,6 +90,7 @@ export class ServersContext {
       if (this.#disposed) return
       const list = Array.isArray(res.data) ? res.data : []
       this.setAgents(list)
+      this.agentsLoadError = false
       this.loaded = true
     } catch {
       // Keep existing agents list on transient refresh error
@@ -102,10 +117,27 @@ export class ServersContext {
     return this.previousInfoByAgent.get(key) ?? null
   }
 
+  getLastSeenMs(agentName: string | null | undefined): number | null {
+    const key = agentName && agentName.length > 0 ? agentName : MAIN_SERVER_KEY
+    return this.lastSeenByAgent.get(key) ?? null
+  }
+
+  isAgentOnline(agentName: string | null | undefined): boolean {
+    const key = agentName && agentName.length > 0 ? agentName : MAIN_SERVER_KEY
+    if (!this.systemInfoByAgent.has(key)) return false
+    const lastSeen = this.lastSeenByAgent.get(key)
+    if (lastSeen === undefined) return true
+    return this.nowTick - lastSeen < AGENT_STALE_MS
+  }
+
   destroy(): void {
     this.#disposed = true
     this.#unsubAllInfo?.()
     this.#unsubAllInfo = null
+    if (this.#staleTimer) {
+      clearInterval(this.#staleTimer)
+      this.#staleTimer = null
+    }
     this.temperatureUnit.destroy()
     this.metricsPeriod.destroy()
   }

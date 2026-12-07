@@ -238,7 +238,10 @@
       "maximize": "最大化日誌",
       "restore": "還原日誌視窗",
       "scrollTop": "捲動至頂部",
-      "scrollBottom": "捲動至底部"
+      "scrollBottom": "捲動至底部",
+      "connecting": "正在連線至日誌串流...",
+      "connectionError": "日誌串流已中斷或無法使用。",
+      "empty": "等待日誌輸出..."
     },
     "cards": {
       "basicInfo": "基本資訊",
@@ -340,6 +343,7 @@
     "mainServer": "主節點",
     "online": "線上",
     "offline": "離線",
+    "loadError": "載入代理清單失敗。",
     "waitingTelemetry": "等待遙測資料...",
     "toggleTempUnit": "切換溫度單位 (°C / °F)",
     "gpu": "GPU",
@@ -374,7 +378,8 @@
       "network_transfer": "網路流量",
       "sensor_temperature": "感測器溫度",
       "gpu_usage": "GPU 使用率",
-      "noData": "目前時間區間尚無遙測資料。"
+      "noData": "目前時間區間尚無遙測資料。",
+      "unavailable": "此伺服器的遙測資料無法使用。"
     },
     "addAgent": {
       "trigger": "新增代理",
@@ -399,6 +404,7 @@
       "copy": "複製",
       "copied": "已複製",
       "step1Create": "1. 建立並複製設定",
+      "step1CreateInstall": "1. 建立並複製安裝指令",
       "creating": "建立中...",
       "step2Verify": "2. 驗證並新增代理",
       "verifying": "驗證中...",

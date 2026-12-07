@@ -98,6 +98,14 @@ describe('server-chart-utils', () => {
     expect(net.deltaBytesPerSec).toBe(500)
     expect(net.deltaPercent).toBeCloseTo(50)
     expect(net.direction).toBe('up')
+
+    const tinyPrev = makeSystemInfo({
+      network: { bytes_recv: 0, bytes_sent: 0, download_speed: 5, upload_speed: 5 },
+    })
+    const spike = makeSystemInfo({
+      network: { bytes_recv: 0, bytes_sent: 0, download_speed: 5000, upload_speed: 5000 },
+    })
+    expect(computeNetworkDelta(spike, tinyPrev).deltaPercent).toBeNull()
   })
 
   it('extractSensors returns CPU and NVMe readings with severity', () => {

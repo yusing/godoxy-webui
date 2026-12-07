@@ -111,19 +111,27 @@
     return rootDisk.stat.used_percent
   }
 
+  function formatSampleTime(ms: number | null): string {
+    if (!ms) return ''
+    return new Intl.DateTimeFormat(i18n.locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date(ms))
+  }
+
   const showList = $derived(viewport.isXl || mobileListOpen)
 </script>
 
 <aside
   aria-label={i18n.t('servers.sidebarLabel')}
   class={cn(
-    'flex flex-col bg-card/50',
-    viewport.isXl
-      ? 'h-full w-[360px] shrink-0 border-r border-border 2xl:w-[380px]'
-      : 'w-full border-b border-border'
+    'flex w-full flex-col bg-card/50',
+    viewport.isXl && 'h-full'
   )}
 >
-  <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5">
     {#if viewport.isXl}
       <div class="flex items-center gap-2 min-w-0">
         <Server class="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -142,7 +150,9 @@
         <span
           class={cn(
             'h-2 w-2 shrink-0 rounded-full',
-            activeInfo ? 'bg-success' : 'bg-muted-foreground/40'
+            activeItem && serversCtx.isAgentOnline(activeItem.infoKey)
+              ? 'bg-success'
+              : 'bg-muted-foreground/40'
           )}
         ></span>
         <span class="truncate text-sm font-semibold text-foreground">
@@ -191,7 +201,8 @@
         {#each serverItems as item (item.id || '__main__')}
           {@const info = serversCtx.systemInfoByAgent.get(item.infoKey) ?? null}
           {@const isSelected = item.id === normalizedSelected}
-          {@const isOnline = info !== null}
+          {@const isOnline = serversCtx.isAgentOnline(item.infoKey)}
+          {@const lastSeenMs = serversCtx.getLastSeenMs(item.infoKey)}
           {@const topDiskPct = info ? getTopDiskPercent(info) : null}
           {@const gpuBusy = info ? getGpuBusyPercent(info.gpus) : null}
           {@const sensors = info ? extractSensors(info.sensors) : { cpu: null, disk: null }}
@@ -220,15 +231,22 @@
                   {item.displayName}
                 </span>
               </div>
-              {#if item.isMain}
-                <Badge variant="secondary" class="text-[10px]">
-                  {i18n.t('servers.mainServer')}
-                </Badge>
-              {:else if item.agent?.runtime}
-                <Badge variant="outline" class="font-mono text-[10px]">
-                  {item.agent.runtime}
-                </Badge>
-              {/if}
+              <div class="flex shrink-0 items-center gap-1.5">
+                {#if lastSeenMs}
+                  <span class="font-mono text-[10px] text-muted-foreground tabular-nums">
+                    @ {formatSampleTime(lastSeenMs)}
+                  </span>
+                {/if}
+                {#if item.isMain}
+                  <Badge variant="secondary" class="text-[10px]">
+                    {i18n.t('servers.mainServer')}
+                  </Badge>
+                {:else if item.agent?.runtime}
+                  <Badge variant="outline" class="font-mono text-[10px]">
+                    {item.agent.runtime}
+                  </Badge>
+                {/if}
+              </div>
             </div>
 
             {#if info}

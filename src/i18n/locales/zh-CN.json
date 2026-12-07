@@ -238,7 +238,10 @@
       "maximize": "全屏查看日志",
       "restore": "还原日志窗口",
       "scrollTop": "滚动到顶部",
-      "scrollBottom": "滚动到底部"
+      "scrollBottom": "滚动到底部",
+      "connecting": "正在连接日志流...",
+      "connectionError": "日志流已断开或不可用。",
+      "empty": "等待日志输出..."
     },
     "cards": {
       "basicInfo": "基本信息",
@@ -340,6 +343,7 @@
     "mainServer": "主节点",
     "online": "在线",
     "offline": "离线",
+    "loadError": "加载代理列表失败。",
     "waitingTelemetry": "等待遥测数据...",
     "toggleTempUnit": "切换温度单位 (°C / °F)",
     "gpu": "GPU",
@@ -374,7 +378,8 @@
       "network_transfer": "网络流量",
       "sensor_temperature": "传感器温度",
       "gpu_usage": "GPU 使用率",
-      "noData": "当前时间段暂无遥测数据。"
+      "noData": "当前时间段暂无遥测数据。",
+      "unavailable": "该服务器的遥测数据不可用。"
     },
     "addAgent": {
       "trigger": "添加代理",
@@ -399,6 +404,7 @@
       "copy": "复制",
       "copied": "已复制",
       "step1Create": "1. 创建并复制配置",
+      "step1CreateInstall": "1. 创建并复制安装命令",
       "creating": "创建中...",
       "step2Verify": "2. 验证并添加代理",
       "verifying": "验证中...",

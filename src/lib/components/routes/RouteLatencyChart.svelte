@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type uPlot from 'uplot'
   import { i18n } from '@/i18n/index.svelte'
   import type { RouteStatus } from '@/lib/api'
@@ -13,6 +14,7 @@
 
   let containerEl = $state<HTMLDivElement | null>(null)
   let plotInstance: uPlot | null = null
+  let hoverSample = $state<{ time: string; latency: number } | null>(null)
 
   const seriesData = $derived.by(() => {
     const valid = statuses
@@ -44,6 +46,8 @@
     }
   })
 
+  const hasChartData = $derived(seriesData.count > 0)
+
   function readTokenColor(varName: string, fallback: string): string {
     if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') {
       return fallback
@@ -52,13 +56,35 @@
     return raw || fallback
   }
 
+  function formatAxisLatency(v: number): string {
+    if (!Number.isFinite(v)) return ''
+    if (v > 0 && v < 10 && Math.abs(v - Math.round(v)) >= 0.05) {
+      return `${v.toFixed(1)}ms`
+    }
+    return `${Math.round(v)}ms`
+  }
+
+  function formatHoverTime(tsSec: number, locale: string): string {
+    return new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date(tsSec * 1000))
+  }
+
+  // Create uPlot instance only when DOM mount, theme, locale, height, or availability changes
   $effect(() => {
     const el = containerEl
-    const data = seriesData
     const activeTheme = themeController.resolvedTheme
-    if (!el || data.count === 0 || !activeTheme) {
+    const activeLocale = i18n.locale
+    const activeHeight = height
+    const available = hasChartData
+
+    if (!el || !available || !activeTheme) {
       plotInstance?.destroy()
       plotInstance = null
+      hoverSample = null
       return
     }
 
@@ -75,7 +101,7 @@
       const strokeColor = readTokenColor('--chart-1', '#3b82f6')
       const textColor = readTokenColor('--muted-foreground', '#71717a')
       const gridColor = readTokenColor('--border', '#27272a')
-
+      const initial = untrack(() => seriesData)
       const width = Math.max(240, el.clientWidth || 320)
 
       plotInstance?.destroy()
@@ -83,9 +109,27 @@
 
       const opts: uPlot.Options = {
         width,
-        height,
+        height: activeHeight,
         legend: { show: false },
         cursor: { drag: { x: false, y: false } },
+        hooks: {
+          setCursor: [
+            (u) => {
+              const idx = u.cursor.idx
+              if (idx === null || idx === undefined || idx < 0) {
+                hoverSample = null
+                return
+              }
+              const ts = u.data[0]?.[idx]
+              const lat = u.data[1]?.[idx]
+              if (typeof ts === 'number' && typeof lat === 'number' && Number.isFinite(lat)) {
+                hoverSample = { time: formatHoverTime(ts, activeLocale), latency: lat }
+              } else {
+                hoverSample = null
+              }
+            },
+          ],
+        },
         scales: {
           x: { time: true },
           y: {
@@ -104,9 +148,9 @@
             stroke: textColor,
             grid: { stroke: gridColor, width: 1 },
             ticks: { stroke: gridColor, width: 1 },
-            size: 52,
+            size: 56,
             font: '11px "Geist Mono Variable", ui-monospace, monospace',
-            values: (_u, vals) => vals.map((v) => `${Math.round(v)}ms`),
+            values: (_u, vals) => vals.map((v) => formatAxisLatency(v)),
           },
         ],
         series: [
@@ -117,24 +161,24 @@
             width: 2,
             fill: (u) => {
               const ctx = u.ctx
-              const grad = ctx.createLinearGradient(0, 0, 0, height)
+              const grad = ctx.createLinearGradient(0, 0, 0, activeHeight)
               grad.addColorStop(0, `color-mix(in oklch, ${strokeColor} 32%, transparent)`)
               grad.addColorStop(1, 'transparent')
               return grad
             },
-            points: { show: data.count <= 2 },
+            points: { show: (_u, _si, _i) => (plotInstance?.data[0]?.length ?? initial.count) <= 2 },
           },
         ],
       }
 
-      const plot = new UPlot(opts, [data.timestamps, data.latencies], el)
+      const plot = new UPlot(opts, [initial.timestamps, initial.latencies], el)
       plotInstance = plot
 
       if (typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver((entries) => {
           const entry = entries[0]
           if (entry && entry.contentRect.width > 0) {
-            plot.setSize({ width: Math.floor(entry.contentRect.width), height })
+            plot.setSize({ width: Math.floor(entry.contentRect.width), height: activeHeight })
           }
         })
         resizeObserver.observe(el)
@@ -146,6 +190,15 @@
       resizeObserver?.disconnect()
       plotInstance?.destroy()
       plotInstance = null
+      hoverSample = null
+    }
+  })
+
+  // Update data in-place without recreating the chart
+  $effect(() => {
+    const data = seriesData
+    if (plotInstance && data.count > 0) {
+      plotInstance.setData([data.timestamps, data.latencies])
     }
   })
 </script>
@@ -158,27 +211,33 @@
   </div>
 {:else}
   <div class="space-y-2.5">
-    <div class="flex flex-wrap items-center gap-4 text-xs tabular-nums">
-      <div>
-        <span class="text-muted-foreground">{i18n.t('routes.cards.avg')}:</span>
-        <span class="ml-1 font-mono font-semibold text-foreground">
-          {Math.round(seriesData.avg)}ms
-        </span>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+      <div class="flex flex-wrap items-center gap-4">
+        <div>
+          <span class="text-muted-foreground">{i18n.t('routes.cards.avg')}:</span>
+          <span class="ml-1 font-mono font-semibold text-foreground">
+            {Math.round(seriesData.avg)}ms
+          </span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">{i18n.t('routes.cards.min')}:</span>
+          <span class="ml-1 font-mono font-semibold text-foreground">
+            {Math.round(seriesData.min)}ms
+          </span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">{i18n.t('routes.cards.max')}:</span>
+          <span class="ml-1 font-mono font-semibold text-foreground">
+            {Math.round(seriesData.max)}ms
+          </span>
+        </div>
       </div>
-      <div>
-        <span class="text-muted-foreground">{i18n.t('routes.cards.min')}:</span>
-        <span class="ml-1 font-mono font-semibold text-foreground">
-          {Math.round(seriesData.min)}ms
-        </span>
-      </div>
-      <div>
-        <span class="text-muted-foreground">{i18n.t('routes.cards.max')}:</span>
-        <span class="ml-1 font-mono font-semibold text-foreground">
-          {Math.round(seriesData.max)}ms
-        </span>
-      </div>
+      {#if hoverSample}
+        <div class="font-mono text-[11px] text-primary">
+          {hoverSample.time} · {formatAxisLatency(hoverSample.latency)}
+        </div>
+      {/if}
     </div>
     <div bind:this={containerEl} class="w-full overflow-hidden"></div>
   </div>
 {/if}
-

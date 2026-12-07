@@ -120,8 +120,8 @@
         name: finalName,
         host: trimmedHost,
         port: numericPort,
-        container_runtime: agentType === 'docker' ? containerRuntime : undefined,
-        nightly,
+        container_runtime: containerRuntime,
+        nightly: agentType === 'docker' ? nightly : false,
       })
       const data = res.data
       createdResult = {
@@ -129,7 +129,7 @@
         ca: data.ca,
         client: data.client,
         verifyHost: formatVerifyHost(trimmedHost, numericPort),
-        runtime: agentType === 'docker' ? containerRuntime : 'docker',
+        runtime: containerRuntime,
       }
       const didCopy = await copyCompose(data.compose)
       toast.success(
@@ -173,7 +173,7 @@
   bind:open
   onOpenChange={(next) => {
     if (!next) {
-      error = null
+      resetForm()
     }
   }}
   title={i18n.t('servers.addAgent.title')}
@@ -232,6 +232,9 @@
         <span class="text-xs font-medium text-foreground">{i18n.t('servers.addAgent.name')}</span>
         <Input
           bind:value={name}
+          oninput={() => {
+            createdResult = null
+          }}
           placeholder={i18n.t('servers.addAgent.namePlaceholder')}
           disabled={creating || verifying}
         />
@@ -241,6 +244,9 @@
         <span class="text-xs font-medium text-foreground">{i18n.t('servers.addAgent.host')}</span>
         <Input
           bind:value={host}
+          oninput={() => {
+            createdResult = null
+          }}
           placeholder={i18n.t('servers.addAgent.hostPlaceholder')}
           disabled={creating || verifying}
         />
@@ -253,35 +259,51 @@
           min={1}
           max={65535}
           bind:value={port}
+          oninput={() => {
+            createdResult = null
+          }}
           disabled={creating || verifying}
         />
       </label>
 
-      {#if agentType === 'docker'}
-        <div class="space-y-1">
-          <span class="text-xs font-medium text-foreground">
-            {i18n.t('servers.addAgent.containerRuntime')}
-          </span>
-          <Select
-            value={containerRuntime}
-            onValueChange={(v) => {
-              containerRuntime = v === 'podman' ? 'podman' : 'docker'
-            }}
-            options={runtimeOptions}
-            disabled={creating || verifying}
-            ariaLabel={i18n.t('servers.addAgent.containerRuntime')}
-          />
-        </div>
-      {/if}
+      <div class="space-y-1">
+        <span class="text-xs font-medium text-foreground">
+          {i18n.t('servers.addAgent.containerRuntime')}
+        </span>
+        <Select
+          value={containerRuntime}
+          onValueChange={(v) => {
+            containerRuntime = v === 'podman' ? 'podman' : 'docker'
+            createdResult = null
+          }}
+          options={runtimeOptions}
+          disabled={creating || verifying}
+          ariaLabel={i18n.t('servers.addAgent.containerRuntime')}
+        />
+      </div>
     </div>
 
     <div class="flex flex-col gap-2.5 rounded-md border border-border bg-muted/30 p-3">
+      {#if agentType === 'docker'}
+        <label class="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+          <Checkbox
+            bind:checked={nightly}
+            onCheckedChange={() => {
+              createdResult = null
+            }}
+            disabled={creating || verifying}
+          />
+          <span>{i18n.t('servers.addAgent.nightly')}</span>
+        </label>
+      {/if}
       <label class="flex items-center gap-2 text-xs text-foreground cursor-pointer">
-        <Checkbox bind:checked={nightly} disabled={creating || verifying} />
-        <span>{i18n.t('servers.addAgent.nightly')}</span>
-      </label>
-      <label class="flex items-center gap-2 text-xs text-foreground cursor-pointer">
-        <Checkbox bind:checked={explicitOnly} disabled={creating || verifying} />
+        <Checkbox
+          bind:checked={explicitOnly}
+          onCheckedChange={() => {
+            createdResult = null
+          }}
+          disabled={creating || verifying}
+        />
         <span>{i18n.t('servers.addAgent.explicitOnly')}</span>
       </label>
       <label class="flex items-center gap-2 text-xs text-foreground cursor-pointer">
@@ -337,7 +359,11 @@
       disabled={creating || verifying}
     >
       <Plus class="h-3.5 w-3.5" />
-      {creating ? i18n.t('servers.addAgent.creating') : i18n.t('servers.addAgent.step1Create')}
+      {creating
+        ? i18n.t('servers.addAgent.creating')
+        : agentType === 'system'
+          ? i18n.t('servers.addAgent.step1CreateInstall')
+          : i18n.t('servers.addAgent.step1Create')}
     </Button>
     <Button
       variant="default"

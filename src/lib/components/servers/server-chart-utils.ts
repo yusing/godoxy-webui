@@ -253,7 +253,7 @@ export function computeNetworkDelta(
   const prevTotal =
     (previous.network?.upload_speed ?? 0) + (previous.network?.download_speed ?? 0)
   const deltaBytesPerSec = totalSpeed - prevTotal
-  const deltaPercent = prevTotal > 0 ? (deltaBytesPerSec / prevTotal) * 100 : null
+  const deltaPercent = prevTotal >= 512 ? (deltaBytesPerSec / prevTotal) * 100 : null
   const direction: 'up' | 'down' | 'flat' =
     deltaBytesPerSec > 0 ? 'up' : deltaBytesPerSec < 0 ? 'down' : 'flat'
 

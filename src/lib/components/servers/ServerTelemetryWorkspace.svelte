@@ -87,8 +87,8 @@
   )
   const address = $derived(agent ? agent.addr : 'localhost')
   const version = $derived(agent ? agent.version : mainVersion)
-  const supportsTcp = $derived(agent ? agent.supports_tcp_stream : true)
-  const supportsUdp = $derived(agent ? agent.supports_udp_stream : true)
+  const supportsTcp = $derived(agent ? agent.supports_tcp_stream : false)
+  const supportsUdp = $derived(agent ? agent.supports_udp_stream : false)
 
   const currentInfo = $derived(serversCtx.getSystemInfo(agentKey))
   const previousInfo = $derived(serversCtx.getPreviousSystemInfo(agentKey))
@@ -97,6 +97,12 @@
   const rootDisk = $derived(currentInfo ? selectDisks(currentInfo.disks).rootDisk : null)
   const networkSummary = $derived(computeNetworkDelta(currentInfo, previousInfo))
   const sensors = $derived(currentInfo ? extractSensors(currentInfo.sensors) : { cpu: null, disk: null })
+  const prevSensors = $derived(previousInfo ? extractSensors(previousInfo.sensors) : { cpu: null, disk: null })
+  const cpuTempDelta = $derived(
+    sensors.cpu && prevSensors.cpu
+      ? sensors.cpu.sensor.temperature - prevSensors.cpu.sensor.temperature
+      : null
+  )
 
   function severityBadgeVariant(severity: TemperatureSeverity): BadgeVariant {
     if (severity === 'critical') return 'destructive'
@@ -153,7 +159,7 @@
   </div>
 
   <!-- 5 Summary Tiles -->
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     <!-- Tile 1: CPU -->
     <Card contentClass="p-3.5">
       <div class="flex items-center justify-between text-xs text-muted-foreground">
@@ -270,10 +276,24 @@
     </Card>
 
     <!-- Tile 5: Temperature -->
-    <Card contentClass="p-3.5">
+    <Card contentClass="p-3.5" class="col-span-2 sm:col-span-1">
       <div class="flex items-center justify-between text-xs text-muted-foreground">
         <span>{i18n.t('servers.tiles.temperature')}</span>
-        <Thermometer class="h-3.5 w-3.5 text-warning" />
+        <div class="flex items-center gap-1.5">
+          {#if cpuTempDelta !== null && Math.abs(cpuTempDelta) >= 0.5}
+            <span
+              class={cn(
+                'font-mono text-[11px] font-medium tabular-nums',
+                cpuTempDelta > 0 ? 'text-warning' : 'text-success'
+              )}
+            >
+              {cpuTempDelta > 0 ? '+' : ''}{Math.round(
+                serversCtx.temperatureUnit.value === 'fahrenheit' ? cpuTempDelta * 1.8 : cpuTempDelta
+              )}°
+            </span>
+          {/if}
+          <Thermometer class="h-3.5 w-3.5 text-warning" />
+        </div>
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-1.5 tabular-nums">
         {#if sensors.cpu || sensors.disk}

@@ -4,6 +4,7 @@
   import { i18n } from '@/i18n/index.svelte'
   import ServerTelemetryWorkspace from '@/lib/components/servers/ServerTelemetryWorkspace.svelte'
   import { getServersContext } from '@/lib/components/servers/servers-store.svelte'
+  import GoDoxyErrorAlert from '@/lib/components/shell/GoDoxyErrorAlert.svelte'
   import { providerName } from '@/lib/format'
   import { Skeleton } from '@/lib/ui'
 
@@ -13,7 +14,12 @@
   const agent = $derived(agentParam ? (serversCtx.agentsByName.get(agentParam) ?? null) : null)
 
   $effect(() => {
-    if (serversCtx.loaded && agentParam && !serversCtx.agentsByName.has(agentParam)) {
+    if (
+      serversCtx.loaded &&
+      !serversCtx.agentsLoadError &&
+      agentParam &&
+      !serversCtx.agentsByName.has(agentParam)
+    ) {
       // eslint-disable-next-line svelte/no-navigation-without-resolve
       void goto('/servers', { replaceState: true })
     }
@@ -31,6 +37,10 @@
     <Skeleton class="h-10 w-64" />
     <Skeleton class="h-24 w-full" />
     <Skeleton class="h-72 w-full" />
+  </div>
+{:else if serversCtx.agentsLoadError && !agent}
+  <div class="p-4 sm:p-6">
+    <GoDoxyErrorAlert error={i18n.t('servers.loadError')} />
   </div>
 {:else if agent}
   <ServerTelemetryWorkspace {agent} />
