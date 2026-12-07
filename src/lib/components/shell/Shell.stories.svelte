@@ -85,3 +85,13 @@
     <CommandPalette bind:open={paletteOpen} />
   </div>
 </Story>
+
+<Story name="CommandPalette">
+  <div class="space-y-3">
+    <Button variant="outline" onclick={() => (paletteOpen = true)}>Open Command Palette</Button>
+    <p class="text-xs text-muted-foreground">
+      Supports fuzzy navigation across pages, loaded routes, servers, and actions.
+    </p>
+    <CommandPalette bind:open={paletteOpen} />
+  </div>
+</Story>

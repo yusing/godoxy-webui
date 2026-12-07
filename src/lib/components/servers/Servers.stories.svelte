@@ -3,6 +3,7 @@
   import type { Agent, SystemInfo } from '@/lib/api'
   import { Button, toast } from '@/lib/ui'
   import AddAgentDialog from './AddAgentDialog.svelte'
+  import ServerTelemetryWorkspace from './ServerTelemetryWorkspace.svelte'
   import { MAIN_SERVER_KEY, ServersContext, setServersContext } from './servers-store.svelte'
   import ServersSidebar from './ServersSidebar.svelte'
 
@@ -133,5 +134,11 @@
   <div>
     <Button variant="outline" onclick={() => (addOpen = true)}>Open Add Agent Dialog</Button>
     <AddAgentDialog bind:open={addOpen} />
+  </div>
+</Story>
+
+<Story name="ServerTelemetryWorkspace">
+  <div class="max-w-5xl rounded-lg border bg-background">
+    <ServerTelemetryWorkspace agent={null} />
   </div>
 </Story>

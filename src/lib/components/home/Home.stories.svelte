@@ -4,7 +4,9 @@
   import { Button, toast } from '@/lib/ui'
   import AppEditDialog from './AppEditDialog.svelte'
   import AppItemCard from './AppItemCard.svelte'
+  import EventsList from './EventsList.svelte'
   import IconSearchField from './IconSearchField.svelte'
+  import SystemStats from './SystemStats.svelte'
 
   const { Story } = defineMeta({
     title: 'Home/Apps & Widgets',
@@ -138,5 +140,20 @@
   <div>
     <Button variant="outline" onclick={() => (editOpen = true)}>Open App Edit Dialog</Button>
     <AppEditDialog bind:open={editOpen} item={sampleItems[0]!.item} {categories} />
+  </div>
+</Story>
+
+<Story name="SystemStats">
+  <div class="max-w-5xl space-y-2">
+    <SystemStats />
+    <p class="text-[11px] text-muted-foreground">
+      Live stats stream over WebSocket; renders structured skeleton placeholders offline.
+    </p>
+  </div>
+</Story>
+
+<Story name="EventsList">
+  <div class="max-w-sm">
+    <EventsList />
   </div>
 </Story>

@@ -1,11 +1,19 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit'
   import { Button, toast } from '@/lib/ui'
-  import { AutocertSchema, MiddlewareComposeSchema } from '@/types/godoxy'
+  import {
+    ACLSchema,
+    AutocertSchema,
+    ConfigSchema,
+    MaxmindSchema,
+    MiddlewareComposeSchema,
+    RoutesSchema,
+  } from '@/types/godoxy'
   import type { JSONSchema } from '@/types/schema'
   import AutocertConfigForm from './AutocertConfigForm.svelte'
-  import { CONFIG_SECTIONS } from './config-helpers'
+  import { CONFIG_SECTIONS, type LoadedConfigSchemas } from './config-helpers'
   import ConfigSidebar from './ConfigSidebar.svelte'
+  import ConfigYmlEditor from './ConfigYmlEditor.svelte'
   import DiffReviewModal from './DiffReviewModal.svelte'
   import MiddlewareComposeEditor from './MiddlewareComposeEditor.svelte'
   import ProviderRoutesEditor from './ProviderRoutesEditor.svelte'
@@ -68,6 +76,30 @@
     no_tls_verify: false,
     healthcheck: { interval: '5s', timeout: '3s', path: '/api/health' },
     homepage: { name: 'Grafana', category: 'Monitoring', description: 'Cluster telemetry' },
+  })
+
+  const configSchemas: LoadedConfigSchemas = {
+    ACLSchema: ACLSchema as unknown as JSONSchema,
+    AutocertSchema: AutocertSchema as unknown as JSONSchema,
+    ConfigSchema: ConfigSchema as unknown as JSONSchema,
+    MaxmindSchema: MaxmindSchema as unknown as JSONSchema,
+    MiddlewareComposeSchema: MiddlewareComposeSchema as unknown as JSONSchema,
+    RoutesSchema: RoutesSchema as unknown as JSONSchema,
+  }
+
+  let configDraft = $state<Record<string, unknown>>({
+    autocert: {
+      provider: 'cloudflare',
+      email: 'ops@example.com',
+      domains: ['*.example.com'],
+      options: { auth_token: 'cf-secret-token' },
+    },
+    acl: { default: 'allow', allow_local: true },
+    entrypoint: {
+      middlewares: [{ use: 'modify_response', set_headers: { 'X-Frame-Options': 'DENY' } }],
+    },
+    providers: { include: ['homelab.yml', 'media.yml'] },
+    match_domains: ['home.arpa', 'example.com'],
   })
 </script>
 
@@ -160,6 +192,18 @@
       {middlewareItemSchema}
       onAliasChange={(next) => (routeAlias = next)}
       onChange={(next) => (routeDraft = next)}
+    />
+  </div>
+</Story>
+
+<Story name="ConfigYmlEditor">
+  <div class="max-w-4xl">
+    <ConfigYmlEditor
+      config={configDraft}
+      schemas={configSchemas}
+      changedPaths={['autocert.domains', 'match_domains']}
+      bind:activeSection
+      onChange={(next) => (configDraft = next)}
     />
   </div>
 </Story>

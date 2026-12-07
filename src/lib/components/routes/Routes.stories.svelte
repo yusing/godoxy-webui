@@ -4,6 +4,8 @@
   import ContainerControls from './ContainerControls.svelte'
   import RouteDetailWorkspace from './RouteDetailWorkspace.svelte'
   import RouteLatencyChart from './RouteLatencyChart.svelte'
+  import RouteLogsCard from './RouteLogsCard.svelte'
+  import RouteStatsBar from './RouteStatsBar.svelte'
   import { RoutesContext, setRoutesContext } from './routes-store.svelte'
   import RoutesSidebar from './RoutesSidebar.svelte'
   import RouteUptimeBar from './RouteUptimeBar.svelte'
@@ -275,5 +277,20 @@
 <Story name="RouteDetailWorkspace">
   <div class="max-w-4xl">
     <RouteDetailWorkspace route={grafanaRoute} uptime={grafanaUptime} />
+  </div>
+</Story>
+
+<Story name="RouteStatsBar">
+  <div class="max-w-4xl space-y-2">
+    <RouteStatsBar route={grafanaRoute} />
+    <p class="text-[11px] text-muted-foreground">
+      Docker and Proxmox telemetry populates this hairline-divided strip from live stats streams.
+    </p>
+  </div>
+</Story>
+
+<Story name="RouteLogsCard">
+  <div class="max-w-4xl">
+    <RouteLogsCard route={grafanaRoute} />
   </div>
 </Story>
