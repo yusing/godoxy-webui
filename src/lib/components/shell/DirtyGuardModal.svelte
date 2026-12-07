@@ -5,13 +5,14 @@
 
   interface Props {
     isDirty: boolean
+    /** Prompt visibility; `requestAction` and blocked navigations open it. */
+    open?: boolean
     onSave?: () => Promise<boolean> | boolean
     onDiscard?: () => void
   }
 
-  let { isDirty, onSave, onDiscard }: Props = $props()
+  let { isDirty, open = $bindable(false), onSave, onDiscard }: Props = $props()
 
-  let open = $state(false)
   let saving = $state(false)
   let bypassNext = $state(false)
   let pendingAction = $state<(() => void | Promise<void>) | null>(null)

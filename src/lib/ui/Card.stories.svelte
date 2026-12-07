@@ -55,3 +55,31 @@
     </Card>
   </div>
 </Story>
+
+<Story name="Body Only" asChild>
+  <div class="max-w-md">
+    <Card>
+      <p class="text-sm text-muted-foreground">
+        14 routes &middot; 13 healthy &middot; 1 napping
+      </p>
+    </Card>
+  </div>
+</Story>
+
+<Story name="Long Title Truncation" asChild>
+  <div class="w-72">
+    <Card>
+      {#snippet header()}
+        <div class="flex min-w-0 items-center justify-between gap-2">
+          <h3 class="truncate text-sm font-semibold">
+            paperless-ngx-document-archive.media.home.arpa
+          </h3>
+          <Badge variant="success" class="shrink-0">Healthy</Badge>
+        </div>
+      {/snippet}
+      <p class="truncate font-mono text-xs text-muted-foreground">
+        http://10.0.1.45:8000/api/documents/?ordering=-created&amp;page_size=100
+      </p>
+    </Card>
+  </div>
+</Story>

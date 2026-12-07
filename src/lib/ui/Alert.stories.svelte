@@ -17,7 +17,7 @@
   })
 </script>
 
-<Story name="Default" args={{ variant: 'info', title: 'Configuration Synced' }}>
+<Story name="Playground" args={{ variant: 'info', title: 'Configuration Synced' }}>
   {#snippet template(args)}
     <div class="max-w-xl">
       <Alert {...args}>
@@ -58,6 +58,30 @@
         <ShieldAlert class="h-4 w-4" />
       {/snippet}
       Route <code class="font-mono text-xs">plex</code> points to unreachable upstream port 32400.
+    </Alert>
+  </div>
+</Story>
+
+<Story name="Title Only and Body Only" asChild>
+  <div class="max-w-xl space-y-3">
+    <Alert variant="success" title="Configuration saved" />
+    <Alert variant="warning">
+      Route <code class="font-mono text-xs">immich</code> has no healthcheck; it is assumed healthy.
+    </Alert>
+  </div>
+</Story>
+
+<Story name="Long Error Content" asChild>
+  <div class="max-w-xl">
+    <Alert variant="destructive" title="Failed to reload providers">
+      {#snippet icon()}
+        <ShieldAlert class="h-4 w-4" />
+      {/snippet}
+      <span class="break-all font-mono">
+        docker provider "nas-01": Cannot connect to the Docker daemon at
+        tcp://10.0.1.50:2375/v1.47/containers/json?all=1&filters=%7B%22label%22%3A%5B%22proxy.aliases%22%5D%7D.
+        Is the docker daemon running?
+      </span>
     </Alert>
   </div>
 </Story>

@@ -33,9 +33,15 @@
     entries: CheatsheetEntry[]
   }
 
+  interface Props {
+    /** Filter text for the reference list; bind to drive it from outside. */
+    searchQuery?: string
+  }
+
+  let { searchQuery = $bindable('') }: Props = $props()
+
   const sections = (cheatsheetRaw as { sections: CheatsheetSection[] }).sections
 
-  let searchQuery = $state('')
   let activeSectionId = $state(sections[0]?.id ?? '')
   let scrollEl = $state<HTMLDivElement | null>(null)
   let copiedExample = $state<string | null>(null)

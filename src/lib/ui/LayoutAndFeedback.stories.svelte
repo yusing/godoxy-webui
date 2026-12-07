@@ -3,16 +3,49 @@
   import { Pane, PaneResizer } from 'paneforge'
   import Accordion from './Accordion.svelte'
   import Button from './Button.svelte'
+  import { expect, screen, waitFor } from 'storybook/test'
   import { TabsPrimitive, toast } from './index'
   import Resizable from './Resizable.svelte'
   import ScrollArea from './ScrollArea.svelte'
   import Skeleton from './Skeleton.svelte'
   import Tabs from './Tabs.svelte'
+  import Toaster from './Toaster.svelte'
 
   const { Story } = defineMeta({
     title: 'UI/Layout & Feedback',
     tags: ['autodocs'],
   })
+
+  /**
+   * Toasts in these stories target a story-local Toaster through `toasterId`, so the global
+   * Toaster in the Storybook decorator does not render them twice. Sonner shows at most three
+   * toasts, so the stacked story's oldest toast sits hidden behind the stack.
+   */
+  function showToasts(toasterId: string, includeDefault = true) {
+    toast.dismiss()
+    if (includeDefault) {
+      toast('Configuration reloaded', {
+        toasterId,
+        description: '14 routes active, 0 errors',
+        duration: Number.POSITIVE_INFINITY,
+      })
+    }
+    toast.success('Certificate renewed', {
+      toasterId,
+      description: '*.example.com valid until Aug 10',
+      duration: Number.POSITIVE_INFINITY,
+    })
+    toast.warning('High memory usage on nas-01', {
+      toasterId,
+      description: '7.4 GiB of 8 GiB used',
+      duration: Number.POSITIVE_INFINITY,
+    })
+    toast.error('Failed to reach Docker socket', {
+      toasterId,
+      description: 'tcp://10.0.1.50:2375: connection refused',
+      duration: Number.POSITIVE_INFINITY,
+    })
+  }
 </script>
 
 <script lang="ts">
@@ -20,7 +53,7 @@
   let accordionValues = $state<string[]>(['healthcheck'])
 </script>
 
-<Story name="Tabs">
+<Story name="Tabs / With Disabled Tab">
   <div class="max-w-lg">
     <Tabs
       bind:value={activeTab}
@@ -47,7 +80,7 @@
   </div>
 </Story>
 
-<Story name="Accordion">
+<Story name="Accordion / Multiple Open">
   <div class="max-w-lg">
     <Accordion
       type="multiple"
@@ -66,6 +99,45 @@
         {:else}
           Uses least-connections across 3 healthy backend replicas.
         {/if}
+      {/snippet}
+    </Accordion>
+  </div>
+</Story>
+
+<Story name="Accordion / Single with Disabled Item">
+  <div class="max-w-lg">
+    <Accordion
+      type="single"
+      value="tls"
+      items={[
+        { value: 'tls', title: 'TLS' },
+        { value: 'mtls', title: 'Inbound mTLS (requires a profile)', disabled: true },
+        { value: 'headers', title: 'Response Headers' },
+      ]}
+    >
+      {#snippet itemContent(item)}
+        {#if item.value === 'tls'}
+          Certificate <code class="font-mono text-xs">*.example.com</code> from Let's Encrypt R11.
+        {:else}
+          <code class="font-mono text-xs">X-Frame-Options: DENY</code>
+        {/if}
+      {/snippet}
+    </Accordion>
+  </div>
+</Story>
+
+<Story name="Accordion / All Collapsed, Long Titles">
+  <div class="w-72">
+    <Accordion
+      type="multiple"
+      value={[]}
+      items={[
+        { value: 'a', title: 'paperless-ngx-document-archive.media.home.arpa' },
+        { value: 'b', title: 'grafana.monitoring.internal.example.com' },
+      ]}
+    >
+      {#snippet itemContent(item)}
+        Details for {item.title}
       {/snippet}
     </Accordion>
   </div>
@@ -104,37 +176,62 @@
   </div>
 </Story>
 
-<Story name="Skeleton & Toaster">
-  <div class="max-w-lg space-y-6">
-    <div class="flex items-center gap-3 rounded-lg border bg-card p-4">
-      <Skeleton class="h-10 w-10 rounded-lg" />
-      <div class="flex-1 space-y-2">
-        <Skeleton class="h-4 w-1/2" />
-        <Skeleton class="h-3 w-3/4" />
+<Story name="Skeleton / Route Card Loading">
+  <div class="grid max-w-2xl gap-3 sm:grid-cols-2">
+    {#each [0, 1, 2, 3] as idx (idx)}
+      <div class="flex items-center gap-3 rounded-lg border bg-card p-4">
+        <Skeleton class="h-10 w-10 rounded-lg" />
+        <div class="flex-1 space-y-2">
+          <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-3 w-3/4" />
+        </div>
       </div>
-    </div>
+    {/each}
+  </div>
+</Story>
 
-    <div class="flex flex-wrap gap-2">
-      <Button size="sm" variant="outline" onclick={() => toast('Configuration reloaded')}>
-        Default Toast
-      </Button>
-      <Button size="sm" variant="outline" onclick={() => toast.success('Certificate renewed')}>
-        Success Toast
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        onclick={() => toast.warning('High memory usage on nas-01')}
-      >
-        Warning Toast
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        onclick={() => toast.error('Failed to reach Docker socket')}
-      >
-        Error Toast
-      </Button>
-    </div>
+<Story
+  name="Toaster / Stacked"
+  parameters={{ docs: { story: { inline: false, iframeHeight: 360 } } }}
+  play={async () => {
+    showToasts('story-stacked')
+    await waitFor(() => expect(screen.getByText('Failed to reach Docker socket')).toBeVisible())
+  }}
+>
+  <div class="min-h-[320px]">
+    <Toaster id="story-stacked" />
+  </div>
+</Story>
+
+<Story
+  name="Toaster / Expanded"
+  parameters={{ docs: { story: { inline: false, iframeHeight: 420 } } }}
+  play={async () => {
+    showToasts('story-expanded', false)
+    await waitFor(() => {
+      expect(screen.getByText('Certificate renewed')).toBeVisible()
+      expect(screen.getByText('Failed to reach Docker socket')).toBeVisible()
+    })
+  }}
+>
+  <div class="min-h-[380px]">
+    <Toaster id="story-expanded" expand />
+  </div>
+</Story>
+
+<Story name="Toaster / Trigger Each Type">
+  <div class="flex flex-wrap gap-2">
+    <Button size="sm" variant="outline" onclick={() => toast('Configuration reloaded')}>
+      Default Toast
+    </Button>
+    <Button size="sm" variant="outline" onclick={() => toast.success('Certificate renewed')}>
+      Success Toast
+    </Button>
+    <Button size="sm" variant="outline" onclick={() => toast.warning('High memory usage on nas-01')}>
+      Warning Toast
+    </Button>
+    <Button size="sm" variant="outline" onclick={() => toast.error('Failed to reach Docker socket')}>
+      Error Toast
+    </Button>
   </div>
 </Story>

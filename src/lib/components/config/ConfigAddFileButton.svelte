@@ -9,13 +9,20 @@
   interface Props {
     files: FileListMap
     onCreateFile: (type: 'provider' | 'middleware', filename: string) => void
+    /** Popover visibility; bind to control it from outside. */
+    open?: boolean
+    newFileType?: 'provider' | 'middleware'
+    /** Draft file name without the `.yml` suffix. */
+    newFileName?: string
   }
 
-  let { files, onCreateFile }: Props = $props()
-
-  let open = $state(false)
-  let newFileType = $state<'provider' | 'middleware'>('provider')
-  let newFileName = $state('')
+  let {
+    files,
+    onCreateFile,
+    open = $bindable(false),
+    newFileType = $bindable('provider'),
+    newFileName = $bindable(''),
+  }: Props = $props()
 
   const newFileTypeOptions = $derived<RadioOption[]>([
     { value: 'provider', label: i18n.t('config.fileTypes.provider') },

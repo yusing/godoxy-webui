@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Loader2, Play, RotateCw, Square } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import type { RouteWithPublicURLs } from '@/lib/api'
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
@@ -8,7 +7,8 @@
     getProxmoxActionAvailability,
     resolveContainerControlTarget,
   } from '@/lib/container-control'
-  import { Button, toast } from '@/lib/ui'
+  import { toast } from '@/lib/ui'
+  import ContainerControlsView, { type ContainerAction } from './ContainerControlsView.svelte'
 
   interface Props {
     route: RouteWithPublicURLs
@@ -19,7 +19,7 @@
 
   let { route, proxmoxStatus = null, dockerState = null, size = 'sm' }: Props = $props()
 
-  let busyAction = $state<'start' | 'stop' | 'restart' | null>(null)
+  let busyAction = $state<ContainerAction | null>(null)
 
   const target = $derived(resolveContainerControlTarget(route))
 
@@ -31,7 +31,7 @@
     return getDockerActionAvailability(dockerState ?? route.container?.state)
   })
 
-  async function execute(action: 'start' | 'stop' | 'restart') {
+  async function execute(action: ContainerAction) {
     if (!target || busyAction) return
     busyAction = action
     try {
@@ -65,48 +65,10 @@
 </script>
 
 {#if target}
-  <div class="flex flex-wrap items-center gap-1.5">
-    <Button
-      variant="outline"
-      {size}
-      disabled={busyAction !== null || !availability.canStart}
-      onclick={() => void execute('start')}
-    >
-      {#if busyAction === 'start'}
-        <Loader2 class="h-3.5 w-3.5 animate-spin" />
-      {:else}
-        <Play class="h-3.5 w-3.5 text-tone-running" />
-      {/if}
-      <span>{i18n.t('home.actions.start')}</span>
-    </Button>
-
-    <Button
-      variant="outline"
-      {size}
-      disabled={busyAction !== null || !availability.canStop}
-      onclick={() => void execute('stop')}
-    >
-      {#if busyAction === 'stop'}
-        <Loader2 class="h-3.5 w-3.5 animate-spin" />
-      {:else}
-        <Square class="h-3.5 w-3.5 text-tone-stopped" />
-      {/if}
-      <span>{i18n.t('home.actions.stop')}</span>
-    </Button>
-
-    <Button
-      variant="outline"
-      {size}
-      disabled={busyAction !== null || !availability.canRestart}
-      onclick={() => void execute('restart')}
-    >
-      {#if busyAction === 'restart'}
-        <Loader2 class="h-3.5 w-3.5 animate-spin" />
-      {:else}
-        <RotateCw class="h-3.5 w-3.5 text-tone-starting" />
-      {/if}
-      <span>{i18n.t('home.actions.restart')}</span>
-    </Button>
-  </div>
+  <ContainerControlsView
+    {availability}
+    {busyAction}
+    {size}
+    onAction={(action) => void execute(action)}
+  />
 {/if}
-

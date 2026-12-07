@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit'
+  import { fn } from 'storybook/test'
   import FieldInput from './FieldInput.svelte'
   import ListInput from './ListInput.svelte'
   import MapInput from './MapInput.svelte'
@@ -62,7 +63,7 @@
   }
 </script>
 
-<Story name="FieldInput Variants">
+<Story name="Field Input / Each Input Type">
   <div class="grid max-w-2xl gap-4 sm:grid-cols-2">
     <FieldInput
       label="Upstream Host"
@@ -105,7 +106,7 @@
   </div>
 </Story>
 
-<Story name="ListInput & MapInput">
+<Story name="List and Map / Populated">
   <div class="max-w-2xl space-y-6">
     <ListInput
       label="Match Domains"
@@ -125,7 +126,7 @@
   </div>
 </Story>
 
-<Story name="NamedListInput (Union Providers)">
+<Story name="Named List / Union Providers">
   <div class="max-w-2xl">
     <NamedListInput
       label="Notification Providers"
@@ -139,7 +140,7 @@
   </div>
 </Story>
 
-<Story name="SectionedForm">
+<Story name="Sectioned Form / Left Nav with Dirty Section">
   <div class="max-w-3xl rounded-lg border bg-card p-4">
     <SectionedForm
       bind:activeSection
@@ -153,6 +154,120 @@
         <div class="rounded-md border bg-background p-4 text-sm text-muted-foreground">
           Active section fields for <span class="font-medium text-foreground">{section.label}</span>
           — {section.description}.
+        </div>
+      {/snippet}
+    </SectionedForm>
+  </div>
+</Story>
+
+<Story name="Field Input / Disabled and Unset">
+  <div class="grid max-w-2xl gap-4 sm:grid-cols-2">
+    <FieldInput
+      label="Upstream Host"
+      description="Locked by the Docker provider label."
+      schema={{ type: 'string' }}
+      value="10.0.1.14"
+      disabled
+      onChange={fn()}
+    />
+    <FieldInput
+      label="Scheme"
+      description="Not set: the default from the schema applies."
+      schema={{ type: 'string', enum: ['http', 'https', 'h2c'], default: 'http' }}
+      value={undefined}
+      onChange={fn()}
+    />
+    <FieldInput
+      label="Port"
+      description="Required field left empty."
+      schema={{ type: 'integer' }}
+      value={undefined}
+      required
+      onChange={fn()}
+    />
+    <FieldInput
+      label="Skip TLS Verification"
+      schema={{ type: 'boolean', default: false }}
+      value={true}
+      disabled
+      onChange={fn()}
+    />
+  </div>
+</Story>
+
+<Story name="List and Map / Empty">
+  <div class="max-w-2xl space-y-6">
+    <ListInput
+      label="Match Domains"
+      description="Base domains stripped when matching subdomain aliases."
+      values={undefined}
+      placeholder="e.g. lab.internal"
+      emptyText="No match domains configured."
+      onChange={fn()}
+    />
+    <MapInput
+      label="Custom Response Headers"
+      description="Key-value headers injected on every proxied response."
+      value={undefined}
+      keyPlaceholder="Header-Name"
+      valuePlaceholder="Value"
+      onChange={fn()}
+    />
+  </div>
+</Story>
+
+<Story name="List and Map / Disabled">
+  <div class="max-w-2xl space-y-6">
+    <ListInput
+      label="Match Domains"
+      values={['*.home.arpa', 'example.com']}
+      disabled
+      onChange={fn()}
+    />
+    <MapInput
+      label="Custom Response Headers"
+      value={{ 'X-Forwarded-Proto': 'https', 'X-Frame-Options': 'SAMEORIGIN' }}
+      disabled
+      onChange={fn()}
+    />
+  </div>
+</Story>
+
+<Story name="Named List / Empty">
+  <div class="max-w-2xl">
+    <NamedListInput
+      label="Notification Providers"
+      description="Send alerts on route downtime or certificate renewal."
+      schema={notifSchema}
+      keyField="provider"
+      nameField="name"
+      items={undefined}
+      onChange={fn()}
+    />
+  </div>
+</Story>
+
+<Story name="Sectioned Form / Top Nav">
+  <div class="max-w-3xl rounded-lg border bg-card p-4">
+    <SectionedForm
+      activeSection="acl"
+      navPosition="top"
+      sections={[
+        { id: 'general', label: 'General', description: 'Core listener settings' },
+        {
+          id: 'autocert',
+          label: 'Autocert',
+          description: 'ACME TLS automation',
+          badge: '2 errors',
+          badgeVariant: 'destructive',
+        },
+        { id: 'acl', label: 'Access Control', description: 'IP and country rules', dirty: true },
+      ]}
+    >
+      {#snippet sectionContent(section)}
+        <div class="rounded-md border bg-background p-4 text-sm text-muted-foreground">
+          Fields for <span class="font-medium text-foreground">{section.label}</span>:
+          {section.description}.
         </div>
       {/snippet}
     </SectionedForm>

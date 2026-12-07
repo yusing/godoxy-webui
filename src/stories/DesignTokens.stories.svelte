@@ -80,6 +80,26 @@
 
     <section class="space-y-3">
       <h3 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        Borders &amp; Focus
+      </h3>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-lg border border-border bg-card p-4">
+          <div class="text-sm font-medium">border</div>
+          <div class="mt-1 font-mono text-xs text-muted-foreground">--border</div>
+        </div>
+        <div class="rounded-lg border border-input bg-card p-4">
+          <div class="text-sm font-medium">input</div>
+          <div class="mt-1 font-mono text-xs text-muted-foreground">--input</div>
+        </div>
+        <div class="rounded-lg border border-border bg-card p-4 outline-2 outline-offset-2 outline-ring">
+          <div class="text-sm font-medium">ring</div>
+          <div class="mt-1 font-mono text-xs text-muted-foreground">--ring (focus outline)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         Telemetry Tones
       </h3>
       <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">

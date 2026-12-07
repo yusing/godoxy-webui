@@ -21,7 +21,7 @@
   })
 </script>
 
-<Story name="Default" args={{ variant: 'default', size: 'md', disabled: false }}>
+<Story name="Playground" args={{ variant: 'default', size: 'md', disabled: false }}>
   {#snippet template(args)}
     <Button {...args}>Save Configuration</Button>
   {/snippet}
@@ -35,6 +35,42 @@
     <Button variant="ghost">Ghost</Button>
     <Button variant="destructive">Destructive</Button>
     <Button variant="link">Link Action</Button>
+  </div>
+</Story>
+
+<Story name="Disabled Variants" asChild>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button variant="default" disabled>Default</Button>
+    <Button variant="secondary" disabled>Secondary</Button>
+    <Button variant="outline" disabled>Outline</Button>
+    <Button variant="ghost" disabled>Ghost</Button>
+    <Button variant="destructive" disabled>Destructive</Button>
+    <Button variant="link" disabled>Link Action</Button>
+  </div>
+</Story>
+
+<Story name="Loading" asChild>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button disabled>
+      <LoaderCircle class="h-4 w-4 animate-spin" />
+      Saving config.yml...
+    </Button>
+    <Button variant="outline" size="sm" disabled>
+      <LoaderCircle class="h-3.5 w-3.5 animate-spin" />
+      Validating
+    </Button>
+    <Button variant="ghost" size="icon-sm" disabled aria-label="Reloading">
+      <LoaderCircle class="h-3.5 w-3.5 animate-spin" />
+    </Button>
+  </div>
+</Story>
+
+<Story name="Long Label Truncation" asChild>
+  <div class="w-56 rounded-lg border bg-card p-3">
+    <Button variant="outline" class="w-full justify-start">
+      <Plus class="h-4 w-4" />
+      <span class="truncate">Add route to homelab-services-production.yml</span>
+    </Button>
   </div>
 </Story>
 
@@ -60,10 +96,6 @@
       <Button variant="destructive">
         <Trash2 class="h-4 w-4" />
         Delete
-      </Button>
-      <Button disabled>
-        <LoaderCircle class="h-4 w-4 animate-spin" />
-        Reloading...
       </Button>
     </div>
   </div>

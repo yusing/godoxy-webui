@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit'
+  import { expect, screen, userEvent, within } from 'storybook/test'
   import Checkbox from './Checkbox.svelte'
   import Combobox from './Combobox.svelte'
   import RadioGroup from './RadioGroup.svelte'
@@ -112,5 +113,95 @@
         placeholder="Search middleware..."
       />
     </div>
+  </div>
+</Story>
+
+<Story name="RadioGroup / Disabled Option and Group">
+  <div class="max-w-md space-y-6">
+    <RadioGroup
+      value="cloudflare"
+      options={[
+        { value: 'cloudflare', label: 'Cloudflare', description: 'DNS-01 via API token' },
+        { value: 'route53', label: 'AWS Route 53', description: 'DNS-01 via IAM credentials' },
+        { value: 'porkbun', label: 'Porkbun', description: 'Not available in this build', disabled: true },
+      ]}
+    />
+    <div class="border-t pt-4">
+      <RadioGroup
+        value="http"
+        disabled
+        orientation="horizontal"
+        options={[
+          { value: 'http', label: 'HTTP' },
+          { value: 'https', label: 'HTTPS' },
+        ]}
+      />
+    </div>
+  </div>
+</Story>
+
+<Story name="Select & Combobox / Placeholder, Disabled, Long Label">
+  <div class="max-w-xs space-y-5">
+    <div class="space-y-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Nothing selected</span>
+      <Select value="" options={providerOptions} placeholder="Choose provider" />
+    </div>
+    <div class="space-y-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Disabled</span>
+      <Select value="cloudflare" options={providerOptions} disabled />
+    </div>
+    <div class="space-y-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Long label truncates</span>
+      <Select
+        value="long"
+        options={[
+          { value: 'long', label: 'paperless-ngx-document-archive.media.home.arpa (10.0.1.45)' },
+        ]}
+      />
+    </div>
+    <div class="space-y-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Disabled combobox</span>
+      <Combobox value="cidr_whitelist" options={middlewareOptions} disabled />
+    </div>
+  </div>
+</Story>
+
+<Story
+  name="Select / Open"
+  play={async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'DNS provider' }))
+    await expect(await screen.findByRole('option', { name: 'AWS Route 53' })).toBeVisible()
+  }}
+>
+  <div class="min-h-[280px] max-w-xs">
+    <Select value="cloudflare" options={providerOptions} ariaLabel="DNS provider" />
+  </div>
+</Story>
+
+<Story
+  name="Combobox / Filtered"
+  play={async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByPlaceholderText('Search middleware...'), 'modify')
+    await expect(await screen.findByRole('option', { name: 'Modify Request' })).toBeVisible()
+  }}
+>
+  <div class="min-h-[240px] max-w-xs">
+    <Combobox options={middlewareOptions} placeholder="Search middleware..." />
+  </div>
+</Story>
+
+<Story
+  name="Combobox / No Matches"
+  play={async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByPlaceholderText('Search middleware...'), 'oauth')
+    await expect(await screen.findByText('No middleware matches “oauth”')).toBeVisible()
+  }}
+>
+  <div class="min-h-[200px] max-w-xs">
+    <Combobox
+      options={middlewareOptions}
+      placeholder="Search middleware..."
+      emptyText="No middleware matches “oauth”"
+    />
   </div>
 </Story>
