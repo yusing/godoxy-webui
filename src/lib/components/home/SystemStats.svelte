@@ -190,15 +190,19 @@
   </div>
 
   <div
-    class="col-span-2 flex flex-col justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-2.5 shadow-xs sm:col-span-1"
+    class="col-span-2 flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 shadow-xs sm:col-span-1 sm:flex-col sm:items-stretch sm:justify-between sm:gap-2"
   >
-    <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+    <div
+      class="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:justify-between sm:gap-2"
+    >
       <span class="truncate font-medium">{i18n.t('home.stats.network')}</span>
       <Network class="h-3.5 w-3.5 shrink-0 text-tone-net" />
     </div>
     {#if systemInfo?.network}
-      <div class="flex flex-col gap-0.5 text-xs tabular-nums">
-        <div class="flex items-center justify-between gap-2">
+      <div
+        class="ml-auto flex shrink-0 items-center gap-3 text-xs whitespace-nowrap tabular-nums sm:ml-0 sm:flex-col sm:items-stretch sm:gap-0.5"
+      >
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2">
           <span class="inline-flex items-center gap-1 text-muted-foreground">
             <ArrowUp class="h-3 w-3 text-tone-net" />
             <span>{i18n.t('home.stats.upload')}</span>
@@ -207,7 +211,7 @@
             {formatBytes(systemInfo.network.upload_speed ?? 0, { precision: 1, unit: '/s' })}
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2">
           <span class="inline-flex items-center gap-1 text-muted-foreground">
             <ArrowDown class="h-3 w-3 text-tone-cpu" />
             <span>{i18n.t('home.stats.download')}</span>
@@ -218,7 +222,9 @@
         </div>
       </div>
     {:else}
-      <div class="space-y-1">
+      <div
+        class="ml-auto flex shrink-0 items-center gap-3 sm:ml-0 sm:flex-col sm:items-stretch sm:gap-1"
+      >
         <Skeleton class="h-4 w-24" />
         <Skeleton class="h-4 w-20" />
       </div>
