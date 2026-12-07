@@ -6,7 +6,27 @@ export interface ShortcutTargetLike {
 
 const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
-export function shouldIgnoreGlobalShortcut(target: EventTarget | null): boolean {
+const OVERLAY_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [data-state="open"][role="menu"], [data-state="open"][role="listbox"], [data-bits-menu-content][data-state="open"]'
+
+export function isOverlayOpen(
+  doc: Pick<Document, 'querySelector'> | undefined = typeof document !== 'undefined'
+    ? document
+    : undefined
+): boolean {
+  if (!doc || typeof doc.querySelector !== 'function') return false
+  return doc.querySelector(OVERLAY_SELECTOR) !== null
+}
+
+export function shouldIgnoreGlobalShortcut(
+  target: EventTarget | null,
+  doc: Pick<Document, 'querySelector'> | undefined = typeof document !== 'undefined'
+    ? document
+    : undefined
+): boolean {
+  if (isOverlayOpen(doc)) {
+    return true
+  }
   if (!target || typeof target !== 'object') return false
   const el = target as ShortcutTargetLike
 
@@ -17,7 +37,11 @@ export function shouldIgnoreGlobalShortcut(target: EventTarget | null): boolean 
     return true
   }
   if (typeof el.closest === 'function') {
-    if (el.closest('[contenteditable="true"], .cm-editor, .xterm')) {
+    if (
+      el.closest(
+        '[contenteditable="true"], .cm-editor, .xterm, [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [role="tab"], [role="combobox"], button, a'
+      )
+    ) {
       return true
     }
   }
@@ -35,4 +59,3 @@ export function resolveSafeRedirect(raw: string | null | undefined, fallback = '
   }
   return trimmed
 }
-

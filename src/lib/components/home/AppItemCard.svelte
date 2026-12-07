@@ -21,7 +21,11 @@
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
   import CategoryIcon from '@/lib/components/common/CategoryIcon.svelte'
-  import { getProxmoxActionAvailability } from '@/lib/container-control'
+  import HealthBadge from '@/lib/components/common/HealthBadge.svelte'
+  import {
+    getDockerHealthActionAvailability,
+    getProxmoxActionAvailability,
+  } from '@/lib/container-control'
   import { formatGoDuration, formatRoundedGoDuration } from '@/lib/format'
   import { parseProxmoxLxcStats, type ParsedProxmoxLxcStats } from '@/lib/stats-utils'
   import {
@@ -39,6 +43,7 @@
     health?: HealthInfoWithoutDetail | null
     categories: string[]
     active?: boolean
+    cardIndex?: number
     themeAware?: boolean
     showCategoryPill?: boolean
     onSelect?: () => void
@@ -54,6 +59,7 @@
     health = null,
     categories,
     active = false,
+    cardIndex = -1,
     themeAware = false,
     showCategoryPill = false,
     onSelect,
@@ -93,11 +99,17 @@
   })
 
   const proxmoxAvail = $derived(getProxmoxActionAvailability(proxmoxStats?.status))
-  const canStart = $derived(hasProxmox ? proxmoxAvail.canStart : true)
-  const canStop = $derived(hasProxmox ? proxmoxAvail.canStop : true)
-  const canRestart = $derived(hasProxmox ? proxmoxAvail.canRestart : true)
+  const dockerAvail = $derived(getDockerHealthActionAvailability(health?.status))
+  const canStart = $derived(hasProxmox ? proxmoxAvail.canStart : dockerAvail.canStart)
+  const canStop = $derived(hasProxmox ? proxmoxAvail.canStop : dockerAvail.canStop)
+  const canRestart = $derived(hasProxmox ? proxmoxAvail.canRestart : dockerAvail.canRestart)
 
   const displayName = $derived(item.name?.trim() || item.alias)
+  const categoryLabel = $derived(
+    item.category?.trim().toLowerCase() === 'others'
+      ? i18n.t('home.categories.others')
+      : item.category
+  )
   const sleepLabel = $derived(
     health && typeof health.sleep_in === 'number' && health.sleep_in > 0
       ? formatRoundedGoDuration(health.sleep_in)
@@ -105,54 +117,17 @@
   )
   const latencyLabel = $derived(
     health &&
+      (health.status === 'healthy' || health.status === 'starting') &&
       typeof health.latency === 'number' &&
       Number.isFinite(health.latency) &&
-      health.latency >= 0
+      health.latency > 0
       ? formatGoDuration(health.latency)
       : ''
   )
-  const statusBadge = $derived.by(() => {
-    switch (health?.status) {
-      case 'healthy':
-        return {
-          text: 'OK',
-          title: i18n.t('health.healthy'),
-          cls: 'bg-emerald-600 text-white dark:bg-emerald-700 dark:text-emerald-50',
-        }
-      case 'unhealthy':
-      case 'error':
-        return {
-          text: 'ERR',
-          title: i18n.t('health.unhealthy'),
-          cls: 'bg-destructive text-destructive-foreground',
-        }
-      case 'napping':
-        return {
-          text: 'NAP',
-          title: i18n.t('health.napping'),
-          cls: 'bg-amber-600 text-white dark:bg-amber-700 dark:text-amber-50',
-        }
-      case 'starting':
-        return {
-          text: '...',
-          title: i18n.t('health.starting'),
-          cls: 'bg-blue-600 text-white dark:bg-blue-700 dark:text-blue-50',
-        }
-      default:
-        return {
-          text: '???',
-          title: i18n.t('health.unknown'),
-          cls: 'bg-muted text-muted-foreground',
-        }
-    }
-  })
 
-  function handleLaunch() {
+  function trackLaunch() {
     onSelect?.()
     void api.homepage.itemClick({ which: item.alias }).catch(() => {})
-    if (typeof window !== 'undefined' && item.url) {
-      window.open(item.url, '_blank', 'noopener,noreferrer')
-    }
   }
 
   async function runContainerAction(action: 'start' | 'stop' | 'restart') {
@@ -201,76 +176,182 @@
   {#snippet trigger({ props })}
     <div
       {...props}
-      role="option"
-      aria-selected={active}
-      tabindex={active ? 0 : -1}
-      onclick={handleLaunch}
-      onkeydown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          handleLaunch()
-        }
-      }}
+      data-app-card-index={cardIndex >= 0 ? cardIndex : undefined}
       class={cn(
-        'group relative flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left shadow-xs transition-all select-none cursor-pointer hover:border-primary/40 hover:bg-accent/30',
+        'group relative flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left shadow-xs transition-all select-none hover:border-primary/40 hover:bg-accent/30',
         active
           ? 'border-primary ring-2 ring-primary/25 bg-accent/25'
           : 'border-border/70',
         !item.show && 'opacity-75'
       )}
     >
-      <AppIcon
-        alias={item.alias}
-        url={item.icon || undefined}
-        name={displayName}
-        size={36}
-        {themeAware}
-        class="bg-transparent!"
-      />
+      {#if item.url}
+        <!-- eslint-disable svelte/no-navigation-without-resolve -->
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-app-card-link="true"
+          onclick={trackLaunch}
+          onauxclick={(e) => {
+            if (e.button === 1) trackLaunch()
+          }}
+          class="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
+        >
+          <AppIcon
+            alias={item.alias}
+            url={item.icon || undefined}
+            name={displayName}
+            size={36}
+            {themeAware}
+            class="bg-transparent!"
+          />
 
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <div class="flex min-w-0 flex-1 items-center gap-1.5">
-            <span class="truncate text-sm font-semibold leading-tight text-foreground">
-              {displayName}
-            </span>
-            {#if item.favorite && item.show}
-              <Star class="h-3 w-3 shrink-0 fill-warning text-warning" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="truncate text-sm font-semibold leading-tight text-foreground">
+                {displayName}
+              </span>
+              {#if item.favorite && item.show}
+                <Star class="h-3 w-3 shrink-0 fill-warning text-warning" />
+              {/if}
+            </div>
+
+            {#if item.description}
+              <p class="mt-0.5 truncate text-xs text-muted-foreground" title={item.description}>
+                {item.description}
+              </p>
+            {/if}
+
+            {#if (showCategoryPill && categoryLabel) || latencyLabel || sleepLabel}
+              <div class="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+                {#if showCategoryPill && categoryLabel}
+                  <span class="inline-flex min-w-0 items-center gap-1">
+                    <CategoryIcon category={item.category} class="h-3 w-3 shrink-0" />
+                    <span class="truncate">{categoryLabel}</span>
+                  </span>
+                {/if}
+                {#if latencyLabel}
+                  <span class="inline-flex shrink-0 items-center gap-1 font-mono tabular-nums">
+                    <Gauge class="h-3 w-3 shrink-0" />
+                    <span>{latencyLabel}</span>
+                  </span>
+                {/if}
+                {#if sleepLabel}
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1 font-mono text-tone-napping tabular-nums"
+                    title={i18n.t('home.sleepCountdown')}
+                  >
+                    <Moon class="h-3 w-3 shrink-0" />
+                    <span>{sleepLabel}</span>
+                  </span>
+                {/if}
+              </div>
+            {/if}
+
+            {#if item.widgets && item.widgets.length > 0}
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                {#each item.widgets as w, idx (`${w.label}:${w.value}:${idx}`)}
+                  <span
+                    class="inline-flex items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10px] tabular-nums"
+                  >
+                    <span class="font-semibold text-foreground">{w.value}</span>
+                    <span class="text-muted-foreground">{w.label}</span>
+                  </span>
+                {/each}
+              </div>
             {/if}
           </div>
+        </a>
+        <!-- eslint-enable svelte/no-navigation-without-resolve -->
+      {:else}
+        <div class="flex min-w-0 flex-1 items-center gap-3">
+          <AppIcon
+            alias={item.alias}
+            url={item.icon || undefined}
+            name={displayName}
+            size={36}
+            {themeAware}
+            class="bg-transparent!"
+          />
 
-          <div
-            class="flex shrink-0 items-center"
-            onclick={(e) => e.stopPropagation()}
-            onkeydown={(e) => e.stopPropagation()}
-            role="presentation"
-          >
-            <span
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="truncate text-sm font-semibold leading-tight text-foreground">
+                {displayName}
+              </span>
+              {#if item.favorite && item.show}
+                <Star class="h-3 w-3 shrink-0 fill-warning text-warning" />
+              {/if}
+            </div>
+
+            {#if item.description}
+              <p class="mt-0.5 truncate text-xs text-muted-foreground" title={item.description}>
+                {item.description}
+              </p>
+            {/if}
+
+            {#if (showCategoryPill && categoryLabel) || latencyLabel || sleepLabel}
+              <div class="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+                {#if showCategoryPill && categoryLabel}
+                  <span class="inline-flex min-w-0 items-center gap-1">
+                    <CategoryIcon category={item.category} class="h-3 w-3 shrink-0" />
+                    <span class="truncate">{categoryLabel}</span>
+                  </span>
+                {/if}
+                {#if latencyLabel}
+                  <span class="inline-flex shrink-0 items-center gap-1 font-mono tabular-nums">
+                    <Gauge class="h-3 w-3 shrink-0" />
+                    <span>{latencyLabel}</span>
+                  </span>
+                {/if}
+                {#if sleepLabel}
+                  <span
+                    class="inline-flex shrink-0 items-center gap-1 font-mono text-tone-napping tabular-nums"
+                    title={i18n.t('home.sleepCountdown')}
+                  >
+                    <Moon class="h-3 w-3 shrink-0" />
+                    <span>{sleepLabel}</span>
+                  </span>
+                {/if}
+              </div>
+            {/if}
+
+            {#if item.widgets && item.widgets.length > 0}
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                {#each item.widgets as w, idx (`${w.label}:${w.value}:${idx}`)}
+                  <span
+                    class="inline-flex items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10px] tabular-nums"
+                  >
+                    <span class="font-semibold text-foreground">{w.value}</span>
+                    <span class="text-muted-foreground">{w.label}</span>
+                  </span>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/if}
+
+      <div class="relative z-10 flex shrink-0 items-center gap-1 self-start">
+        <HealthBadge status={health?.status} compact={true} />
+
+        <DropdownMenu bind:open={dropdownOpen} align="end">
+          {#snippet trigger({ props: btnProps })}
+            <button
+              {...btnProps}
+              type="button"
+              aria-label={i18n.t('home.actions.more')}
               class={cn(
-                'inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tracking-wide',
-                statusBadge.cls
+                'inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 cursor-pointer',
+                dropdownOpen
+                  ? 'opacity-100'
+                  : 'opacity-75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'
               )}
-              title={statusBadge.title}
             >
-              {statusBadge.text}
-            </span>
-
-            <DropdownMenu bind:open={dropdownOpen} align="end">
-              {#snippet trigger({ props: btnProps })}
-                <button
-                  {...btnProps}
-                  type="button"
-                  aria-label={i18n.t('home.actions.more')}
-                  class={cn(
-                    'inline-flex h-6 items-center justify-center rounded-md text-muted-foreground transition-all hover:bg-accent hover:text-foreground focus-visible:ml-0.5 focus-visible:w-6 focus-visible:opacity-100 cursor-pointer',
-                    dropdownOpen
-                      ? 'ml-0.5 w-6 opacity-100'
-                      : 'w-0 overflow-hidden opacity-0 group-hover:ml-0.5 group-hover:w-6 group-hover:opacity-100'
-                  )}
-                >
-                  <EllipsisVertical class="h-3.5 w-3.5 shrink-0" />
-                </button>
-              {/snippet}
+              <EllipsisVertical class="h-3.5 w-3.5 shrink-0" />
+            </button>
+          {/snippet}
 
             <DropdownMenuPrimitive.Item onSelect={() => onEdit(item)} class={menuItemClass}>
               <Pencil class="h-3.5 w-3.5 text-muted-foreground" />
@@ -373,54 +454,7 @@
                 <span>{i18n.t('home.actions.restart')}</span>
               </DropdownMenuPrimitive.Item>
             {/if}
-          </DropdownMenu>
-        </div>
-        </div>
-
-        {#if item.description}
-          <p class="mt-0.5 truncate text-xs text-muted-foreground" title={item.description}>
-            {item.description}
-          </p>
-        {/if}
-
-        {#if (showCategoryPill && item.category) || latencyLabel || sleepLabel}
-          <div class="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
-            {#if showCategoryPill && item.category}
-              <span class="inline-flex min-w-0 items-center gap-1">
-                <CategoryIcon category={item.category} class="h-3 w-3 shrink-0" />
-                <span class="truncate">{item.category}</span>
-              </span>
-            {/if}
-            {#if latencyLabel}
-              <span class="inline-flex shrink-0 items-center gap-1 font-mono tabular-nums">
-                <Gauge class="h-3 w-3 shrink-0" />
-                <span>{latencyLabel}</span>
-              </span>
-            {/if}
-            {#if sleepLabel}
-              <span
-                class="inline-flex shrink-0 items-center gap-1 font-mono text-tone-napping tabular-nums"
-                title={i18n.t('home.sleepCountdown')}
-              >
-                <Moon class="h-3 w-3 shrink-0" />
-                <span>{sleepLabel}</span>
-              </span>
-            {/if}
-          </div>
-        {/if}
-
-        {#if item.widgets && item.widgets.length > 0}
-          <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-            {#each item.widgets as w (`${w.label}:${w.value}`)}
-              <span
-                class="inline-flex items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-[10px] tabular-nums"
-              >
-                <span class="font-semibold text-foreground">{w.value}</span>
-                <span class="text-muted-foreground">{w.label}</span>
-              </span>
-            {/each}
-          </div>
-        {/if}
+        </DropdownMenu>
       </div>
     </div>
   {/snippet}

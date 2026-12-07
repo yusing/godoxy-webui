@@ -15,7 +15,7 @@
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
   import CategoryIcon from '@/lib/components/common/CategoryIcon.svelte'
   import SearchEngineIcon from '@/lib/components/common/SearchEngineIcon.svelte'
-  import { shouldIgnoreGlobalShortcut } from '@/lib/components/shell/shortcuts'
+  import { isOverlayOpen, shouldIgnoreGlobalShortcut } from '@/lib/components/shell/shortcuts'
   import { fuzzyMatch } from '@/lib/match'
   import { createPref, type HomeSearchEngine } from '@/lib/persisted.svelte'
   import {
@@ -311,16 +311,56 @@
   }
 
   const segmentedGroups = $derived.by<ItemGroup[]>(() => {
-    const map = new SvelteMap<string, { item: HomepageItem; flatIndex: number }[]>()
-    displayedItems.forEach((item, idx) => {
+    const map = new SvelteMap<string, HomepageItem[]>()
+    for (const item of displayedItems) {
       const rawCat = item.category?.trim()
       const cat = rawCat ? displayCategoryLabel(rawCat) : i18n.t('home.categories.uncategorized')
       const arr = map.get(cat) ?? []
-      arr.push({ item, flatIndex: idx })
+      arr.push(item)
       map.set(cat, arr)
-    })
-    return [...map.entries()].map(([category, items]) => ({ category, items }))
+    }
+    let runningIndex = 0
+    return [...map.entries()].map(([category, items]) => ({
+      category,
+      items: items.map((item) => ({ item, flatIndex: runningIndex++ })),
+    }))
   })
+
+  const navigableItems = $derived<HomepageItem[]>(
+    shouldSegment
+      ? segmentedGroups.flatMap((g) => g.items.map((entry) => entry.item))
+      : displayedItems
+  )
+
+  function moveSegmentedVertical(currentIndex: number, deltaRow: 1 | -1): number {
+    if (currentIndex < 0) return 0
+    let groupStart = 0
+    for (let gIdx = 0; gIdx < segmentedGroups.length; gIdx += 1) {
+      const group = segmentedGroups[gIdx]!
+      const groupLen = group.items.length
+      const groupEnd = groupStart + groupLen - 1
+      if (currentIndex >= groupStart && currentIndex <= groupEnd) {
+        const localIdx = currentIndex - groupStart
+        const col = localIdx % columns
+        const nextLocal = localIdx + deltaRow * columns
+        if (nextLocal >= 0 && nextLocal < groupLen) {
+          return groupStart + nextLocal
+        }
+        const adjGroup = segmentedGroups[gIdx + deltaRow]
+        if (!adjGroup || adjGroup.items.length === 0) {
+          return currentIndex
+        }
+        if (deltaRow > 0) {
+          return groupEnd + 1 + Math.min(col, adjGroup.items.length - 1)
+        }
+        const adjStart = groupStart - adjGroup.items.length
+        const lastRowStart = Math.floor((adjGroup.items.length - 1) / columns) * columns
+        return adjStart + Math.min(lastRowStart + col, adjGroup.items.length - 1)
+      }
+      groupStart += groupLen
+    }
+    return currentIndex
+  }
 
   const healthByAlias = $derived.by(() => {
     const map = new SvelteMap<string, HealthInfoWithoutDetail>()
@@ -330,13 +370,21 @@
     return map
   })
 
-  // Keep activeIndex in bounds
+  // Keep activeIndex in bounds and scroll active card into view
   $effect(() => {
-    if (displayedItems.length === 0) {
+    if (navigableItems.length === 0) {
       activeIndex = -1
-    } else if (activeIndex >= displayedItems.length) {
-      activeIndex = displayedItems.length - 1
+    } else if (activeIndex >= navigableItems.length) {
+      activeIndex = navigableItems.length - 1
     }
+  })
+
+  $effect(() => {
+    const idx = activeIndex
+    const container = gridContainerEl
+    if (idx < 0 || !container) return
+    const target = container.querySelector<HTMLElement>(`[data-app-card-index="${idx}"]`)
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   })
 
   const showWebSearchFallback = $derived(query.trim().length > 2)
@@ -360,7 +408,7 @@
   }
 
   function handleWindowKeydown(event: KeyboardEvent) {
-    if (editDialogOpen || newCategoryDialogOpen) return
+    if (editDialogOpen || newCategoryDialogOpen || isOverlayOpen()) return
 
     // Alt + ArrowLeft/ArrowRight cycles categories
     if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
@@ -406,13 +454,13 @@
     }
 
     if (event.key === 'Enter') {
-      if (displayedItems.length === 0 && showWebSearchFallback) {
+      if (navigableItems.length === 0 && showWebSearchFallback) {
         event.preventDefault()
         openWebSearch(query)
         return
       }
-      if (displayedItems.length > 0 && (activeIndex >= 0 || isSearchFocused)) {
-        const target = displayedItems[Math.max(0, activeIndex)]
+      if (navigableItems.length > 0 && (activeIndex >= 0 || isSearchFocused)) {
+        const target = navigableItems[Math.max(0, activeIndex)]
         if (target) {
           event.preventDefault()
           launchItem(target)
@@ -421,14 +469,14 @@
       return
     }
 
-    if (displayedItems.length === 0) return
+    if (navigableItems.length === 0) return
 
     if (event.key === 'ArrowRight') {
       if (isSearchFocused && searchInputEl && searchInputEl.selectionStart !== searchInputEl.value.length) {
         return
       }
       event.preventDefault()
-      activeIndex = activeIndex < 0 ? 0 : Math.min(displayedItems.length - 1, activeIndex + 1)
+      activeIndex = activeIndex < 0 ? 0 : Math.min(navigableItems.length - 1, activeIndex + 1)
     } else if (event.key === 'ArrowLeft') {
       if (isSearchFocused && searchInputEl && searchInputEl.selectionStart !== 0) {
         return
@@ -437,11 +485,19 @@
       activeIndex = activeIndex <= 0 ? 0 : activeIndex - 1
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
-      activeIndex =
-        activeIndex < 0 ? 0 : Math.min(displayedItems.length - 1, activeIndex + columns)
+      if (shouldSegment) {
+        activeIndex = moveSegmentedVertical(activeIndex, 1)
+      } else {
+        activeIndex =
+          activeIndex < 0 ? 0 : Math.min(navigableItems.length - 1, activeIndex + columns)
+      }
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      activeIndex = activeIndex < 0 ? 0 : Math.max(0, activeIndex - columns)
+      if (shouldSegment) {
+        activeIndex = moveSegmentedVertical(activeIndex, -1)
+      } else {
+        activeIndex = activeIndex < 0 ? 0 : Math.max(0, activeIndex - columns)
+      }
     }
   }
 
@@ -786,7 +842,7 @@
         {/if}
       </div>
     {:else if shouldSegment}
-      <div class="space-y-5" role="listbox" aria-label={i18n.t('nav.apps')}>
+      <div class="space-y-5" aria-label={i18n.t('nav.apps')}>
         {#each segmentedGroups as group (group.category)}
           <div class="space-y-2">
             <div class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
@@ -804,6 +860,7 @@
                   health={healthByAlias.get(entry.item.alias) ?? null}
                   categories={userCategoryNames}
                   active={activeIndex === entry.flatIndex}
+                  cardIndex={entry.flatIndex}
                   themeAware={homeUiPref.value.iconThemeAware}
                   showCategoryPill={false}
                   onSelect={() => {
@@ -829,7 +886,6 @@
       </div>
     {:else}
       <div
-        role="listbox"
         aria-label={i18n.t('nav.apps')}
         class="grid gap-2.5"
         style:grid-template-columns="repeat({columns}, minmax(0, 1fr))"
@@ -840,6 +896,7 @@
             health={healthByAlias.get(item.alias) ?? null}
             categories={userCategoryNames}
             active={activeIndex === idx}
+            cardIndex={idx}
             themeAware={homeUiPref.value.iconThemeAware}
             showCategoryPill={activeCategory === CAT_ALL || activeCategory === CAT_FAVORITES}
             onSelect={() => {

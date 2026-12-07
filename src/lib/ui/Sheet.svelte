@@ -14,6 +14,7 @@
     description?: string
     showClose?: boolean
     class?: string
+    contentClass?: string
     trigger?: Snippet<[{ props: Record<string, unknown> }]>
     footer?: Snippet
     children?: Snippet
@@ -27,6 +28,7 @@
     description,
     showClose = true,
     class: className = '',
+    contentClass = 'p-4',
     trigger,
     footer,
     children,
@@ -81,7 +83,7 @@
           {/if}
         </div>
       {/if}
-      <div class="min-h-0 flex-1 overflow-y-auto p-4">
+      <div class={cn('min-h-0 flex-1 overflow-y-auto', contentClass)}>
         {@render children?.()}
       </div>
       {#if footer}

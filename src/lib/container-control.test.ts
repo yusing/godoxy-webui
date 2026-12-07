@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   getDockerActionAvailability,
+  getDockerHealthActionAvailability,
   getProxmoxActionAvailability,
   resolveContainerControlTarget,
 } from './container-control'
@@ -56,5 +57,20 @@ describe('container-control', () => {
       canRestart: false,
     })
     expect(getDockerActionAvailability('running').canStop).toBe(true)
+    expect(getDockerHealthActionAvailability('healthy')).toEqual({
+      canStart: false,
+      canStop: true,
+      canRestart: true,
+    })
+    expect(getDockerHealthActionAvailability('napping')).toEqual({
+      canStart: true,
+      canStop: false,
+      canRestart: false,
+    })
+    expect(getDockerHealthActionAvailability('unhealthy')).toEqual({
+      canStart: true,
+      canStop: true,
+      canRestart: true,
+    })
   })
 })

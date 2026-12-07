@@ -86,7 +86,14 @@
     "unhealthy": "Unhealthy",
     "napping": "Napping",
     "starting": "Starting",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "compact": {
+      "healthy": "OK",
+      "unhealthy": "ERR",
+      "napping": "NAP",
+      "starting": "INIT",
+      "unknown": "???"
+    }
   },
   "home": {
     "stats": {

@@ -17,9 +17,6 @@
   })
 
   const hasSelectedAlias = $derived(Boolean(page.params.alias))
-  const selectedAliasTitle = $derived(
-    page.params.alias ? decodeURIComponent(page.params.alias) : i18n.t('nav.routes')
-  )
 </script>
 
 <div class="flex min-h-0 flex-1 overflow-hidden md:h-[calc(100dvh-3rem)]">
@@ -41,8 +38,9 @@
         }
       }}
       side="right"
-      title={selectedAliasTitle}
+      title={i18n.t('nav.routes')}
       class="w-full max-w-full"
+      contentClass="p-0"
     >
       {@render children()}
     </Sheet>

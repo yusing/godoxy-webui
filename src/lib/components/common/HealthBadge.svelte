@@ -8,11 +8,18 @@
   interface Props {
     status?: HealthStatus | string | null
     showLabel?: boolean
+    compact?: boolean
     size?: 'sm' | 'md'
     class?: string
   }
 
-  let { status, showLabel = true, size = 'sm', class: className = '' }: Props = $props()
+  let {
+    status,
+    showLabel = true,
+    compact = false,
+    size = 'sm',
+    class: className = '',
+  }: Props = $props()
 
   const normalized = $derived.by<NormalizedHealth>(() => {
     switch (status) {
@@ -53,21 +60,28 @@
     },
   }
 
-  const label = $derived(i18n.t(`health.${normalized}`))
+  const fullLabel = $derived(i18n.t(`health.${normalized}`))
+  const displayLabel = $derived(compact ? i18n.t(`health.compact.${normalized}`) : fullLabel)
 </script>
 
 <span
   class={cn(
     'inline-flex items-center gap-1.5 rounded-full border font-medium leading-none whitespace-nowrap',
-    size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
+    compact
+      ? 'px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide'
+      : size === 'sm'
+        ? 'px-2 py-0.5 text-[11px]'
+        : 'px-2.5 py-1 text-xs',
     styles[normalized].badge,
     className
   )}
-  title={label}
+  title={fullLabel}
 >
-  <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', styles[normalized].dot)}></span>
+  {#if !compact}
+    <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', styles[normalized].dot)}></span>
+  {/if}
   {#if showLabel}
-    <span>{label}</span>
+    <span>{displayLabel}</span>
   {/if}
 </span>
 

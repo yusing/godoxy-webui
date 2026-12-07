@@ -86,7 +86,14 @@
     "unhealthy": "异常",
     "napping": "休眠中",
     "starting": "启动中",
-    "unknown": "未知"
+    "unknown": "未知",
+    "compact": {
+      "healthy": "正常",
+      "unhealthy": "异常",
+      "napping": "休眠",
+      "starting": "启动",
+      "unknown": "未知"
+    }
   },
   "home": {
     "stats": {

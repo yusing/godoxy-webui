@@ -61,3 +61,14 @@ export function getDockerActionAvailability(
     canRestart: isRunning,
   }
 }
+
+export function getDockerHealthActionAvailability(
+  status?: string | null
+): ContainerActionAvailability {
+  const normalized = status?.trim().toLowerCase() ?? 'unknown'
+  return {
+    canStart: normalized !== 'healthy',
+    canStop: normalized !== 'napping',
+    canRestart: normalized !== 'napping',
+  }
+}

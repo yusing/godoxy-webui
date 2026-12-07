@@ -4,10 +4,10 @@
   import { Filter, Search, X } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
-  import { shouldIgnoreGlobalShortcut } from '@/lib/components/shell/shortcuts'
+  import { isOverlayOpen, shouldIgnoreGlobalShortcut } from '@/lib/components/shell/shortcuts'
   import { formatPercent } from '@/lib/format'
   import { createPref, type RoutesDisplaySettings } from '@/lib/persisted.svelte'
-  import { Badge, Button, Input, Popover, Skeleton, Switch } from '@/lib/ui'
+  import { Badge, Button, Input, Popover, Skeleton, Switch, type BadgeVariant } from '@/lib/ui'
   import { cn } from '@/lib/utils'
   import { getRoutesContext } from './routes-store.svelte'
   import { filterRoutesList } from './routes-utils'
@@ -19,6 +19,7 @@
   let query = $state('')
   let activeIndex = $state(-1)
   let searchInputEl = $state<HTMLInputElement | null>(null)
+  let listContainerEl = $state<HTMLDivElement | null>(null)
 
   const selectedAlias = $derived(
     page.params.alias ? decodeURIComponent(page.params.alias) : ''
@@ -51,6 +52,38 @@
     void goto(`/routes/${encodeURIComponent(alias)}`)
   }
 
+  function uptimeBadgeVariant(status: string | undefined): BadgeVariant {
+    switch (status) {
+      case 'healthy':
+        return 'success'
+      case 'unhealthy':
+      case 'error':
+        return 'destructive'
+      case 'napping':
+        return 'warning'
+      case 'starting':
+        return 'info'
+      default:
+        return 'muted'
+    }
+  }
+
+  function uptimeStatusTitle(status: string | undefined): string {
+    switch (status) {
+      case 'healthy':
+        return i18n.t('health.healthy')
+      case 'unhealthy':
+      case 'error':
+        return i18n.t('health.unhealthy')
+      case 'napping':
+        return i18n.t('health.napping')
+      case 'starting':
+        return i18n.t('health.starting')
+      default:
+        return i18n.t('health.unknown')
+    }
+  }
+
   $effect(() => {
     if (filteredRoutes.length === 0) {
       activeIndex = -1
@@ -59,7 +92,17 @@
     }
   })
 
-  function handleKeydown(event: KeyboardEvent) {
+  $effect(() => {
+    const idx = activeIndex
+    const container = listContainerEl
+    if (idx < 0 || !container) return
+    const target = container.querySelector<HTMLElement>(`[data-route-index="${idx}"]`)
+    target?.scrollIntoView({ block: 'nearest' })
+  })
+
+  function handleWindowKeydown(event: KeyboardEvent) {
+    if (isOverlayOpen()) return
+
     if (event.key === 'Escape') {
       if (query || activeIndex !== -1) {
         event.preventDefault()
@@ -70,26 +113,20 @@
       return
     }
 
-    const isSearchFocused =
-      typeof document !== 'undefined' && searchInputEl !== null && document.activeElement === searchInputEl
-
     if (
       !event.ctrlKey &&
       !event.metaKey &&
       !event.altKey &&
       event.key.length === 1 &&
-      /^[a-zA-Z]$/.test(event.key) &&
+      /\S/.test(event.key) &&
       !shouldIgnoreGlobalShortcut(event.target)
     ) {
       searchInputEl?.focus()
-      return
     }
+  }
 
-    if (!isSearchFocused && shouldIgnoreGlobalShortcut(event.target)) {
-      return
-    }
-
-    if (filteredRoutes.length === 0) return
+  function handleSidebarKeydown(event: KeyboardEvent) {
+    if (filteredRoutes.length === 0 || isOverlayOpen()) return
 
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -108,9 +145,9 @@
 
   $effect(() => {
     if (typeof window === 'undefined') return
-    window.addEventListener('keydown', handleKeydown)
+    window.addEventListener('keydown', handleWindowKeydown)
     return () => {
-      window.removeEventListener('keydown', handleKeydown)
+      window.removeEventListener('keydown', handleWindowKeydown)
       displaySettingsPref.destroy()
     }
   })
@@ -124,8 +161,10 @@
   ]
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <aside
   aria-label={i18n.t('routes.sidebarLabel')}
+  onkeydown={handleSidebarKeydown}
   class="flex h-full min-h-0 flex-col border-border bg-card md:border-r"
 >
   <div class="flex items-center gap-2 border-b border-border p-3">
@@ -192,7 +231,7 @@
     </Popover>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-y-auto p-2">
+  <div bind:this={listContainerEl} class="min-h-0 flex-1 overflow-y-auto p-2">
     {#if !routesCtx.loaded}
       <div class="space-y-2">
         {#each [1, 2, 3, 4, 5, 6] as idx (idx)}
@@ -207,6 +246,7 @@
       <div role="listbox" aria-label={i18n.t('nav.routes')} class="space-y-1">
         {#each filteredRoutes as route, idx (route.alias)}
           {@const uptime = routesCtx.uptimeByAlias.get(route.alias)}
+          {@const status = route.health?.status ?? uptime?.current_status}
           {@const isSelected = selectedAlias === route.alias}
           {@const isFocused = activeIndex === idx}
           {@const displayName = route.homepage?.name?.trim() || route.alias}
@@ -214,7 +254,8 @@
             type="button"
             role="option"
             aria-selected={isSelected}
-            tabindex={isFocused || isSelected ? 0 : -1}
+            data-route-index={idx}
+            tabindex={isFocused || isSelected || (activeIndex === -1 && !selectedAlias && idx === 0) ? 0 : -1}
             onclick={() => {
               activeIndex = idx
               selectRoute(route.alias)
@@ -242,7 +283,11 @@
                 {/if}
               </div>
               {#if uptime}
-                <Badge variant="muted" class="px-1.5 py-0 font-mono text-[10px] tabular-nums">
+                <Badge
+                  variant={uptimeBadgeVariant(status)}
+                  title={uptimeStatusTitle(status)}
+                  class="px-1.5 py-0 font-mono text-[10px] tabular-nums"
+                >
                   {formatPercent(uptime.uptime)}
                 </Badge>
               {/if}
@@ -257,4 +302,3 @@
     {/if}
   </div>
 </aside>
-
