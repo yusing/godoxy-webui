@@ -12,34 +12,46 @@
     extractAggregateSeries,
     formatChartAxisTime,
     formatChartValue,
+    mergeAggregateEntries,
     type ChartUnit,
   } from './server-chart-utils'
 
   interface Props {
     agentName: string
     mode: SystemInfoAggregateMode
+    secondaryMode?: SystemInfoAggregateMode
+    primaryPrefix?: string
+    secondaryPrefix?: string
     period: MetricsPeriod
     title: string
     unit: ChartUnit
     temperatureUnit?: TemperatureUnit
     hideWhenEmpty?: boolean
     height?: number
+    class?: string
   }
 
   let {
     agentName,
     mode,
+    secondaryMode,
+    primaryPrefix = '',
+    secondaryPrefix = '',
     period,
     title,
     unit,
     temperatureUnit = 'celsius',
     hideWhenEmpty = false,
     height = 200,
+    class: className = '',
   }: Props = $props()
 
-  let rawEntries = $state<Record<string, unknown>[]>([])
-  let loaded = $state(false)
-  let wsFailed = $state(false)
+  let primaryEntries = $state<Record<string, unknown>[]>([])
+  let secondaryEntries = $state<Record<string, unknown>[]>([])
+  let primaryLoaded = $state(false)
+  let secondaryLoaded = $state(false)
+  let primaryFailed = $state(false)
+  let secondaryFailed = $state(false)
   let containerEl = $state<HTMLDivElement | null>(null)
   let plotInstance: uPlot | null = null
   let hoverTime = $state<string | null>(null)
@@ -49,41 +61,83 @@
     const currentAgent = agentName
     const currentPeriod = period
     const currentMode = mode
+    const currentSecondary = secondaryMode
 
-    rawEntries = []
-    loaded = false
-    wsFailed = false
+    primaryEntries = []
+    secondaryEntries = []
+    primaryLoaded = false
+    secondaryLoaded = !currentSecondary
+    primaryFailed = false
+    secondaryFailed = false
     hoverTime = null
     hoverValues = {}
 
-    const sub = wsManager.subscribe<unknown>({
-      endpoint: '/metrics/system_info',
-      query: {
-        period: currentPeriod,
-        aggregate: currentMode,
-        agent_name: currentAgent,
-        interval: '3s',
-      },
-      onError: () => {
-        wsFailed = true
-      },
-      onClose: (event) => {
-        if (!loaded && !event.wasClean) {
-          wsFailed = true
-        }
-      },
-      onMessage: (payload) => {
-        const agg = unwrapSystemInfoAggregate(payload)
-        rawEntries = agg.data
-        loaded = true
-        wsFailed = false
-      },
-    })
+    const subs = [
+      wsManager.subscribe<unknown>({
+        endpoint: '/metrics/system_info',
+        query: {
+          period: currentPeriod,
+          aggregate: currentMode,
+          agent_name: currentAgent,
+          interval: '3s',
+        },
+        onError: () => {
+          primaryFailed = true
+        },
+        onClose: (event) => {
+          if (!primaryLoaded && !event.wasClean) {
+            primaryFailed = true
+          }
+        },
+        onMessage: (payload) => {
+          const agg = unwrapSystemInfoAggregate(payload)
+          primaryEntries = agg.data
+          primaryLoaded = true
+          primaryFailed = false
+        },
+      }),
+    ]
+
+    if (currentSecondary) {
+      subs.push(
+        wsManager.subscribe<unknown>({
+          endpoint: '/metrics/system_info',
+          query: {
+            period: currentPeriod,
+            aggregate: currentSecondary,
+            agent_name: currentAgent,
+            interval: '3s',
+          },
+          onError: () => {
+            secondaryFailed = true
+          },
+          onClose: (event) => {
+            if (!secondaryLoaded && !event.wasClean) {
+              secondaryFailed = true
+            }
+          },
+          onMessage: (payload) => {
+            const agg = unwrapSystemInfoAggregate(payload)
+            secondaryEntries = agg.data
+            secondaryLoaded = true
+            secondaryFailed = false
+          },
+        })
+      )
+    }
 
     return () => {
-      sub.unsubscribe()
+      for (const sub of subs) sub.unsubscribe()
     }
   })
+
+  const loaded = $derived(primaryLoaded || (Boolean(secondaryMode) && secondaryLoaded))
+  const wsFailed = $derived(primaryFailed && (!secondaryMode || secondaryFailed))
+  const rawEntries = $derived(
+    secondaryMode
+      ? mergeAggregateEntries(primaryEntries, secondaryEntries, primaryPrefix, secondaryPrefix)
+      : primaryEntries
+  )
 
   const isDark = $derived(themeController.resolvedTheme === 'dark')
   const chartData = $derived(
@@ -281,7 +335,7 @@
 </script>
 
 {#if !shouldHide}
-  <Card contentClass="p-3.5 sm:p-4">
+  <Card contentClass="p-3.5 sm:p-4" class={className}>
     {#snippet header()}
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">

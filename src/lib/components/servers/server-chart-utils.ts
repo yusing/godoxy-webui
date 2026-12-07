@@ -1,4 +1,4 @@
-import type { SystemInfo, SystemInfoAggregateMode } from '@/lib/api'
+import type { SystemInfo } from '@/lib/api'
 import { formatBytes } from '@/lib/format'
 import type { MetricsPeriod, TemperatureUnit } from '@/lib/persisted.svelte'
 
@@ -15,25 +15,6 @@ export function isMetricsPeriod(value: string | null | undefined): value is Metr
 }
 
 export type ChartUnit = 'percent' | 'bytes' | 'bytes_per_sec' | 'iops' | 'temperature'
-
-export interface ServerChartConfig {
-  mode: SystemInfoAggregateMode
-  unit: ChartUnit
-  hideWhenEmpty?: boolean
-}
-
-export const SERVER_CHART_CONFIGS: readonly ServerChartConfig[] = [
-  { mode: 'cpu_average', unit: 'percent' },
-  { mode: 'memory_usage', unit: 'bytes' },
-  { mode: 'disks_read_speed', unit: 'bytes_per_sec' },
-  { mode: 'disks_write_speed', unit: 'bytes_per_sec' },
-  { mode: 'disks_iops', unit: 'iops' },
-  { mode: 'disk_usage', unit: 'bytes' },
-  { mode: 'network_speed', unit: 'bytes_per_sec' },
-  { mode: 'network_transfer', unit: 'bytes' },
-  { mode: 'sensor_temperature', unit: 'temperature' },
-  { mode: 'gpu_usage', unit: 'percent', hideWhenEmpty: true },
-] as const
 
 const FIXED_SERIES_COLORS_LIGHT: Record<string, string> = {
   cpu_average: 'oklch(0.56 0.175 252)',
@@ -265,4 +246,42 @@ export function computeNetworkDelta(
     deltaPercent,
     direction,
   }
+}
+
+export function mergeAggregateEntries(
+  primary: Record<string, unknown>[],
+  secondary: Record<string, unknown>[],
+  primaryPrefix: string,
+  secondaryPrefix: string
+): Record<string, unknown>[] {
+  if (secondary.length === 0 && !primaryPrefix) return primary
+
+  const byTs = new Map<number, Record<string, unknown>>()
+
+  const ingest = (entries: Record<string, unknown>[], prefix: string) => {
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object') continue
+      const ts = normalizeTsSec(entry.timestamp)
+      if (ts === null) continue
+      let row = byTs.get(ts)
+      if (!row) {
+        row = { timestamp: ts }
+        byTs.set(ts, row)
+      }
+      for (const [key, val] of Object.entries(entry)) {
+        if (key === 'timestamp' || !Object.hasOwn(entry, key)) continue
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          const prefixedKey = prefix ? `${prefix}: ${key}` : key
+          row[prefixedKey] = val
+        }
+      }
+    }
+  }
+
+  ingest(primary, primaryPrefix)
+  ingest(secondary, secondaryPrefix)
+
+  return Array.from(byTs.entries())
+    .toSorted(([a], [b]) => a - b)
+    .map(([, row]) => row)
 }

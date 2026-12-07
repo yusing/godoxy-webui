@@ -27,7 +27,7 @@
 >
   <div
     class={cn(
-      viewport.isXl ? 'h-full w-[320px] 2xl:w-[350px] shrink-0 border-r border-border' : 'w-full border-b border-border'
+      viewport.isXl ? 'h-full w-[300px] shrink-0 border-r border-border' : 'w-full border-b border-border'
     )}
   >
     <ServersSidebar

@@ -353,7 +353,7 @@
       {@render sidebarContent()}
     </Sheet>
   {:else if !sidebarCollapsed}
-    <aside class="flex w-64 shrink-0 flex-col border-r border-border bg-card/50">
+    <aside class="flex w-[280px] shrink-0 flex-col border-r border-border bg-card/50">
       <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
         <span class="truncate font-mono text-xs font-semibold text-foreground">
           {routeFilename}

@@ -26,7 +26,6 @@
     computeNetworkDelta,
     isMetricsPeriod,
     METRICS_PERIODS,
-    SERVER_CHART_CONFIGS,
   } from './server-chart-utils'
   import ServerMetricChart from './ServerMetricChart.svelte'
   import { getServersContext, MAIN_SERVER_KEY } from './servers-store.svelte'
@@ -316,18 +315,75 @@
     </Card>
   </div>
 
-  <!-- 10 Time-Series Charts -->
+  <!-- Time-Series Charts (disk read and write share one chart) -->
   <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-    {#each SERVER_CHART_CONFIGS as cfg (cfg.mode)}
-      <ServerMetricChart
-        agentName={agentKey}
-        mode={cfg.mode}
-        period={activePeriod}
-        title={i18n.t(`servers.charts.${cfg.mode}`)}
-        unit={cfg.unit}
-        temperatureUnit={serversCtx.temperatureUnit.value}
-        hideWhenEmpty={cfg.hideWhenEmpty}
-      />
-    {/each}
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="cpu_average"
+      period={activePeriod}
+      title={i18n.t('servers.charts.cpu_average')}
+      unit="percent"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="memory_usage"
+      period={activePeriod}
+      title={i18n.t('servers.charts.memory_usage')}
+      unit="bytes"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="disks_read_speed"
+      secondaryMode="disks_write_speed"
+      primaryPrefix={i18n.t('servers.charts.readPrefix')}
+      secondaryPrefix={i18n.t('servers.charts.writePrefix')}
+      period={activePeriod}
+      title={i18n.t('servers.charts.disks_io_speed')}
+      unit="bytes_per_sec"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="disks_iops"
+      period={activePeriod}
+      title={i18n.t('servers.charts.disks_iops')}
+      unit="iops"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="disk_usage"
+      period={activePeriod}
+      title={i18n.t('servers.charts.disk_usage')}
+      unit="bytes"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="network_speed"
+      period={activePeriod}
+      title={i18n.t('servers.charts.network_speed')}
+      unit="bytes_per_sec"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="network_transfer"
+      period={activePeriod}
+      title={i18n.t('servers.charts.network_transfer')}
+      unit="bytes"
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="sensor_temperature"
+      period={activePeriod}
+      title={i18n.t('servers.charts.sensor_temperature')}
+      unit="temperature"
+      temperatureUnit={serversCtx.temperatureUnit.value}
+    />
+    <ServerMetricChart
+      agentName={agentKey}
+      mode="gpu_usage"
+      period={activePeriod}
+      title={i18n.t('servers.charts.gpu_usage')}
+      unit="percent"
+      hideWhenEmpty
+    />
   </div>
 </div>

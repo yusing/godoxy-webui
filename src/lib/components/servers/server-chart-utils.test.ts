@@ -9,8 +9,8 @@ import {
   formatChartValue,
   getSeriesColor,
   isMetricsPeriod,
+  mergeAggregateEntries,
   METRICS_PERIODS,
-  SERVER_CHART_CONFIGS,
 } from './server-chart-utils'
 
 function makeSystemInfo(overrides: Partial<SystemInfo> = {}): SystemInfo {
@@ -27,16 +27,12 @@ function makeSystemInfo(overrides: Partial<SystemInfo> = {}): SystemInfo {
 }
 
 describe('server-chart-utils', () => {
-  it('validates chronological metrics periods and defines all 10 chart configs', () => {
+  it('validates chronological metrics periods', () => {
     expect(METRICS_PERIODS).toEqual(['5m', '15m', '1h', '1d', '1mo'])
     expect(isMetricsPeriod('1h')).toBe(true)
     expect(isMetricsPeriod('1mo')).toBe(true)
     expect(isMetricsPeriod('7d')).toBe(false)
     expect(isMetricsPeriod(null)).toBe(false)
-
-    expect(SERVER_CHART_CONFIGS).toHaveLength(10)
-    const gpuConfig = SERVER_CHART_CONFIGS.find((c) => c.mode === 'gpu_usage')
-    expect(gpuConfig?.hideWhenEmpty).toBe(true)
   })
 
   it('assigns fixed OKLCH colors to primary metrics and deterministic colors to others', () => {
@@ -115,5 +111,22 @@ describe('server-chart-utils', () => {
     ])
     expect(extracted.cpu?.severity).toBe('warning')
     expect(extracted.disk?.severity).toBe('critical')
+  })
+
+  it('merges primary and secondary aggregate entries with prefixed series keys', () => {
+    const merged = mergeAggregateEntries(
+      [
+        { timestamp: 1700000060, sda: 2048 },
+        { timestamp: 1700000000, sda: 1024 },
+      ],
+      [{ timestamp: 1700000000, sda: 512, nvme0n1: 4096 }],
+      'Read',
+      'Write'
+    )
+
+    expect(merged).toEqual([
+      { timestamp: 1700000000, 'Read: sda': 1024, 'Write: sda': 512, 'Write: nvme0n1': 4096 },
+      { timestamp: 1700000060, 'Read: sda': 2048 },
+    ])
   })
 })

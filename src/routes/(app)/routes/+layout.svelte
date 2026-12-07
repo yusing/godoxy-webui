@@ -20,7 +20,7 @@
 </script>
 
 <div class="flex min-h-0 flex-1 overflow-hidden md:h-[calc(100dvh-3rem)]">
-  <div class="h-full min-h-0 w-full shrink-0 md:w-[320px] lg:w-[350px]">
+  <div class="h-full min-h-0 w-full shrink-0 md:w-[300px]">
     <RoutesSidebar />
   </div>
 
