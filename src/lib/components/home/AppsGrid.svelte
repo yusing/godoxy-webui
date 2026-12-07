@@ -884,7 +884,7 @@
     {#if !loaded}
       {#if wsManager.status === 'offline'}
         <div
-          class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card/50 p-6 text-center"
+          class="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center"
         >
           <p class="text-sm text-muted-foreground">{i18n.t('home.empty.offline')}</p>
         </div>
@@ -900,7 +900,7 @@
       {/if}
     {:else if displayedItems.length === 0}
       <div
-        class="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card/50 p-6 text-center"
+        class="flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center"
       >
         <p class="text-sm text-muted-foreground">
           {query.trim() ? i18n.t('home.empty.noMatches') : i18n.t('home.empty.noApps')}

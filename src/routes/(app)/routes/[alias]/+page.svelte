@@ -59,7 +59,7 @@
   </div>
 {:else if !route}
   <div class="p-4 sm:p-5">
-    <div class="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+    <div class="p-8 text-center text-sm text-muted-foreground">
       {i18n.t('routes.notFound', { alias })}
     </div>
   </div>

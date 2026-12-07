@@ -109,7 +109,7 @@
     </div>
   {:else if !result}
     <div
-      class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border py-10 text-center text-muted-foreground"
+      class="flex flex-col items-center justify-center gap-2 py-10 text-center text-muted-foreground"
     >
       <PlayCircle class="h-7 w-7 opacity-40" />
       <p class="text-xs font-medium text-foreground">{i18n.t('playground.results.emptyTitle')}</p>
@@ -138,7 +138,7 @@
       </div>
 
       {#if !result.parsedRules || result.parsedRules.length === 0}
-        <p class="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+        <p class="px-3 py-2 text-xs text-muted-foreground">
           {i18n.t('playground.results.noParsedRules')}
         </p>
       {:else}

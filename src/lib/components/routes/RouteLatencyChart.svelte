@@ -4,6 +4,7 @@
   import { i18n } from '@/i18n/index.svelte'
   import type { RouteStatus } from '@/lib/api'
   import { themeController } from '@/lib/theme.svelte'
+  import { fitAxisToLabels } from '@/lib/uplot-axis'
 
   interface Props {
     statuses?: RouteStatus[]
@@ -148,7 +149,7 @@
             stroke: textColor,
             grid: { stroke: gridColor, width: 1 },
             ticks: { stroke: gridColor, width: 1 },
-            size: 56,
+            size: fitAxisToLabels,
             font: '11px "Geist Mono Variable", ui-monospace, monospace',
             values: (_u, vals) => vals.map((v) => formatAxisLatency(v)),
           },
@@ -205,7 +206,7 @@
 
 {#if seriesData.count === 0}
   <div
-    class="flex h-36 items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground"
+    class="flex h-36 items-center justify-center text-xs text-muted-foreground"
   >
     {i18n.t('routes.cards.noLatencyData')}
   </div>

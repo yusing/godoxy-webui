@@ -76,7 +76,7 @@
   </div>
 
   {#if draftRows.length === 0}
-    <p class="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+    <p class="px-3 py-2 text-xs text-muted-foreground">
       {i18n.t('playground.emptyEntries')}
     </p>
   {:else}

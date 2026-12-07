@@ -65,6 +65,7 @@
   let newValidateState = $state<'idle' | 'valid' | 'error'>('idle')
   let newValidateError = $state<GoDoxyErrorInput>(null)
   let newWsSub = $state<WSSubscription | null>(null)
+  let newRouteScrollEl = $state<HTMLDivElement | null>(null)
 
   const trimmedNewAlias = $derived(newRouteAlias.trim())
   const isNewDuplicateAlias = $derived(
@@ -350,8 +351,8 @@
 </script>
 
 {#if activeSection === 'new-route'}
-  <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex h-full min-h-0 flex-col gap-4">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-sm font-semibold text-foreground">
           {i18n.t('config.sections.newRoute.title')}
@@ -383,34 +384,39 @@
     </div>
 
     {#if isNewDuplicateAlias}
-      <Alert variant="destructive">
+      <Alert variant="destructive" class="shrink-0">
         {i18n.t('config.provider.duplicateAlias', { alias: trimmedNewAlias })}
       </Alert>
     {:else if newValidateState === 'valid'}
-      <Alert variant="success" title={i18n.t('config.routeForm.routeValid')}>
+      <Alert variant="success" title={i18n.t('config.routeForm.routeValid')} class="shrink-0">
         {#snippet icon()}
           <CheckCircle2 class="h-4 w-4" />
         {/snippet}
         {i18n.t('config.routeForm.routeValidDesc')}
       </Alert>
     {:else if newValidateState === 'error' && newValidateError}
-      <GoDoxyErrorAlert
-        error={newValidateError}
-        title={i18n.t('config.validationError')}
-      />
+      <div class="max-h-48 shrink-0 overflow-y-auto">
+        <GoDoxyErrorAlert
+          error={newValidateError}
+          title={i18n.t('config.validationError')}
+        />
+      </div>
     {/if}
 
-    <RouteEditForm
-      alias={newRouteAlias}
-      route={newRouteDraft}
-      {middlewareItemSchema}
-      onAliasChange={(next) => {
-        newRouteAlias = next
-      }}
-      onChange={(next) => {
-        newRouteDraft = next
-      }}
-    />
+    <div bind:this={newRouteScrollEl} class="min-h-0 flex-1 overflow-y-auto">
+      <RouteEditForm
+        alias={newRouteAlias}
+        route={newRouteDraft}
+        {middlewareItemSchema}
+        scrollRoot={newRouteScrollEl}
+        onAliasChange={(next) => {
+          newRouteAlias = next
+        }}
+        onChange={(next) => {
+          newRouteDraft = next
+        }}
+      />
+    </div>
   </div>
 {:else}
   <div class="space-y-4">
@@ -437,7 +443,7 @@
     </div>
 
     {#if routeEntries.length === 0}
-      <div class="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+      <div class="px-4 py-10 text-center text-sm text-muted-foreground">
         {i18n.t('config.provider.noRoutes')}
       </div>
     {:else}

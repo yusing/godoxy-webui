@@ -162,7 +162,7 @@
 
   {#if list.length === 0}
     <div
-      class="rounded-md border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground"
+      class="px-3 py-4 text-center text-xs text-muted-foreground"
     >
       {emptyText ?? i18n.t('form.emptyList')}
     </div>

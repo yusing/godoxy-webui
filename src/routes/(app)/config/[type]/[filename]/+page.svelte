@@ -226,7 +226,14 @@
 </script>
 
 {#snippet formPaneContent()}
-  <div bind:this={formScrollEl} class="h-full overflow-y-auto p-4 sm:p-5">
+  <div
+    bind:this={formScrollEl}
+    class={cn(
+      'h-full p-4 sm:p-5',
+      // The new-route form pins its header and actions and scrolls its own body.
+      routeType === 'provider' && activeSection === 'new-route' ? 'flex flex-col' : 'overflow-y-auto'
+    )}
+  >
     {#if session.isLoading || !schemas}
       <div class="space-y-4">
         <Skeleton class="h-10 w-64" />
@@ -266,7 +273,7 @@
         />
       {/key}
     {:else}
-      <div class="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+      <div class="p-6 text-center text-sm text-muted-foreground">
         {i18n.t('config.editorLoading')}
       </div>
     {/if}

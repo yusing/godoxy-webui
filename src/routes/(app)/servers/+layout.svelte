@@ -22,7 +22,7 @@
 <div
   class={cn(
     'flex min-h-0 flex-1 overflow-hidden',
-    viewport.isXl ? 'h-[calc(100dvh-3rem)] flex-row' : 'flex-col'
+    viewport.isXl ? 'h-[calc(100dvh-3rem)] flex-none flex-row' : 'flex-col'
   )}
 >
   <div

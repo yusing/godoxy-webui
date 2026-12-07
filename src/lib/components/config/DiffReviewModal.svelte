@@ -31,7 +31,7 @@
   class="max-w-3xl"
 >
   {#if changedPaths.length === 0}
-    <div class="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+    <div class="px-4 py-8 text-center text-sm text-muted-foreground">
       {i18n.t('config.diff.noChanges')}
     </div>
   {:else}

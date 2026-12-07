@@ -15,6 +15,7 @@
     mergeAggregateEntries,
     type ChartUnit,
   } from './server-chart-utils'
+  import { fitAxisToLabels, fitLastXLabel } from '@/lib/uplot-axis'
 
   interface Props {
     agentName: string
@@ -228,6 +229,12 @@
         width,
         height: activeHeight,
         legend: { show: false },
+        padding: [
+          12,
+          fitLastXLabel((v) => formatChartAxisTime(v, activePeriod, activeLocale)),
+          null,
+          null,
+        ],
         cursor: { drag: { x: false, y: false } },
         hooks: {
           setCursor: [
@@ -285,7 +292,7 @@
             stroke: textColor,
             grid: { stroke: gridColor, width: 1 },
             ticks: { stroke: gridColor, width: 1 },
-            size: 64,
+            size: fitAxisToLabels,
             font: '11px "Geist Mono Variable", ui-monospace, monospace',
             values: (_u, vals) =>
               vals.map((v) => formatChartValue(v, activeUnit, activeTempUnit)),
@@ -368,7 +375,7 @@
 
     {#if !loaded && wsFailed}
       <div
-        class="flex h-[200px] items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground"
+        class="flex h-[200px] items-center justify-center text-xs text-muted-foreground"
       >
         {i18n.t('servers.charts.unavailable')}
       </div>
@@ -376,7 +383,7 @@
       <Skeleton class="h-[200px] w-full rounded-md" />
     {:else if !chartData.hasData}
       <div
-        class="flex h-[200px] items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground"
+        class="flex h-[200px] items-center justify-center text-xs text-muted-foreground"
       >
         {i18n.t('servers.charts.noData')}
       </div>
