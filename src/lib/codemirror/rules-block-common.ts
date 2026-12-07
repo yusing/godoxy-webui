@@ -136,6 +136,10 @@ export const DYNAMIC_VARIABLE_FUNCTIONS = [
   'form',
   'postform',
   'redacted',
+  'url_host',
+  'url_path',
+  'url_request_uri',
+  'url_scheme',
 ] as const
 
 export const CONDITION_SET = new Set<string>(CONDITION_KEYWORDS)

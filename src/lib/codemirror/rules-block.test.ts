@@ -21,6 +21,10 @@ describe('codemirror rules-block', () => {
     expect(ACTION_KEYWORDS).toContain('rewrite')
     expect(STATIC_VARIABLES).toContain('req_path')
     expect(DYNAMIC_VARIABLE_FUNCTIONS).toContain('redacted')
+    expect(DYNAMIC_VARIABLE_FUNCTIONS).toContain('url_request_uri')
+    expect(DYNAMIC_VARIABLE_FUNCTIONS).toContain('url_path')
+    expect(DYNAMIC_VARIABLE_FUNCTIONS).toContain('url_host')
+    expect(DYNAMIC_VARIABLE_FUNCTIONS).toContain('url_scheme')
   })
 
   test('provides variable completions on $ prefix and keyword completions on identifiers', () => {

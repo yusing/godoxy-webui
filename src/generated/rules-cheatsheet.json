@@ -604,11 +604,16 @@
           "kind": "command",
           "summary": "Redirect request to another URL",
           "description": [
-            "Redirect request to another URL"
+            "Redirect request to another URL",
+            "Request variables are expanded at request time",
+            "$req_uri keeps percent-encoding and the query string, while $req_path is the decoded path",
+            "Write a literal '$' as '%24'"
           ],
           "syntax": "redirect <to>",
           "examples": [
-            "redirect \"https://example.com\""
+            "redirect \"https://example.com\"",
+            "redirect \"/v2$req_uri\"",
+            "redirect \"/store/%24price\""
           ],
           "args": [
             {
@@ -659,8 +664,10 @@
             "Request-phase only; cannot run in response-phase rules or nested blocks"
           ],
           "syntax": "require_auth",
+          "phase": "pre",
           "tags": [
-            "command"
+            "command",
+            "pre"
           ]
         },
         {
@@ -858,12 +865,13 @@
               "description": "the body template"
             }
           ],
+          "phase": "pre/post",
           "supportedActions": [
             "set"
           ],
           "tags": [
             "mutation-field",
-            "",
+            "pre/post",
             "set"
           ]
         },
@@ -992,12 +1000,13 @@
               "description": "the response body template"
             }
           ],
+          "phase": "pre/post",
           "supportedActions": [
             "set"
           ],
           "tags": [
             "mutation-field",
-            "",
+            "pre/post",
             "set"
           ]
         },
@@ -1709,6 +1718,115 @@
           "tags": [
             "variable",
             "request"
+          ]
+        },
+        {
+          "id": "var-url_host",
+          "name": "$url_host",
+          "kind": "variable",
+          "summary": "Host of a URL, including the port when present",
+          "description": [
+            "Host of a URL, including the port when present",
+            "An argument starting with '$' is expanded first, then parsed as a URL",
+            "Returns an empty string when the argument is empty or not a valid URL; path-relative references yield an empty string, protocol-relative references yield their host"
+          ],
+          "syntax": "$url_host(<url>)",
+          "examples": [
+            "$url_host($resp_header(Location))"
+          ],
+          "args": [
+            {
+              "name": "url",
+              "description": "URL text or the output of another variable expression"
+            }
+          ],
+          "phase": "pre",
+          "tags": [
+            "variable",
+            "dynamic"
+          ]
+        },
+        {
+          "id": "var-url_path",
+          "name": "$url_path",
+          "kind": "variable",
+          "summary": "Escaped path component of a URL",
+          "description": [
+            "Escaped path component of a URL",
+            "Keeps percent-encoding as written, so %2F stays distinct from a path separator",
+            "An argument starting with '$' is expanded first, then parsed as a URL",
+            "Returns an empty string when the argument is empty or not a valid URL",
+            "A URL with an authority or opaque part but no path yields '/'"
+          ],
+          "syntax": "$url_path(<url>)",
+          "examples": [
+            "$url_path($resp_header(Location))",
+            "$url_path(https://upstream:8080/a%2Fb/c)"
+          ],
+          "args": [
+            {
+              "name": "url",
+              "description": "URL text or the output of another variable expression"
+            }
+          ],
+          "phase": "pre",
+          "tags": [
+            "variable",
+            "dynamic"
+          ]
+        },
+        {
+          "id": "var-url_request_uri",
+          "name": "$url_request_uri",
+          "kind": "variable",
+          "summary": "Request URI of a URL: path and query for hierarchical URLs, opaque part otherwise",
+          "description": [
+            "Request URI of a URL: path and query for hierarchical URLs, opaque part otherwise",
+            "Keeps percent-encoding and drops the fragment",
+            "An argument starting with '$' is expanded first, then parsed as a URL",
+            "Returns an empty string when the argument is empty or not a valid URL"
+          ],
+          "syntax": "$url_request_uri(<url>)",
+          "examples": [
+            "$url_request_uri($resp_header(Location))",
+            "$url_request_uri(https://upstream:8080/a%2Fb/c?x=1)"
+          ],
+          "args": [
+            {
+              "name": "url",
+              "description": "URL text or the output of another variable expression"
+            }
+          ],
+          "phase": "pre",
+          "tags": [
+            "variable",
+            "dynamic"
+          ]
+        },
+        {
+          "id": "var-url_scheme",
+          "name": "$url_scheme",
+          "kind": "variable",
+          "summary": "Scheme of a URL",
+          "description": [
+            "Scheme of a URL",
+            "An argument starting with '$' is expanded first, then parsed as a URL",
+            "Returns an empty string when the argument is empty, not a valid URL, or a relative reference (including protocol-relative)"
+          ],
+          "syntax": "$url_scheme(<url>)",
+          "examples": [
+            "$url_scheme($resp_header(Location))"
+          ],
+          "args": [
+            {
+              "name": "url",
+              "description": "URL text or the output of another variable expression"
+            }
+          ],
+          "phase": "pre",
+          "tags": [
+            "variable",
+            "dynamic"
           ]
         }
       ]
