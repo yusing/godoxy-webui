@@ -246,7 +246,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <Badge variant={toneToBadgeVariant(item.tone)} class="text-[10px]">
+                    <Badge variant={toneToBadgeVariant(item.tone)} dot class="text-[10px]">
                       {item.badge}
                     </Badge>
                     {#if item.routeAlias}

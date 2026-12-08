@@ -15,11 +15,19 @@
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
     variant?: BadgeVariant
+    /** Force a leading dot for `muted`, e.g. when it is one status among dotted siblings. */
+    dot?: boolean
     class?: string
     children?: Snippet
   }
 
-  let { variant = 'default', class: className = '', children, ...rest }: Props = $props()
+  let {
+    variant = 'default',
+    dot = false,
+    class: className = '',
+    children,
+    ...rest
+  }: Props = $props()
 
   // Status variants render a colored dot before muted text. Neutral variants
   // (counts, versions, labels) render plain text: a dot there carries no meaning.
@@ -41,7 +49,9 @@
     muted: 'text-muted-foreground',
   }
 
-  const dotClass = $derived(dotClasses[variant])
+  const dotClass = $derived(
+    dotClasses[variant] ?? (dot && variant === 'muted' ? 'bg-muted-foreground' : undefined)
+  )
 </script>
 
 <span
