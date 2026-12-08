@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta, type ArgTypes } from '@storybook/sveltekit'
+  import { expect, screen, userEvent } from 'storybook/test'
   import type {
     HealthMap,
     HomepageCategory,
@@ -816,6 +817,26 @@
     item: { ...findApp('jellyfin'), icon: '@selfhst/jellyfin' },
     categories: userCategories,
     themeAware: false,
+  }}
+>
+  {#snippet template(args)}
+    <AppEditDialog open={args.open} item={args.item} categories={args.categories} themeAware={args.themeAware} />
+  {/snippet}
+</Story>
+
+<Story
+  name="Edit Dialog / Category Dropdown"
+  parameters={isolatedDocs}
+  args={{ open: true, item: findApp('grafana'), categories: userCategories, themeAware: false }}
+  play={async () => {
+    const categoryInput = await screen.findByLabelText('Category')
+    await expect(categoryInput).toHaveValue('Monitoring')
+    await userEvent.click(categoryInput)
+    const mediaOption = await screen.findByRole('option', { name: 'Media' })
+    await expect(mediaOption).toBeVisible()
+    await expect(await screen.findByRole('option', { name: 'Monitoring' })).toBeVisible()
+    await userEvent.click(mediaOption)
+    await expect(categoryInput).toHaveValue('Media')
   }}
 >
   {#snippet template(args)}

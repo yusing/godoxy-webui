@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Eye, EyeOff } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
-  import { Input, Select, Switch, type SelectOption } from '@/lib/ui'
+  import { Combobox, Input, Select, Switch, type ComboboxOption, type SelectOption } from '@/lib/ui'
   import { cn } from '@/lib/utils'
   import {
     type JSONSchema,
@@ -48,8 +48,6 @@
   const UNSET_SENTINEL = '__godoxy_unset__'
 
   let revealSecret = $state(false)
-  const uid = $props.id()
-  const datalistId = `${uid}-suggestions`
 
   const effectiveSchema = $derived(resolveEffectiveSchema(schema))
   const resolvedLabel = $derived(label ?? getTitle(effectiveSchema, fieldKey, i18n.tSchema))
@@ -64,6 +62,9 @@
     )
   )
   const isEnumOnly = $derived(isEnumOnlySchema(effectiveSchema))
+  const suggestionOptions = $derived<ComboboxOption[]>(
+    !isEnumOnly ? allowedValues.map((v) => ({ value: String(v), label: String(v) })) : []
+  )
 
   const isSecretField = $derived(
     sensitive ||
@@ -227,23 +228,25 @@
           {/if}
         </button>
       </div>
+    {:else if suggestionOptions.length > 0}
+      <Combobox
+        value={currentTextValue}
+        options={suggestionOptions}
+        allowCustom
+        placeholder={resolvedPlaceholder}
+        {disabled}
+        ariaLabel={resolvedLabel}
+        onValueChange={(next) => onChange(next === '' ? undefined : next)}
+      />
     {:else}
       <Input
         type="text"
         value={currentTextValue}
         placeholder={resolvedPlaceholder}
-        list={!isEnumOnly && allowedValues.length > 0 ? datalistId : undefined}
         {disabled}
         aria-label={resolvedLabel}
         oninput={handleTextInput}
       />
-      {#if !isEnumOnly && allowedValues.length > 0}
-        <datalist id={datalistId}>
-          {#each allowedValues as suggestion (suggestion)}
-            <option value={String(suggestion)}></option>
-          {/each}
-        </datalist>
-      {/if}
     {/if}
 
     {#if resolvedDescription}

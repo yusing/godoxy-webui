@@ -4,7 +4,7 @@
   import { api, normalizeGoDoxyError } from '@/lib/api-client'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
   import { isValidIconUrl } from '@/lib/match'
-  import { Button, Dialog, Input, Textarea, toast } from '@/lib/ui'
+  import { Button, Combobox, Dialog, Input, Textarea, toast, type ComboboxOption } from '@/lib/ui'
   import IconSearchField from './IconSearchField.svelte'
 
   interface Props {
@@ -41,6 +41,9 @@
   })
 
   const iconInvalid = $derived(icon.trim().length > 0 && !isValidIconUrl(icon.trim()))
+  const categoryOptions = $derived<ComboboxOption[]>(
+    categories.map((cat) => ({ value: cat, label: cat }))
+  )
 
   async function handleSave(event: SubmitEvent) {
     event.preventDefault()
@@ -124,17 +127,13 @@
         <label for="app-edit-category" class="text-xs font-medium text-foreground">
           {i18n.t('home.edit.category')}
         </label>
-        <Input
+        <Combobox
           id="app-edit-category"
           bind:value={category}
-          list="godoxy-app-categories"
+          options={categoryOptions}
+          allowCustom
           placeholder={i18n.t('home.edit.categoryPlaceholder')}
         />
-        <datalist id="godoxy-app-categories">
-          {#each categories as cat (cat)}
-            <option value={cat}></option>
-          {/each}
-        </datalist>
       </div>
 
       <div class="space-y-1.5">

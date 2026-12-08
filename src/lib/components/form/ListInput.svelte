@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Plus, Trash2 } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
-  import { Button, Input, Select, type SelectOption } from '@/lib/ui'
+  import { Button, Combobox, Input, Select, type ComboboxOption, type SelectOption } from '@/lib/ui'
   import { cn } from '@/lib/utils'
   import {
     type JSONSchema,
@@ -45,8 +45,6 @@
   }: Props = $props()
 
   let draft = $state('')
-  const uid = $props.id()
-  const datalistId = `${uid}-suggestions`
 
   const effectiveSchema = $derived(resolveEffectiveSchema(schema))
   const itemSchema = $derived(resolveEffectiveSchema(getItemsSchema(effectiveSchema)))
@@ -60,6 +58,9 @@
   const isEnumOnly = $derived(isEnumOnlySchema(itemSchema))
   const itemOptions = $derived<SelectOption[]>(
     isEnumOnly ? itemAllowed.map((v) => ({ value: v, label: v })) : []
+  )
+  const suggestionOptions = $derived<ComboboxOption[]>(
+    !isEnumOnly ? itemAllowed.map((v) => ({ value: v, label: v })) : []
   )
 
   const resolvedPlaceholder = $derived.by(() => {
@@ -107,6 +108,9 @@
   }
 
   function handleDraftKeydown(event: KeyboardEvent) {
+    if (event.defaultPrevented) return
+    const target = event.currentTarget as HTMLElement | null
+    if (target?.getAttribute('aria-expanded') === 'true') return
     if (event.key === 'Enter') {
       event.preventDefault()
       if (draft.trim()) {
@@ -146,12 +150,23 @@
               onValueChange={(next) => updateItem(idx, next)}
               class="flex-1"
             />
+          {:else if suggestionOptions.length > 0}
+            <Combobox
+              value={item}
+              options={suggestionOptions}
+              allowCustom
+              placeholder={resolvedPlaceholder}
+              {disabled}
+              ariaLabel={`${resolvedLabel} #${idx + 1}`}
+              onValueChange={(next) => updateItem(idx, next)}
+              class="flex-1"
+              inputClass="font-mono text-xs"
+            />
           {:else}
             <Input
               value={item}
               placeholder={resolvedPlaceholder}
               {disabled}
-              list={!isEnumOnly && itemAllowed.length > 0 ? datalistId : undefined}
               aria-label={`${resolvedLabel} #${idx + 1}`}
               oninput={(e) => updateItem(idx, (e.currentTarget as HTMLInputElement).value)}
               class="flex-1 font-mono text-xs"
@@ -176,27 +191,32 @@
 
   <div class="flex items-center gap-1.5">
     {#if itemOptions.length === 0}
-      <Input
-        bind:value={draft}
-        placeholder={resolvedPlaceholder}
-        {disabled}
-        list={!isEnumOnly && itemAllowed.length > 0 ? datalistId : undefined}
-        aria-label={addLabel ?? i18n.t('form.addItem')}
-        onkeydown={handleDraftKeydown}
-        class="flex-1 font-mono text-xs"
-      />
+      {#if suggestionOptions.length > 0}
+        <Combobox
+          bind:value={draft}
+          options={suggestionOptions}
+          allowCustom
+          placeholder={resolvedPlaceholder}
+          {disabled}
+          ariaLabel={addLabel ?? i18n.t('form.addItem')}
+          onkeydown={handleDraftKeydown}
+          class="flex-1"
+          inputClass="font-mono text-xs"
+        />
+      {:else}
+        <Input
+          bind:value={draft}
+          placeholder={resolvedPlaceholder}
+          {disabled}
+          aria-label={addLabel ?? i18n.t('form.addItem')}
+          onkeydown={handleDraftKeydown}
+          class="flex-1 font-mono text-xs"
+        />
+      {/if}
     {/if}
     <Button variant="outline" size="sm" {disabled} onclick={addItem} class="shrink-0">
       <Plus class="h-3.5 w-3.5" />
       <span>{addLabel ?? i18n.t('form.add')}</span>
     </Button>
   </div>
-
-  {#if !isEnumOnly && itemAllowed.length > 0}
-    <datalist id={datalistId}>
-      {#each itemAllowed as suggestion (suggestion)}
-        <option value={suggestion}></option>
-      {/each}
-    </datalist>
-  {/if}
 </div>

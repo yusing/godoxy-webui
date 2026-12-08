@@ -205,3 +205,30 @@
     />
   </div>
 </Story>
+
+<Story
+  name="Combobox / Allow Custom"
+  play={async ({ canvasElement }) => {
+    const input = within(canvasElement).getByPlaceholderText('Choose or type category...')
+    await expect(input).toHaveValue('Docker')
+    await userEvent.click(input)
+    await expect(await screen.findByRole('option', { name: 'Media' })).toBeVisible()
+    await expect(await screen.findByRole('option', { name: 'Monitoring' })).toBeVisible()
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Homelab')
+    await expect(input).toHaveValue('Homelab')
+  }}
+>
+  <div class="min-h-[240px] max-w-xs">
+    <Combobox
+      value="Docker"
+      allowCustom
+      options={[
+        { value: 'Docker', label: 'Docker' },
+        { value: 'Media', label: 'Media' },
+        { value: 'Monitoring', label: 'Monitoring' },
+      ]}
+      placeholder="Choose or type category..."
+    />
+  </div>
+</Story>
