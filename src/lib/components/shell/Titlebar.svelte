@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { api } from '@/lib/api-client'
+  import { loadVersion } from '@/lib/version'
   import { wsManager } from '@/lib/ws-manager.svelte'
   import TitlebarView from './TitlebarView.svelte'
 
@@ -14,16 +14,10 @@
 
   onMount(() => {
     let cancelled = false
-    void api.version
-      .version({ format: 'text' })
-      .then((res) => {
-        if (!cancelled && typeof res.data === 'string') {
-          version = res.data.trim().replace(/^"|"$/g, '')
-        }
-      })
-      .catch(() => {
-        // version badge is optional when unauthenticated or offline
-      })
+    // The version badge is optional; it stays hidden while signed out or offline.
+    void loadVersion().then((value) => {
+      if (!cancelled) version = value
+    })
     return () => {
       cancelled = true
     }

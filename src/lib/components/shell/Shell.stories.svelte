@@ -159,6 +159,7 @@
     routeAliases: paletteRoutes,
     agentNames: paletteAgents,
     configFiles: paletteFiles,
+    version: 'v0.27.4',
   }}
 >
   {#snippet template(args)}
@@ -169,6 +170,7 @@
       routeAliases={args.routeAliases}
       agentNames={args.agentNames}
       configFiles={args.configFiles}
+      version={args.version}
       onLaunchApp={(app) => toast(`Launch ${app.name}`)}
       onReconnect={() => toast('Reconnect all sockets')}
     />
@@ -185,6 +187,7 @@
     routeAliases: paletteRoutes,
     agentNames: paletteAgents,
     configFiles: paletteFiles,
+    version: 'v0.27.4',
   }}
 >
   {#snippet template(args)}
@@ -195,6 +198,7 @@
       routeAliases={args.routeAliases}
       agentNames={args.agentNames}
       configFiles={args.configFiles}
+      version={args.version}
       onLaunchApp={(app) => toast(`Launch ${app.name}`)}
       onReconnect={() => toast('Reconnect all sockets')}
     />
@@ -211,6 +215,7 @@
     routeAliases: paletteRoutes,
     agentNames: paletteAgents,
     configFiles: paletteFiles,
+    version: 'v0.27.4',
   }}
 >
   {#snippet template(args)}
@@ -221,6 +226,7 @@
       routeAliases={args.routeAliases}
       agentNames={args.agentNames}
       configFiles={args.configFiles}
+      version={args.version}
       onLaunchApp={(app) => toast(`Launch ${app.name}`)}
       onReconnect={() => toast('Reconnect all sockets')}
     />

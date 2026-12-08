@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity'
   import { api } from '@/lib/api-client'
+  import { loadVersion } from '@/lib/version'
   import { wsManager } from '@/lib/ws-manager.svelte'
   import CommandPaletteView, {
     type PaletteApp,
@@ -18,6 +19,7 @@
   let routeAliases = $state<string[]>([])
   let agentNames = $state<string[]>([])
   let configFiles = $state<PaletteConfigFile[]>([])
+  let version = $state('')
   let isLoadingEntries = false
 
   async function loadDynamicEntries() {
@@ -83,6 +85,9 @@
   $effect(() => {
     if (open) {
       void loadDynamicEntries()
+      void loadVersion().then((value) => {
+        version = value
+      })
     } else {
       query = ''
     }
@@ -96,6 +101,7 @@
   {routeAliases}
   {agentNames}
   {configFiles}
+  {version}
   onLaunchApp={(app) => {
     void api.homepage.itemClick({ which: app.alias }).catch(() => {})
   }}

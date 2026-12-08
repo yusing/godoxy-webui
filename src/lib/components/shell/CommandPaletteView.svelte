@@ -31,6 +31,7 @@
   } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
   import { CONFIG_SECTIONS } from '@/lib/components/config/config-helpers'
+  import { docsUrl } from '@/lib/docs-url'
   import { languageController } from '@/lib/language.svelte'
   import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
   import { themeController } from '@/lib/theme.svelte'
@@ -46,6 +47,8 @@
     routeAliases?: string[]
     agentNames?: string[]
     configFiles?: PaletteConfigFile[]
+    /** Running GoDoxy version, so Docs opens the matching docs; empty opens the latest. */
+    version?: string
     /** Called when an app entry is chosen, before it opens in a new tab. */
     onLaunchApp?: (app: PaletteApp) => void
     onReconnect: () => void
@@ -58,11 +61,10 @@
     routeAliases = [],
     agentNames = [],
     configFiles = [],
+    version = '',
     onLaunchApp,
     onReconnect,
   }: Props = $props()
-
-  const docsUrl = import.meta.env.VITE_DOCS_URL || 'https://docs.godoxy.dev'
 
   const configSections = $derived(
     CONFIG_SECTIONS.map((s) => ({
@@ -152,7 +154,7 @@
         <Sliders class="h-4 w-4 text-muted-foreground" />
         <span>{i18n.t('settings.sections.webuiRoute.title')}</span>
       </Command.Item>
-      <Command.Item value="docs documentation wiki" onSelect={() => openExternal(docsUrl)} class={itemClass}>
+      <Command.Item value="docs documentation wiki" onSelect={() => openExternal(docsUrl(version))} class={itemClass}>
         <BookOpen class="h-4 w-4 text-muted-foreground" />
         <span>{i18n.t('nav.docs')}</span>
       </Command.Item>

@@ -20,6 +20,7 @@
     Sun,
   } from '@lucide/svelte'
   import { i18n } from '@/i18n/index.svelte'
+  import { docsUrl } from '@/lib/docs-url'
   import { languageController } from '@/lib/language.svelte'
   import type { UILanguage, UITheme } from '@/lib/persisted.svelte'
   import { performOIDCSafeLogout } from '@/lib/session-recovery'
@@ -52,7 +53,6 @@
 
   const isDev = import.meta.env.DEV
   const releasesUrl = 'https://github.com/yusing/godoxy/releases'
-  const docsUrl = import.meta.env.VITE_DOCS_URL || 'https://docs.godoxy.dev'
 
   const navItems = $derived([
     { href: '/', label: i18n.t('nav.apps'), icon: LayoutGrid, exact: true, external: false },
@@ -61,7 +61,7 @@
     { href: '/playground', label: i18n.t('nav.playground'), icon: Play, exact: false, external: false },
     { href: '/servers', label: i18n.t('nav.servers'), icon: Server, exact: false, external: false },
     { href: '/settings', label: i18n.t('nav.settings'), icon: Settings, exact: false, external: false },
-    { href: docsUrl, label: i18n.t('nav.docs'), icon: BookOpen, exact: false, external: true },
+    { href: docsUrl(version), label: i18n.t('nav.docs'), icon: BookOpen, exact: false, external: true },
   ])
 
   const languageOptions: { value: UILanguage; label: string }[] = [
