@@ -107,6 +107,15 @@ export function extractIconSearchKeyword(url: string): string {
   return match?.[1] ?? trimmed
 }
 
+/**
+ * Icon search keyword prefilled for an app without a saved icon: the first
+ * dot-separated segment of its name, lowercased, with spaces and underscores
+ * turned into dashes (`Paperless NGX` -> `paperless-ngx`, `immich.lan` -> `immich`).
+ */
+export function appIconSearchKeyword(appName: string): string {
+  return appName.split('.')[0]!.toLowerCase().replaceAll(' ', '-').replaceAll('_', '-')
+}
+
 export function buildCatalogIconUrl(
   icon: Pick<IconMetaSearch, 'Source' | 'Ref' | 'SVG' | 'WebP' | 'PNG' | 'Light' | 'Dark'>,
   variant?: 'light' | 'dark'

@@ -3,7 +3,12 @@
   import { i18n } from '@/i18n/index.svelte'
   import type { IconMetaSearch } from '@/lib/api'
   import AppIcon from '@/lib/components/common/AppIcon.svelte'
-  import { buildCatalogIconUrl, extractIconSearchKeyword, isValidIconUrl } from '@/lib/match'
+  import {
+    appIconSearchKeyword,
+    buildCatalogIconUrl,
+    extractIconSearchKeyword,
+    isValidIconUrl,
+  } from '@/lib/match'
   import { Input } from '@/lib/ui'
   import { cn } from '@/lib/utils'
 
@@ -12,7 +17,7 @@
     value?: string
     id?: string
     themeAware?: boolean
-    /** Catalog keyword used when the field is empty, usually the app name. */
+    /** App name; derives the keyword prefilled and searched when no icon is saved. */
     defaultKeyword?: string
     /** Owning dialog open state; reopening resets the search panel. */
     open?: boolean
@@ -46,6 +51,20 @@
   let lastSyncedValue = ''
   let lastOpen: boolean | undefined
 
+  const prefillKeyword = $derived(appIconSearchKeyword(defaultKeyword))
+
+  /** Shows the committed icon, or prefills the app-name keyword when none is saved. */
+  function syncFromValue(next: string) {
+    lastSyncedValue = next
+    if (next.trim()) {
+      inputText = next
+      searchQuery = extractIconSearchKeyword(next)
+    } else {
+      inputText = prefillKeyword
+      searchQuery = prefillKeyword
+    }
+  }
+
   function looksLikeIconUri(raw: string): boolean {
     return (
       raw.startsWith('http://') ||
@@ -63,10 +82,7 @@
       hasSearched = false
     }
     if (open && !lastOpen) {
-      inputText = value
-      lastSyncedValue = value
-      const fallbackKw = extractIconSearchKeyword(defaultKeyword)
-      searchQuery = value.trim() ? extractIconSearchKeyword(value) : fallbackKw
+      syncFromValue(value)
       // The panel starts closed; only a reopen needs to close it again.
       if (lastOpen !== undefined) showResults = false
     }
@@ -74,16 +90,7 @@
   })
 
   $effect(() => {
-    if (lastSyncedValue === '' && inputText === '' && value) {
-      lastSyncedValue = value
-      inputText = value
-      searchQuery = extractIconSearchKeyword(value)
-    } else if (value !== lastSyncedValue) {
-      lastSyncedValue = value
-      inputText = value
-      const fallbackKw = extractIconSearchKeyword(defaultKeyword)
-      searchQuery = value.trim() ? extractIconSearchKeyword(value) : fallbackKw
-    }
+    if (value !== lastSyncedValue) syncFromValue(value)
   })
 
   const trimmedInput = $derived(inputText.trim())
@@ -99,7 +106,7 @@
     if (!trimmed) {
       lastSyncedValue = ''
       value = ''
-      searchQuery = extractIconSearchKeyword(defaultKeyword)
+      searchQuery = prefillKeyword
       return
     }
 
@@ -140,8 +147,8 @@
       value={inputText}
       oninput={(e) => handleInput(e.currentTarget.value)}
       onfocus={() => {
-        if (!searchQuery.trim() && defaultKeyword.trim()) {
-          searchQuery = extractIconSearchKeyword(defaultKeyword)
+        if (!searchQuery.trim() && prefillKeyword) {
+          searchQuery = prefillKeyword
         }
         showResults = true
       }}
@@ -159,7 +166,7 @@
             inputText = ''
             lastSyncedValue = ''
             value = ''
-            searchQuery = extractIconSearchKeyword(defaultKeyword)
+            searchQuery = prefillKeyword
             results = []
             searchError = false
             hasSearched = false

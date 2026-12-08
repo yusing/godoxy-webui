@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  appIconSearchKeyword,
   buildCatalogIconUrl,
   extractIconSearchKeyword,
   formatStreamPort,
@@ -60,6 +61,10 @@ describe('match & helpers', () => {
     expect(extractIconSearchKeyword('@selfhst/grafana-dark.svg')).toBe('grafana')
     expect(extractIconSearchKeyword('@walkxcode/jellyfin-light.webp')).toBe('jellyfin')
     expect(extractIconSearchKeyword('https://example.com/a.png')).toBe('https://example.com/a.png')
+
+    expect(appIconSearchKeyword('Paperless NGX')).toBe('paperless-ngx')
+    expect(appIconSearchKeyword('immich.lan')).toBe('immich')
+    expect(appIconSearchKeyword('Home_Assistant')).toBe('home-assistant')
 
     expect(
       buildCatalogIconUrl(
