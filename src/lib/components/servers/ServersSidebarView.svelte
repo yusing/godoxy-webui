@@ -28,6 +28,7 @@
     HardDrive,
     MemoryStick,
     Monitor,
+    Network,
     Plus,
     Server,
     Thermometer,
@@ -244,9 +245,10 @@
             </div>
 
             {#if info}
-              <div class="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs tabular-nums">
+              <!-- One label/value row per metric so every value lines up on the right edge. -->
+              <div class="mt-2.5 flex flex-col gap-1.5 text-xs tabular-nums">
                 <div class="flex items-center gap-1.5 text-muted-foreground">
-                  <Cpu class="h-3.5 w-3.5 shrink-0 text-[var(--tone-cpu)]" />
+                  <Cpu class="h-3.5 w-3.5 shrink-0 text-tone-cpu" />
                   <span class="truncate">{i18n.t('home.stats.cpu')}</span>
                   <span class="ml-auto font-mono font-medium text-foreground">
                     {info.cpu_average.toFixed(1)}%
@@ -254,17 +256,9 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 text-muted-foreground">
-                  <HardDrive class="h-3.5 w-3.5 shrink-0 text-[var(--tone-block)]" />
-                  <span class="truncate">{i18n.t('home.stats.disk')}</span>
-                  <span class="ml-auto font-mono font-medium text-foreground">
-                    {topDiskPct !== null ? `${topDiskPct.toFixed(0)}%` : '—'}
-                  </span>
-                </div>
-
-                <div class="col-span-2 flex items-center gap-1.5 text-muted-foreground">
-                  <MemoryStick class="h-3.5 w-3.5 shrink-0 text-[var(--tone-mem)]" />
+                  <MemoryStick class="h-3.5 w-3.5 shrink-0 text-tone-mem" />
                   <span class="truncate">{i18n.t('home.stats.memory')}</span>
-                  <span class="ml-auto font-mono font-medium text-foreground">
+                  <span class="ml-auto font-mono font-medium whitespace-nowrap text-foreground">
                     {formatBytes(info.memory?.used ?? 0, { precision: 1 })} / {formatBytes(
                       info.memory?.total ?? 0,
                       { precision: 1 }
@@ -272,9 +266,17 @@
                   </span>
                 </div>
 
+                <div class="flex items-center gap-1.5 text-muted-foreground">
+                  <HardDrive class="h-3.5 w-3.5 shrink-0 text-tone-block" />
+                  <span class="truncate">{i18n.t('home.stats.disk')}</span>
+                  <span class="ml-auto font-mono font-medium text-foreground">
+                    {topDiskPct !== null ? `${topDiskPct.toFixed(0)}%` : '—'}
+                  </span>
+                </div>
+
                 {#if gpuBusy !== null}
-                  <div class="col-span-2 flex items-center gap-1.5 text-muted-foreground">
-                    <Monitor class="h-3.5 w-3.5 shrink-0 text-[var(--chart-5)]" />
+                  <div class="flex items-center gap-1.5 text-muted-foreground">
+                    <Monitor class="h-3.5 w-3.5 shrink-0 text-chart-5" />
                     <span class="truncate">{i18n.t('servers.gpu')}</span>
                     <span class="ml-auto font-mono font-medium text-foreground">
                       {gpuBusy.toFixed(0)}%
@@ -282,14 +284,30 @@
                   </div>
                 {/if}
 
-                <div class="col-span-2 flex items-center gap-2 text-muted-foreground">
-                  <span class="inline-flex items-center gap-1 font-mono text-[11px] text-foreground">
-                    <ArrowUp class="h-3 w-3 text-[var(--tone-net)]" />
-                    {formatBytes(info.network?.upload_speed ?? 0, { precision: 1, unit: '/s' })}
-                  </span>
-                  <span class="inline-flex items-center gap-1 font-mono text-[11px] text-foreground">
-                    <ArrowDown class="h-3 w-3 text-[var(--chart-1)]" />
-                    {formatBytes(info.network?.download_speed ?? 0, { precision: 1, unit: '/s' })}
+                <div class="flex items-start gap-1.5 text-muted-foreground">
+                  <Network class="mt-px h-3.5 w-3.5 shrink-0 text-tone-net" />
+                  <span class="shrink-0">{i18n.t('home.stats.network')}</span>
+                  <!-- Wide readings (four-digit KB/s) wrap the download speed onto a second
+                       right-aligned line instead of clipping the label. -->
+                  <span
+                    class="ml-auto flex min-w-0 flex-wrap justify-end gap-x-2 gap-y-0.5 font-mono font-medium whitespace-nowrap text-foreground"
+                  >
+                    <span
+                      class="inline-flex items-center gap-0.5"
+                      title={i18n.t('home.stats.upload')}
+                    >
+                      <ArrowUp class="h-3 w-3 text-tone-net" aria-hidden="true" />
+                      <span class="sr-only">{i18n.t('home.stats.upload')}</span>
+                      {formatBytes(info.network?.upload_speed ?? 0, { precision: 1, unit: '/s' })}
+                    </span>
+                    <span
+                      class="inline-flex items-center gap-0.5"
+                      title={i18n.t('home.stats.download')}
+                    >
+                      <ArrowDown class="h-3 w-3 text-tone-cpu" aria-hidden="true" />
+                      <span class="sr-only">{i18n.t('home.stats.download')}</span>
+                      {formatBytes(info.network?.download_speed ?? 0, { precision: 1, unit: '/s' })}
+                    </span>
                   </span>
                 </div>
               </div>

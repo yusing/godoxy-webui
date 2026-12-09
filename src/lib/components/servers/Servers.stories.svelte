@@ -138,8 +138,9 @@
         '/': { path: '/', fstype: 'ext4', total: 512 * GiB, used: 202 * GiB },
         '/dev/sda1': { path: '/srv/media', fstype: 'xfs', total: 4 * TiB, used: 1.6 * TiB },
       },
-      upload: 1.2 * MiB,
-      download: 4.6 * MiB,
+      // Four-digit KB/s speeds are the widest network readings the sidebar card must fit.
+      upload: 1018.6 * 1024,
+      download: 1023.4 * 1024,
       bytesSent: 8.9e11,
       bytesRecv: 1.24e12,
       sensors: [
