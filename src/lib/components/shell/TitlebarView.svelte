@@ -119,6 +119,13 @@
     }
   })
 
+  const wsStatusLabels = $derived([
+    i18n.t('status.idle'),
+    i18n.t('status.connected'),
+    i18n.t('status.reconnecting'),
+    i18n.t('status.offline'),
+  ])
+
   async function handleLogoutSubmit(event: SubmitEvent) {
     event.preventDefault()
     if (loggingOut) return
@@ -139,9 +146,10 @@
 </script>
 
 <header
-  class="sticky top-0 z-40 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm sm:px-4"
+  class="sticky top-0 z-40 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm sm:px-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
 >
-  <!-- Left: Mobile menu trigger + Brand + Version -->
+  <!-- Left: Mobile menu trigger + Brand + Version. From xl, equal side tracks keep the nav at the
+       true center; narrower screens lack room for two side tracks as wide as the right group. -->
   <div class="flex min-w-0 items-center gap-2">
     <Button
       variant="ghost"
@@ -213,7 +221,7 @@
   <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
   <!-- Right: WS Pill, Command Palette, Language, Theme, Logout -->
-  <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+  <div class="flex shrink-0 items-center justify-end gap-1 sm:gap-1.5">
     <Tooltip text={wsStatusHint}>
       {#snippet children({ props })}
         {@const triggerProps = props as { onclick?: (ev: MouseEvent) => void } & Record<string, unknown>}
@@ -233,10 +241,22 @@
           )}
         >
           <span class={cn('h-1.5 w-1.5 shrink-0 rounded-full', wsPillStyles.dot)}></span>
-          <span class="hidden lg:inline">{wsPillStyles.label}</span>
-          {#if wsStatus !== 'connected' && wsStatus !== 'idle'}
-            <RefreshCw class="h-3 w-3" />
-          {/if}
+          <!-- Stack every status label in one cell and always reserve the icon slot so the pill
+               keeps one width across states and the titlebar does not shift on reconnect. -->
+          <span class="hidden text-left lg:inline-grid">
+            {#each wsStatusLabels as label (label)}
+              <span
+                class={cn('col-start-1 row-start-1', label !== wsPillStyles.label && 'invisible')}
+                aria-hidden={label !== wsPillStyles.label}
+              >
+                {label}
+              </span>
+            {/each}
+          </span>
+          <RefreshCw
+            class={cn('h-3 w-3', (wsStatus === 'connected' || wsStatus === 'idle') && 'invisible')}
+            aria-hidden="true"
+          />
         </button>
       {/snippet}
     </Tooltip>
