@@ -7,6 +7,9 @@ import type {
 import type { RoutesDisplaySettings } from '@/lib/persisted.svelte'
 import { fuzzyMatch } from '@/lib/match'
 
+export const UPTIME_PERIODS = ['5m', '15m', '1h', '1d', '1mo'] as const
+export type RoutesUptimePeriod = (typeof UPTIME_PERIODS)[number]
+
 export function normalizeUptimePayload(
   payload: unknown
 ): Map<string, RouteUptimeAggregate> {

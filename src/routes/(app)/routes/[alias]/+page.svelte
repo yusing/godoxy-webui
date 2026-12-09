@@ -15,7 +15,6 @@
 
   const liveRoute = $derived(alias ? (routesCtx.routesByAlias.get(alias) ?? null) : null)
   const route = $derived(liveRoute ?? fallbackRoute)
-  const uptime = $derived(alias ? (routesCtx.uptimeByAlias.get(alias) ?? null) : null)
 
   $effect(() => {
     const currentAlias = alias
@@ -64,11 +63,6 @@
     </div>
   </div>
 {:else}
-  <RouteDetailWorkspace
-    {route}
-    {uptime}
-    uptimePeriod={routesCtx.uptimePeriod}
-    onPeriodChange={(p) => routesCtx.setUptimePeriod(p)}
-  />
+  <RouteDetailWorkspace {route} />
 {/if}
 

@@ -3,15 +3,18 @@
   import type uPlot from 'uplot'
   import { i18n } from '@/i18n/index.svelte'
   import type { RouteStatus } from '@/lib/api'
+  import { formatPercent } from '@/lib/format'
   import { themeController } from '@/lib/theme.svelte'
   import { fitAxisToLabels } from '@/lib/uplot-axis'
 
   interface Props {
     statuses?: RouteStatus[]
+    /** Uptime ratio (0-1) over the same period as `statuses`; shown beside the latency stats. */
+    uptimeRatio?: number | null
     height?: number
   }
 
-  let { statuses = [], height = 190 }: Props = $props()
+  let { statuses = [], uptimeRatio = null, height = 190 }: Props = $props()
 
   let containerEl = $state<HTMLDivElement | null>(null)
   let plotInstance: uPlot | null = null
@@ -214,6 +217,14 @@
   <div class="space-y-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
       <div class="flex flex-wrap items-center gap-4">
+        {#if uptimeRatio !== null}
+          <div>
+            <span class="text-muted-foreground">{i18n.t('routes.cards.uptimeRatio')}:</span>
+            <span class="ml-1 font-mono font-semibold text-foreground">
+              {formatPercent(uptimeRatio)}
+            </span>
+          </div>
+        {/if}
         <div>
           <span class="text-muted-foreground">{i18n.t('routes.cards.avg')}:</span>
           <span class="ml-1 font-mono font-semibold text-foreground">

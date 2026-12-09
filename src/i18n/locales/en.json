@@ -238,6 +238,7 @@
   "routes": {
     "sidebarLabel": "Routes list",
     "searchPlaceholder": "Filter routes...",
+    "uptimePeriod": "Uptime bar period",
     "emptyList": "No routes match current filters.",
     "selectPromptTitle": "Select a route",
     "selectPromptDescription": "Choose a route from the sidebar to inspect live stats, logs, latency, and configuration.",
@@ -275,6 +276,7 @@
       "excluded": "Excluded",
       "excludedReason": "Excluded Reason",
       "responseTime": "Response Time",
+      "responseTimePeriod": "Response time period",
       "noLatencyData": "No latency samples yet.",
       "avg": "Avg",
       "min": "Min",
@@ -289,6 +291,7 @@
       "health": "Health",
       "latency": "Latency",
       "uptime": "Uptime",
+      "uptimeRatio": "Uptime",
       "lastCheck": "Last Check",
       "detail": "Detail",
       "configuration": "Configuration",

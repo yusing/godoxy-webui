@@ -6,9 +6,9 @@
   import { isOverlayOpen, shouldIgnoreGlobalShortcut } from '@/lib/components/shell/shortcuts'
   import { formatPercent } from '@/lib/format'
   import type { RoutesDisplaySettings } from '@/lib/persisted.svelte'
-  import { Badge, Button, Input, Popover, Skeleton, Switch, type BadgeVariant } from '@/lib/ui'
+  import { Badge, Button, Input, Popover, Select, Skeleton, Switch, type BadgeVariant } from '@/lib/ui'
   import { cn } from '@/lib/utils'
-  import { filterRoutesList } from './routes-utils'
+  import { filterRoutesList, UPTIME_PERIODS, type RoutesUptimePeriod } from './routes-utils'
   import RouteUptimeBar from './RouteUptimeBar.svelte'
 
   interface Props {
@@ -19,6 +19,9 @@
     loaded: boolean
     selectedAlias?: string
     settings: RoutesDisplaySettings
+    /** Period of the uptime badges and bars in the list. */
+    uptimePeriod?: RoutesUptimePeriod
+    onUptimePeriodChange?: (period: RoutesUptimePeriod) => void
     /** Search box text; filters by alias or homepage name. */
     query?: string
     onSettingsChange?: (settings: RoutesDisplaySettings) => void
@@ -31,6 +34,8 @@
     loaded,
     selectedAlias = '',
     settings,
+    uptimePeriod = '1h',
+    onUptimePeriodChange,
     query = $bindable(''),
     onSettingsChange,
     onSelect,
@@ -195,6 +200,16 @@
         </button>
       {/if}
     </div>
+
+    {#if !settings.hideUptimebar}
+      <Select
+        value={uptimePeriod}
+        onValueChange={(value) => onUptimePeriodChange?.(value as RoutesUptimePeriod)}
+        options={UPTIME_PERIODS.map((p) => ({ value: p, label: p }))}
+        ariaLabel={i18n.t('routes.uptimePeriod')}
+        class="h-8 w-auto shrink-0 gap-1 px-2 font-mono text-xs"
+      />
+    {/if}
 
     <Popover align="end" class="w-64">
       {#snippet trigger({ props })}

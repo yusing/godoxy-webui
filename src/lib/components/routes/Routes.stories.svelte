@@ -678,6 +678,8 @@
   interface WorkspaceArgs {
     route: RouteWithPublicURLs
     uptime: RouteUptimeAggregate | null
+    /** Response time card skeleton until the first uptime sample arrives. */
+    uptimeLoading?: boolean
     uptimePeriod: '5m' | '15m' | '1h' | '1d' | '1mo'
     onPeriodChange: (period: '5m' | '15m' | '1h' | '1d' | '1mo') => void
     /** Stats strip state; null when the route has no Docker or Proxmox source. */
@@ -1058,11 +1060,13 @@
     loaded: true,
     selectedAlias: 'grafana',
     settings: defaultDisplaySettings,
+    uptimePeriod: '1h',
     query: '',
     onSelect: fn(),
     onSettingsChange: fn(),
+    onUptimePeriodChange: fn(),
   }}
-  argTypes={{ routes: noControl, uptimeByAlias: noControl }}
+  argTypes={{ routes: noControl, uptimeByAlias: noControl, uptimePeriod: periodArg }}
   template={sidebar}
 />
 
@@ -1294,6 +1298,7 @@
   args={{
     route: grafanaRoute,
     uptime: null,
+    uptimeLoading: true,
     uptimePeriod: '1h',
     onPeriodChange: fn(),
     stats: { hasSource: true },

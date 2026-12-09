@@ -238,6 +238,7 @@
   "routes": {
     "sidebarLabel": "路由清單",
     "searchPlaceholder": "篩選路由...",
+    "uptimePeriod": "可用性條時段",
     "emptyList": "沒有符合目前篩選條件的路由。",
     "selectPromptTitle": "選擇一個路由",
     "selectPromptDescription": "從側邊欄選擇路由以檢視即時統計、日誌、延遲與設定詳情。",
@@ -275,6 +276,7 @@
       "excluded": "已排除",
       "excludedReason": "排除原因",
       "responseTime": "回應時間",
+      "responseTimePeriod": "回應時間時段",
       "noLatencyData": "目前沒有延遲取樣資料。",
       "avg": "平均",
       "min": "最小",
@@ -289,6 +291,7 @@
       "health": "健康狀態",
       "latency": "延遲",
       "uptime": "上線時間",
+      "uptimeRatio": "可用率",
       "lastCheck": "上次檢查",
       "detail": "詳細資訊",
       "configuration": "組態設定",

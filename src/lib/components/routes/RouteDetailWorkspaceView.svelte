@@ -15,16 +15,18 @@
     providerName,
   } from '@/lib/format'
   import { themeController } from '@/lib/theme.svelte'
-  import { Badge, Card } from '@/lib/ui'
+  import { Badge, Card, Skeleton } from '@/lib/ui'
   import { cn } from '@/lib/utils'
   import RouteLatencyChart from './RouteLatencyChart.svelte'
-  import type { RoutesUptimePeriod } from './routes-store.svelte'
-
-  const UPTIME_PERIODS: readonly RoutesUptimePeriod[] = ['5m', '15m', '1h', '1d', '1mo']
+  import { UPTIME_PERIODS, type RoutesUptimePeriod } from './routes-utils'
 
   interface Props {
     route: RouteWithPublicURLs
+    /** Uptime and latency history for this route over `uptimePeriod`. */
     uptime?: RouteUptimeAggregate | null
+    /** Shows a chart skeleton until the first uptime sample arrives. */
+    uptimeLoading?: boolean
+    /** Period of the response time card; independent of the sidebar uptime bars. */
     uptimePeriod?: RoutesUptimePeriod
     onPeriodChange?: (period: RoutesUptimePeriod) => void
     /** Start/stop/restart buttons beside the title. */
@@ -38,6 +40,7 @@
   let {
     route,
     uptime = null,
+    uptimeLoading = false,
     uptimePeriod = '1h',
     onPeriodChange,
     controls,
@@ -194,29 +197,6 @@
             {displayName}
           </h1>
           <HealthBadge status={route.health?.status ?? uptime?.current_status} />
-          {#if uptime}
-            <Badge variant="muted" class="font-mono text-xs tabular-nums">
-              {formatPercent(uptime.uptime)} ({uptimePeriod})
-            </Badge>
-          {/if}
-          {#if onPeriodChange}
-            <div class="inline-flex items-center rounded-md border border-border bg-muted/60 p-0.5">
-              {#each UPTIME_PERIODS as p (p)}
-                <button
-                  type="button"
-                  onclick={() => onPeriodChange(p)}
-                  class={cn(
-                    'rounded-sm px-1.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer',
-                    uptimePeriod === p
-                      ? 'bg-card font-medium text-foreground shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {p}
-                </button>
-              {/each}
-            </div>
-          {/if}
           {#if route.excluded}
             <Badge variant="warning">{i18n.t('routes.cards.excluded')}</Badge>
           {/if}
@@ -306,8 +286,45 @@
     </Card>
 
     <!-- 2. Response Time Area Chart -->
-    <Card title={i18n.t('routes.cards.responseTime')}>
-      <RouteLatencyChart statuses={uptime?.statuses ?? []} />
+    <Card>
+      {#snippet header()}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold leading-none tracking-tight">
+            {i18n.t('routes.cards.responseTime')}
+          </h3>
+          {#if onPeriodChange}
+            <div
+              role="group"
+              aria-label={i18n.t('routes.cards.responseTimePeriod')}
+              class="inline-flex items-center rounded-md border border-border bg-muted/60 p-0.5"
+            >
+              {#each UPTIME_PERIODS as p (p)}
+                <button
+                  type="button"
+                  aria-pressed={uptimePeriod === p}
+                  onclick={() => onPeriodChange(p)}
+                  class={cn(
+                    'rounded-sm px-1.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer',
+                    uptimePeriod === p
+                      ? 'bg-card font-medium text-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {p}
+                </button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/snippet}
+      {#if uptimeLoading && !uptime}
+        <div class="space-y-2.5">
+          <Skeleton class="h-4 w-48" />
+          <Skeleton class="h-[190px] w-full" />
+        </div>
+      {:else}
+        <RouteLatencyChart statuses={uptime?.statuses ?? []} uptimeRatio={uptime?.uptime ?? null} />
+      {/if}
     </Card>
 
     <!-- 3. Ports -->

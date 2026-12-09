@@ -2,9 +2,8 @@ import { getContext, setContext } from 'svelte'
 import { SvelteMap } from 'svelte/reactivity'
 import type { RouteUptimeAggregate, RouteWithPublicURLs } from '@/lib/api'
 import { wsManager } from '@/lib/ws-manager.svelte'
-import { normalizeUptimePayload } from './routes-utils'
+import { normalizeUptimePayload, type RoutesUptimePeriod } from './routes-utils'
 
-export type RoutesUptimePeriod = '5m' | '15m' | '1h' | '1d' | '1mo'
 
 const ROUTES_CONTEXT_KEY = Symbol('godoxy-routes-context')
 

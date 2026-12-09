@@ -23,6 +23,8 @@
   loaded={routesCtx.loaded}
   {selectedAlias}
   settings={displaySettingsPref.value}
+  uptimePeriod={routesCtx.uptimePeriod}
+  onUptimePeriodChange={(period) => routesCtx.setUptimePeriod(period)}
   onSettingsChange={(next) => {
     displaySettingsPref.value = next
   }}
