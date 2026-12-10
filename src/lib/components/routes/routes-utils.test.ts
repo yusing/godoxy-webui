@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import type { RouteWithPublicURLs } from '@/lib/api'
-import { computeUptimeBarCount, filterRoutesList, normalizeUptimePayload } from './routes-utils'
+import { computeUptimeBarCount, filterRoutesList, normalizeUptimePayload, routeRowKey } from './routes-utils'
 
 describe('routes-utils', () => {
   it('normalizes both record-keyed and array-wrapped uptime payloads', () => {
@@ -75,6 +75,33 @@ describe('routes-utils', () => {
     expect(
       filterRoutesList(all, emptyMap, { dockerOnly: false, proxmoxOnly: false, hideUnknown: false, hideExcluded: false, hideUptimebar: false }, 'graf')
     ).toHaveLength(1)
+  })
+
+  it('builds unique row keys even when multiple routes share the same alias', () => {
+    const httpRoute = {
+      alias: 'app',
+      provider: 'docker',
+      scheme: 'http',
+      agent: '',
+      purl: 'app:8080',
+      excluded: false,
+      container: { container_id: 'aaaa1111' },
+    } as unknown as RouteWithPublicURLs
+
+    const streamRoute = {
+      ...httpRoute,
+      scheme: 'tcp',
+      purl: 'app:9000',
+    } as unknown as RouteWithPublicURLs
+
+    const excludedDup = {
+      ...httpRoute,
+      excluded: true,
+      container: { container_id: 'bbbb2222' },
+    } as unknown as RouteWithPublicURLs
+
+    const keys = [httpRoute, streamRoute, excludedDup, httpRoute].map((r, idx) => routeRowKey(r, idx))
+    expect(new Set(keys).size).toBe(4)
   })
 })
 

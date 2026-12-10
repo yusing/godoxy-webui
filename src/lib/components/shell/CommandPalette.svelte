@@ -50,17 +50,23 @@
       }
 
       if (routesRes.status === 'fulfilled' && Array.isArray(routesRes.value.data)) {
-        routeAliases = routesRes.value.data
-          .map((r) => r.alias)
-          .filter((a): a is string => typeof a === 'string' && a.length > 0)
-          .toSorted()
+        routeAliases = [
+          ...new Set(
+            routesRes.value.data
+              .map((r) => r.alias)
+              .filter((a): a is string => typeof a === 'string' && a.length > 0)
+          ),
+        ].toSorted()
       }
 
       if (agentsRes.status === 'fulfilled' && Array.isArray(agentsRes.value.data)) {
-        agentNames = agentsRes.value.data
-          .map((a) => a.name)
-          .filter((n): n is string => typeof n === 'string' && n.length > 0)
-          .toSorted()
+        agentNames = [
+          ...new Set(
+            agentsRes.value.data
+              .map((a) => a.name)
+              .filter((n): n is string => typeof n === 'string' && n.length > 0)
+          ),
+        ].toSorted()
       }
 
       if (filesRes.status === 'fulfilled' && filesRes.value.data) {

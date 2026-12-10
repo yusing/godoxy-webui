@@ -73,6 +73,27 @@ export function computeUptimeBarCount(width: number): number {
   return Math.max(12, Math.floor((width + 2) / 8))
 }
 
+/**
+ * Stable unique key for a route row in keyed `{#each}` blocks.
+ *
+ * `/api/v1/route/list` can emit multiple entries sharing the same `alias`
+ * (load-balanced targets, excluded containers, or HTTP + stream routes).
+ * Keying solely by `alias` triggers Svelte 5's `each_key_duplicate` error.
+ */
+export function routeRowKey(route: RouteWithPublicURLs, idx: number): string {
+  return [
+    route.provider ?? '',
+    route.alias,
+    route.scheme,
+    route.agent ?? '',
+    route.container?.container_id ?? '',
+    route.purl ?? '',
+    route.lurl ?? '',
+    route.excluded ? '1' : '0',
+    String(idx),
+  ].join('|')
+}
+
 export function filterRoutesList(
   routes: RouteWithPublicURLs[],
   uptimeByAlias: ReadonlyMap<string, RouteUptimeAggregate>,

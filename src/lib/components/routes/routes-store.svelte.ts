@@ -52,7 +52,7 @@ export class RoutesContext {
         this.routes = list
         this.routesByAlias.clear()
         for (const r of list) {
-          if (r.alias) {
+          if (r.alias && !this.routesByAlias.has(r.alias)) {
             this.routesByAlias.set(r.alias, r)
           }
         }

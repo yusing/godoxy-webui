@@ -8,7 +8,7 @@
   import type { RoutesDisplaySettings } from '@/lib/persisted.svelte'
   import { Badge, Button, Input, Popover, Select, Skeleton, Switch, type BadgeVariant } from '@/lib/ui'
   import { cn } from '@/lib/utils'
-  import { filterRoutesList, UPTIME_PERIODS, type RoutesUptimePeriod } from './routes-utils'
+  import { filterRoutesList, routeRowKey, UPTIME_PERIODS, type RoutesUptimePeriod } from './routes-utils'
   import RouteUptimeBar from './RouteUptimeBar.svelte'
 
   interface Props {
@@ -262,7 +262,7 @@
       </div>
     {:else}
       <div role="listbox" aria-label={i18n.t('nav.routes')} class="space-y-1">
-        {#each filteredRoutes as route, idx (route.alias)}
+        {#each filteredRoutes as route, idx (routeRowKey(route, idx))}
           {@const uptime = uptimeByAlias.get(route.alias)}
           {@const status = route.health?.status ?? uptime?.current_status}
           {@const isSelected = selectedAlias === route.alias}
