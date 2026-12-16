@@ -135,6 +135,24 @@
     return Object.entries(pool).map(([key, val]) => {
       const rec = val && typeof val === 'object' ? (val as Record<string, unknown>) : {}
       const display = typeof rec.name === 'string' && rec.name.trim() ? rec.name.trim() : key
+      const extra =
+        rec.extra && typeof rec.extra === 'object' ? (rec.extra as Record<string, unknown>) : null
+      const priority =
+        typeof rec.priority === 'number'
+          ? rec.priority
+          : typeof extra?.priority === 'number'
+            ? extra.priority
+            : null
+      const isLocal =
+        typeof rec.is_local === 'boolean'
+          ? rec.is_local
+          : typeof rec.local === 'boolean'
+            ? rec.local
+            : typeof extra?.is_local === 'boolean'
+              ? extra.is_local
+              : typeof extra?.local === 'boolean'
+                ? extra.local
+                : false
       return {
         key,
         name: display,
@@ -143,6 +161,8 @@
         uptime: typeof rec.uptime === 'number' ? rec.uptime : null,
         detail: typeof rec.detail === 'string' ? rec.detail : '',
         url: typeof rec.url === 'string' ? rec.url : '',
+        priority,
+        isLocal,
       }
     })
   })
@@ -699,6 +719,22 @@
               {/if}
               <dt class="text-muted-foreground">{i18n.t('routes.cards.weight')}</dt>
               <dd class="font-mono">{lbConfig.weight}</dd>
+              {#if lbConfig.priority !== undefined}
+                <dt class="text-muted-foreground">{i18n.t('routes.cards.priority')}</dt>
+                <dd class="font-mono">{lbConfig.priority}</dd>
+              {/if}
+              {#if lbConfig.prefer_local !== undefined}
+                <dt class="text-muted-foreground">{i18n.t('routes.cards.preferLocal')}</dt>
+                <dd>{boolBadge(lbConfig.prefer_local)}</dd>
+              {/if}
+              {#if lbConfig.failback_delay !== undefined && lbConfig.failback_delay > 0}
+                <dt class="text-muted-foreground">{i18n.t('routes.cards.failbackDelay')}</dt>
+                <dd class="font-mono">{formatGoDuration(lbConfig.failback_delay)}</dd>
+              {/if}
+              {#if lbConfig.retry_on_connect !== undefined}
+                <dt class="text-muted-foreground">{i18n.t('routes.cards.retryOnConnect')}</dt>
+                <dd>{boolBadge(lbConfig.retry_on_connect)}</dd>
+              {/if}
               <dt class="text-muted-foreground">{i18n.t('routes.cards.sticky')}</dt>
               <dd>
                 {boolBadge(lbConfig.sticky)}
@@ -726,7 +762,19 @@
                 {#each poolEntries as entry (entry.key)}
                   <div class="flex items-center justify-between gap-2 rounded border border-border bg-muted/40 px-2.5 py-1.5 tabular-nums">
                     <div class="min-w-0">
-                      <div class="truncate font-mono font-medium text-foreground">{entry.name}</div>
+                      <div class="flex min-w-0 items-center gap-1.5">
+                        <span class="truncate font-mono font-medium text-foreground">{entry.name}</span>
+                        {#if entry.priority !== null}
+                          <Badge variant="muted" class="shrink-0 font-mono text-[10px]">
+                            P{entry.priority}
+                          </Badge>
+                        {/if}
+                        {#if entry.isLocal}
+                          <Badge variant="outline" class="shrink-0 text-[10px]">
+                            {i18n.t('routes.cards.local')}
+                          </Badge>
+                        {/if}
+                      </div>
                       {#if entry.url}
                         <div class="truncate font-mono text-[10px] text-muted-foreground">{entry.url}</div>
                       {/if}

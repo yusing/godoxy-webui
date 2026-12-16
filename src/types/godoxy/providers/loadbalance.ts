@@ -1,7 +1,13 @@
 import type { RealIP } from '../middlewares/middlewares'
 import type { Duration } from '../types'
 
-export const LOAD_BALANCE_MODES = ['round_robin', 'least_conn', 'ip_hash'] as const
+export const LOAD_BALANCE_MODES = [
+  'round_robin',
+  'least_conn',
+  'ip_hash',
+  'failover',
+  'lowest_latency',
+] as const
 export type LoadBalanceMode = (typeof LOAD_BALANCE_MODES)[number]
 
 export type LoadBalanceConfigBase = {
@@ -16,6 +22,24 @@ export type LoadBalanceConfigBase = {
    * @maximum 100
    */
   weight?: number
+  /** Backend priority for failover mode (lower value = higher priority)
+   *
+   * @minimum 0
+   * @default 0
+   */
+  priority?: number
+  /** Prefer local backends over remote agent backends when healthy
+   *
+   * @default false
+   */
+  prefer_local?: boolean
+  /** Retry the next healthy backend if dialing the selected backend fails
+   *
+   * @default false
+   */
+  retry_on_connect?: boolean
+  /** Cooldown before failing back to a recovered higher-priority backend */
+  failback_delay?: Duration
   /** Enable sticky sessions
    *
    * @default false
@@ -34,6 +58,8 @@ export type LoadBalanceConfig = LoadBalanceConfigBase &
     | RoundRobinLoadBalanceConfig
     | LeastConnLoadBalanceConfig
     | IPHashLoadBalanceConfig
+    | FailoverLoadBalanceConfig
+    | LowestLatencyLoadBalanceConfig
   )
 
 export type IPHashLoadBalanceConfig = {
@@ -48,4 +74,12 @@ export type LeastConnLoadBalanceConfig = {
 
 export type RoundRobinLoadBalanceConfig = {
   mode: 'round_robin'
+}
+
+export type FailoverLoadBalanceConfig = {
+  mode: 'failover'
+}
+
+export type LowestLatencyLoadBalanceConfig = {
+  mode: 'lowest_latency'
 }

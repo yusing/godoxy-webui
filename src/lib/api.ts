@@ -715,15 +715,25 @@ export interface ListFilesResponse {
 }
 
 export interface LoadBalancerConfig {
+  failback_delay: number;
   link: string;
   mode: LoadBalancerMode;
   options: Record<string, any>;
+  prefer_local: boolean;
+  priority: number;
+  retry_on_connect: boolean;
   sticky: boolean;
   sticky_max_age: TimeDuration;
   weight: number;
 }
 
-export type LoadBalancerMode = "" | "roundrobin" | "leastconn" | "iphash";
+export type LoadBalancerMode =
+  | ""
+  | "roundrobin"
+  | "leastconn"
+  | "iphash"
+  | "failover"
+  | "lowestlatency";
 
 export interface LogFilterCIDR {
   negative: boolean;
@@ -1636,7 +1646,7 @@ export namespace Favicon {
     export type RequestQuery = {
       /** Alias of the route */
       alias?: string;
-      /** URL of the route */
+      /** Catalog reference or configured absolute icon URL */
       url?: string;
     };
     export type RequestBody = never;
@@ -3337,7 +3347,7 @@ export class Api<
       query?: {
         /** Alias of the route */
         alias?: string;
-        /** URL of the route */
+        /** Catalog reference or configured absolute icon URL */
         url?: string;
       },
       params: RequestParams = {},
