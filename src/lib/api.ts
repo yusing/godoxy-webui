@@ -715,15 +715,25 @@ export interface ListFilesResponse {
 }
 
 export interface LoadBalancerConfig {
+  failback_delay?: TimeDuration;
   link: string;
   mode: LoadBalancerMode;
   options: Record<string, any>;
+  prefer_local?: boolean;
+  priority?: number;
+  retry_on_connect?: boolean;
   sticky: boolean;
   sticky_max_age: TimeDuration;
   weight: number;
 }
 
-export type LoadBalancerMode = "" | "roundrobin" | "leastconn" | "iphash";
+export type LoadBalancerMode =
+  | ""
+  | "roundrobin"
+  | "leastconn"
+  | "iphash"
+  | "failover"
+  | "lowestlatency";
 
 export interface LogFilterCIDR {
   negative: boolean;

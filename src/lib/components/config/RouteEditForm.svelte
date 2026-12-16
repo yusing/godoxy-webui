@@ -484,6 +484,66 @@
             oninput={(e) => updateNested('load_balance', 'link', (e.currentTarget as HTMLInputElement).value)}
           />
         </div>
+
+        <div class="space-y-1.5">
+          <label for={`${fid}-lb-priority`} class="block text-xs font-medium text-foreground">
+            {i18n.t('config.routeForm.lbPriority')}
+          </label>
+          <Input
+            id={`${fid}-lb-priority`}
+            type="number"
+            min="0"
+            value={lbObj.priority === undefined ? '' : String(lbObj.priority)}
+            placeholder="0"
+            aria-label={i18n.t('config.routeForm.lbPriority')}
+            oninput={(e) => {
+              const raw = (e.currentTarget as HTMLInputElement).value
+              if (raw === '') {
+                updateNested('load_balance', 'priority', undefined)
+                return
+              }
+              const n = Number(raw)
+              if (Number.isFinite(n) && n >= 0) {
+                updateNested('load_balance', 'priority', Math.trunc(n))
+              }
+            }}
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for={`${fid}-lb-failback-delay`} class="block text-xs font-medium text-foreground">
+            {i18n.t('config.routeForm.lbFailbackDelay')}
+          </label>
+          <Input
+            id={`${fid}-lb-failback-delay`}
+            value={typeof lbObj.failback_delay === 'string' ? lbObj.failback_delay : ''}
+            placeholder="30s"
+            aria-label={i18n.t('config.routeForm.lbFailbackDelay')}
+            oninput={(e) => updateNested('load_balance', 'failback_delay', (e.currentTarget as HTMLInputElement).value)}
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 @md:col-span-2">
+          <div class="text-xs font-medium text-foreground">
+            {i18n.t('config.routeForm.lbPreferLocal')}
+          </div>
+          <Switch
+            checked={lbObj.prefer_local === true}
+            ariaLabel={i18n.t('config.routeForm.lbPreferLocal')}
+            onCheckedChange={(c) => updateNested('load_balance', 'prefer_local', c ? true : undefined)}
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 @md:col-span-2">
+          <div class="text-xs font-medium text-foreground">
+            {i18n.t('config.routeForm.lbRetryOnConnect')}
+          </div>
+          <Switch
+            checked={lbObj.retry_on_connect === true}
+            ariaLabel={i18n.t('config.routeForm.lbRetryOnConnect')}
+            onCheckedChange={(c) => updateNested('load_balance', 'retry_on_connect', c ? true : undefined)}
+          />
+        </div>
       </div>
     {:else if section.id === 'ssl'}
       <div class="space-y-3">
