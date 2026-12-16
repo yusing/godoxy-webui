@@ -715,13 +715,13 @@ export interface ListFilesResponse {
 }
 
 export interface LoadBalancerConfig {
-  failback_delay?: TimeDuration;
+  failback_delay: number;
   link: string;
   mode: LoadBalancerMode;
   options: Record<string, any>;
-  prefer_local?: boolean;
-  priority?: number;
-  retry_on_connect?: boolean;
+  prefer_local: boolean;
+  priority: number;
+  retry_on_connect: boolean;
   sticky: boolean;
   sticky_max_age: TimeDuration;
   weight: number;
@@ -1646,7 +1646,7 @@ export namespace Favicon {
     export type RequestQuery = {
       /** Alias of the route */
       alias?: string;
-      /** URL of the route */
+      /** Catalog reference or configured absolute icon URL */
       url?: string;
     };
     export type RequestBody = never;
@@ -3347,7 +3347,7 @@ export class Api<
       query?: {
         /** Alias of the route */
         alias?: string;
-        /** URL of the route */
+        /** Catalog reference or configured absolute icon URL */
         url?: string;
       },
       params: RequestParams = {},
